@@ -771,7 +771,7 @@
       return { ok: true, msg: `💎${n} → ${gain.toLocaleString()}🪙 に交換しました！` };
     }
 
-    // 🧰 宝箱購入（10ダイヤ／バッグに保存、開封は今後実装）
+    // 🧰 宝箱購入（10ダイヤ／バッグに保存）
     buyChest(count) {
       const n = Math.max(1, Math.floor(Number(count) || 1));
       const cost = n * 10;
@@ -781,7 +781,36 @@
       this.saveNow();
       if (this.cb.onSound) this.cb.onSound('evolve');
       if (this.cb.onHudUpdate) this.cb.onHudUpdate();
-      return { ok: true, msg: `🧰 宝箱を${n}個購入しました！（バッグに保存）` };
+      return { ok: true, msg: `🧰 宝箱を${n}個購入しました！（バッグから開封できます）` };
+    }
+
+    // 🔓 宝箱開封（v2.1.4：現在は Whiplash のみ排出！）
+    openChest() {
+      if ((this.ownedChests || 0) <= 0) {
+        return { ok: false, msg: '開けられる宝箱がありません！' };
+      }
+      this.ownedChests--;
+      const tankId = 'whiplash';
+      const isNew = !this.unlockedChestTanks.includes(tankId);
+      if (isNew) {
+        this.unlockedChestTanks.push(tankId);
+      } else {
+        this.diamonds += 5;
+        this.coins += 2000;
+      }
+      this.saveNow();
+      if (this.cb.onSound) this.cb.onSound('spin_win');
+      if (this.cb.onHudUpdate) this.cb.onHudUpdate();
+      return {
+        ok: true,
+        isNew,
+        tankId,
+        tankName: 'Whiplash',
+        remainingChests: this.ownedChests,
+        msg: isNew
+          ? '🎉 宝箱から【Whiplash (Lv.130)】が出ました！（Tundraから進化解放！）'
+          : '✨ 【Whiplash】は解放済みのため 💎+5 & 🪙+2,000 に変換されました！'
+      };
     }
 
     // 🛒 タンクショップ購入（Mega Freezer / Mega Flame：各1,000コイン）
@@ -801,10 +830,11 @@
     // 🧪 F12 コンソールコマンド: test() → 全クエストクリア＆レベル200！
     debugTestMode() {
       const allUnique = (TG.QUEST_DEFS || []).filter((q) => q.unlockTank).map((q) => q.unlockTank);
-      this.unlockedUniqueTanks = Array.from(new Set([...this.unlockedUniqueTanks, ...allUnique, 'hydra_storm', 'ares', 'apollo', 'blunderbuss']));
+      this.unlockedUniqueTanks = Array.from(new Set([...this.unlockedUniqueTanks, ...allUnique, 'hydra_storm', 'ares', 'apollo', 'blunderbuss', 'hi_tundra', 'emperor']));
       this.purchasedShopTanks = Array.from(new Set([...this.purchasedShopTanks, 'side_storm', 'hyper_storm', 'mega_freezer', 'mega_flame', 'mega_birdshot', 'mega_buckshot', 'hybrid', 'all_spiker']));
       this.unlockedSpinTanks = Array.from(new Set([...this.unlockedSpinTanks, 'ultra']));
-      this.unlockedChestTanks = Array.from(new Set([...this.unlockedChestTanks, 'prime']));
+      this.unlockedChestTanks = Array.from(new Set([...this.unlockedChestTanks, 'prime', 'whiplash']));
+      this.ownedChests = Math.max(this.ownedChests, 3);
       (TG.STAT_DEFS || []).forEach((s) => { this.statMaxCaps[s.id] = TG.ABS_STAT_MAX || 15; });
       this.coins = Math.max(this.coins, 10000);
       this.diamonds = Math.max(this.diamonds, 30);
@@ -1629,12 +1659,10 @@
       const botReloadMul = t.isPlayer ? 1.0 : 1.12;
       const usesEnergy = !!(cls.hasHeat || cls.hasFrost);
       const m = this._getTankAttackMetrics(t);
-      const barrelCount = cls.barrels.length;
-      const seqScale = barrelCount > 1 ? Math.pow(barrelCount, 0.72) : 1.0;
-      // 攻撃力が高いほど発射速度は遅くなる！（複数砲門タンクは順番に1門ずつ発射！）
+      // 攻撃力が高いほど発射速度は遅くなる！（全砲門から同時発射！）
       const baseCooldown = usesEnergy
-        ? Math.max(0.045, (0.44 * (cls.reloadMul || 1.0) * botReloadMul * m.atkReloadPenalty) / seqScale)
-        : Math.max(0.045, ((0.46 - t.stats.reload * 0.022) * (cls.reloadMul || 1.0) * botReloadMul * m.atkReloadPenalty) / seqScale);
+        ? Math.max(0.06, 0.44 * (cls.reloadMul || 1.0) * botReloadMul * m.atkReloadPenalty)
+        : Math.max(0.06, (0.46 - t.stats.reload * 0.022) * (cls.reloadMul || 1.0) * botReloadMul * m.atkReloadPenalty);
       if (t.reloadTimer > 0) return;
       t.reloadTimer = baseCooldown;
       t.recoilKick = Math.min(7, (t.recoilKick || 0) + 5.0);
@@ -1655,15 +1683,7 @@
       const inBarrier = t.isPlayer ? this.isPlayerInBarrier() : (t.barrierTimer > 0);
       const sc = t.scale || 1.0;
 
-      // 発射口が複数あるタンクは順番に弾を撃つ！
-      let activeBarrels = cls.barrels;
-      if (barrelCount > 1) {
-        const bIdx = (t._barrelIdx || 0) % barrelCount;
-        t._barrelIdx = bIdx + 1;
-        activeBarrels = [cls.barrels[bIdx]];
-      }
-
-      activeBarrels.forEach((b) => {
+      cls.barrels.forEach((b) => {
         const pellets = b.pellets || 1;
         for (let pi = 0; pi < pellets; pi++) {
           const spreadRad = ((b.spread || 0) * (Math.random() - 0.5) * Math.PI) / 180;
@@ -2643,6 +2663,10 @@
           this._recordQuestEvent('kill_with_athena', 1);
         } else if (this.player.classId === 'ares') {
           this._recordQuestEvent('kill_with_ares', 1);
+        } else if (this.player.classId === 'tundra') {
+          this._recordQuestEvent('kill_with_tundra', 1);
+        } else if (this.player.classId === 'gladiator') {
+          this._recordQuestEvent('kill_with_gladiator', 1);
         }
         this._recordRankTask('kill_tank', 1);
         this._addFloat(victim.x, victim.y - 20, `💥 ${victim.name} 撃破! (+${rewardXp.toLocaleString()} XP)`, '#4ade80');

@@ -353,11 +353,111 @@
       desc: 'Spikerの2連進化！前方の2門発射口から同時にトラップブロックを展開（攻撃力はSpikerの2/3）！',
       trait: '🧱🧱 2門トラップブロック同時展開',
       ratings: { dmg: 74, rate: 22, spd: 44, hp: 62, recoil: 58 },
-      next: [],
+      next: ['powerhouse'],
       reloadMul: 2.88, spdMul: 0.85,
       barrels: [
         { angleDeg: 0, offsetY: -11, len: 40, width: 18, shape: 'trap', isTrapBlock: true, dmgMul: 0.65, spdMul: 0.72, sizeMul: 1.24 },
         { angleDeg: 0, offsetY:  11, len: 40, width: 18, shape: 'trap', isTrapBlock: true, dmgMul: 0.65, spdMul: 0.72, sizeMul: 1.24 }
+      ]
+    },
+    powerhouse: {
+      id: 'powerhouse', name: 'Powerhouse', tier: 4, reqLv: 60, category: '射撃', color: '#ef4444',
+      desc: 'Double Spikerの上位！前方2門の重装甲カラー砲＋後方1門のトラップスパイカーを併せ持つハイブリッド！',
+      trait: '🔫🧱 前2門シューター＋後1門スパイカー',
+      ratings: { dmg: 84, rate: 56, spd: 45, hp: 70, recoil: 62 },
+      next: ['tundra', 'gladiator'],
+      maxHpMul: 1.18,
+      reloadMul: 1.18, spdMul: 0.85,
+      barrels: [
+        { angleDeg:   0, offsetY: -9, len: 42, width: 14, shape: 'collar', dmgMul: 0.82, spdMul: 1.08, sizeMul: 0.92 },
+        { angleDeg:   0, offsetY:  9, len: 42, width: 14, shape: 'collar', dmgMul: 0.82, spdMul: 1.08, sizeMul: 0.92 },
+        { angleDeg: 180, offsetY:  0, len: 36, width: 20, shape: 'trap', isTrapBlock: true, dmgMul: 0.78, spdMul: 0.72, sizeMul: 1.24 }
+      ]
+    },
+    tundra: {
+      id: 'tundra', name: 'Tundra', tier: 5, reqLv: 110, category: '射撃', color: '#ef4444',
+      desc: 'Powerhouseの上位！前方2門の長砲身シューター＋後方3門の扇状トラップスパイカーで戦場を制圧！',
+      trait: '❄️🔫🧱 前2門長砲＋後3門スパイカー',
+      ratings: { dmg: 92, rate: 60, spd: 44, hp: 78, recoil: 66 },
+      next: ['hi_tundra', 'whiplash'],
+      maxHpMul: 1.28,
+      reloadMul: 1.08, spdMul: 0.84,
+      barrels: [
+        { angleDeg:    0, offsetY: -10, len: 46, width: 15, dmgMul: 0.88, spdMul: 1.12, sizeMul: 0.96 },
+        { angleDeg:    0, offsetY:  10, len: 46, width: 15, dmgMul: 0.88, spdMul: 1.12, sizeMul: 0.96 },
+        { angleDeg:  155, offsetY:   0, len: 35, width: 18, shape: 'trap', isTrapBlock: true, dmgMul: 0.68, spdMul: 0.70, sizeMul: 1.18 },
+        { angleDeg:  180, offsetY:   0, len: 38, width: 19, shape: 'trap', isTrapBlock: true, dmgMul: 0.74, spdMul: 0.72, sizeMul: 1.24 },
+        { angleDeg: -155, offsetY:   0, len: 35, width: 18, shape: 'trap', isTrapBlock: true, dmgMul: 0.68, spdMul: 0.70, sizeMul: 1.18 }
+      ]
+    },
+    gladiator: {
+      id: 'gladiator', name: 'Gladiator', tier: 5, reqLv: 110, category: '射撃', color: '#ef4444',
+      desc: 'Powerhouseの重装上位！前方2門の重装甲カラー砲＋後方3門スパイカーで正面決戦に無敵の強さ！',
+      trait: '⚔️🧱 重装前2門カラー砲＋後3門スパイカー',
+      ratings: { dmg: 94, rate: 56, spd: 43, hp: 84, recoil: 70 },
+      next: ['emperor'],
+      maxHpMul: 1.36,
+      reloadMul: 1.14, spdMul: 0.83,
+      barrels: [
+        { angleDeg:    0, offsetY: -11, len: 48, width: 16, shape: 'collar', dmgMul: 0.96, spdMul: 1.14, sizeMul: 1.00 },
+        { angleDeg:    0, offsetY:  11, len: 48, width: 16, shape: 'collar', dmgMul: 0.96, spdMul: 1.14, sizeMul: 1.00 },
+        { angleDeg:  155, offsetY:   0, len: 36, width: 18, shape: 'trap', isTrapBlock: true, dmgMul: 0.70, spdMul: 0.70, sizeMul: 1.20 },
+        { angleDeg:  180, offsetY:   0, len: 38, width: 20, shape: 'trap', isTrapBlock: true, dmgMul: 0.76, spdMul: 0.72, sizeMul: 1.24 },
+        { angleDeg: -155, offsetY:   0, len: 36, width: 18, shape: 'trap', isTrapBlock: true, dmgMul: 0.70, spdMul: 0.70, sizeMul: 1.20 }
+      ]
+    },
+    hi_tundra: {
+      id: 'hi_tundra', name: 'Hi-Tundra', tier: 6, reqLv: 130, category: 'ユニーク', color: '#38bdf8',
+      questUnlock: 'hi_tundra',
+      desc: '【クエスト解放】ツンドラ200体撃破で解放！強化装甲2連重砲＋後方3門強化スパイカーの究極ツンドラ！',
+      trait: '❄️👑 クエスト解放・重装ハイツンドラ',
+      ratings: { dmg: 98, rate: 64, spd: 44, hp: 90, recoil: 72 },
+      next: [],
+      maxHpMul: 1.44,
+      reloadMul: 0.98, spdMul: 0.84,
+      barrels: [
+        { angleDeg:    0, offsetY: -11, len: 50, width: 17, shape: 'collar', dmgMul: 1.02, spdMul: 1.18, sizeMul: 1.04 },
+        { angleDeg:    0, offsetY:  11, len: 50, width: 17, shape: 'collar', dmgMul: 1.02, spdMul: 1.18, sizeMul: 1.04 },
+        { angleDeg:  152, offsetY:   0, len: 38, width: 19, shape: 'trap', isTrapBlock: true, dmgMul: 0.76, spdMul: 0.72, sizeMul: 1.24 },
+        { angleDeg:  180, offsetY:   0, len: 42, width: 21, shape: 'trap', isTrapBlock: true, dmgMul: 0.84, spdMul: 0.74, sizeMul: 1.30 },
+        { angleDeg: -152, offsetY:   0, len: 38, width: 19, shape: 'trap', isTrapBlock: true, dmgMul: 0.76, spdMul: 0.72, sizeMul: 1.24 }
+      ]
+    },
+    whiplash: {
+      id: 'whiplash', name: 'Whiplash', tier: 6, reqLv: 130, category: 'ユニーク', color: '#c084fc',
+      chestUnlock: 'whiplash',
+      armorStyle: 'twinblast',
+      desc: '【宝箱限定解放】宝箱からのみ出現する伝説のTundra進化！超高連射2連重砲＋後方3門スパイカー！',
+      trait: '🧰⚡ 宝箱限定・超連射ウィップラッシュ',
+      ratings: { dmg: 98, rate: 78, spd: 48, hp: 88, recoil: 76 },
+      next: [],
+      maxHpMul: 1.42,
+      reloadMul: 0.82, spdMul: 0.88,
+      barrels: [
+        { angleDeg:    0, offsetY: -11, len: 50, width: 17, shape: 'collar', dmgMul: 0.96, spdMul: 1.22, sizeMul: 1.00 },
+        { angleDeg:    0, offsetY:  11, len: 50, width: 17, shape: 'collar', dmgMul: 0.96, spdMul: 1.22, sizeMul: 1.00 },
+        { angleDeg:  150, offsetY:   0, len: 37, width: 18, shape: 'trap', isTrapBlock: true, dmgMul: 0.74, spdMul: 0.74, sizeMul: 1.22 },
+        { angleDeg:  180, offsetY:   0, len: 40, width: 20, shape: 'trap', isTrapBlock: true, dmgMul: 0.80, spdMul: 0.74, sizeMul: 1.26 },
+        { angleDeg: -150, offsetY:   0, len: 37, width: 18, shape: 'trap', isTrapBlock: true, dmgMul: 0.74, spdMul: 0.74, sizeMul: 1.22 }
+      ]
+    },
+    emperor: {
+      id: 'emperor', name: 'Emperor', tier: 6, reqLv: 130, category: 'ユニーク', color: '#38bdf8',
+      questUnlock: 'emperor',
+      armorStyle: 'blast',
+      desc: '【クエスト解放】グラディエーター200体撃破で解放！皇帝の重装2連砲＋後方4門鉄壁スパイカー！',
+      trait: '👑⚔️ クエスト解放・皇帝エンペラー',
+      ratings: { dmg: 100, rate: 60, spd: 42, hp: 96, recoil: 74 },
+      next: [],
+      maxHpMul: 1.56,
+      reloadMul: 1.04, spdMul: 0.82,
+      barrels: [
+        { angleDeg:    0, offsetY: -12, len: 52, width: 18, shape: 'collar', dmgMul: 1.08, spdMul: 1.18, sizeMul: 1.06 },
+        { angleDeg:    0, offsetY:  12, len: 52, width: 18, shape: 'collar', dmgMul: 1.08, spdMul: 1.18, sizeMul: 1.06 },
+        { angleDeg:  142, offsetY:   0, len: 36, width: 17, shape: 'trap', isTrapBlock: true, dmgMul: 0.70, spdMul: 0.70, sizeMul: 1.18 },
+        { angleDeg:  166, offsetY:   0, len: 40, width: 18, shape: 'trap', isTrapBlock: true, dmgMul: 0.76, spdMul: 0.72, sizeMul: 1.24 },
+        { angleDeg: -166, offsetY:   0, len: 40, width: 18, shape: 'trap', isTrapBlock: true, dmgMul: 0.76, spdMul: 0.72, sizeMul: 1.24 },
+        { angleDeg: -142, offsetY:   0, len: 36, width: 17, shape: 'trap', isTrapBlock: true, dmgMul: 0.70, spdMul: 0.70, sizeMul: 1.18 }
       ]
     },
     mega_spiker: {
@@ -1187,6 +1287,18 @@
       desc: 'ショットガンクラス（バックショット・バードショットとその進化系）でタンクを400体倒す',
       type: 'kill_with_shotgun', target: 400,
       rewardXp: 180000, rewardCoins: 2000, unlockTank: 'blunderbuss', icon: '🎺'
+    },
+    {
+      id: 'u_hi_tundra', cat: 'unique', title: 'Hi-Tundra',
+      desc: 'ツンドラで200体のタンクを倒す',
+      type: 'kill_with_tundra', target: 200,
+      rewardXp: 200000, rewardCoins: 2200, unlockTank: 'hi_tundra', icon: '❄️'
+    },
+    {
+      id: 'u_emperor', cat: 'unique', title: 'Emperor',
+      desc: 'グラディエーターとして200体のタンクを倒す',
+      type: 'kill_with_gladiator', target: 200,
+      rewardXp: 200000, rewardCoins: 2200, unlockTank: 'emperor', icon: '👑'
     }
   ];
 
@@ -1318,6 +1430,17 @@
 
   // 📰 パッチノート履歴
   const PATCH_NOTES = [
+    {
+      ver: 'v2.1.4',
+      date: '最新アップデート',
+      title: '宝箱開封実装（Whiplash）・Double Spiker進化6種追加＆同時発射へ復帰！',
+      items: [
+        '🔫 複数発射口の順次発射を取り消し、全砲門から一斉同時発射する従来の爽快仕様へ戻しました！',
+        '🧱 Double Spiker進化系6種を追加：Powerhouse (Lv.60) → Tundra / Gladiator (Lv.110) → Hi-Tundra (Lv.130・クエスト) / Whiplash (Lv.130・宝箱限定) / Emperor (Lv.130・クエスト)！',
+        '📋 ユニーククエスト追加：「Hi-Tundra」（ツンドラで200体撃破）・「Emperor」（グラディエーターで200体撃破）！',
+        '🧰 バッグから宝箱を開封できるようになりました！（現在は宝箱から「Whiplash」が出現！）'
+      ]
+    },
     {
       ver: 'v2.1.3',
       date: '最新アップデート',

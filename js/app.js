@@ -522,11 +522,19 @@
       });
     }
 
-    // 📦 バッグ描画（獲得スキン一覧＆装備切替）
-    function renderBagModal() {
+    // 📦 バッグ描画（宝箱開封＆獲得スキン一覧＆装備切替）
+    function renderBagModal(chestMsg) {
       if (!engine || !dom.bagBody) return;
       dom.bagCountLabel.textContent = `所持スキン: ${engine.ownedSkins.length} / ${TG.SKIN_DEFS.length} | 🧰 宝箱: ${engine.ownedChests || 0}個`;
       dom.bagBody.innerHTML = '';
+
+      if (chestMsg) {
+        const banner = document.createElement('div');
+        banner.className = 'tg-rs-cap';
+        banner.style.cssText = 'grid-column:1/-1; background:#faf5ff; border-color:#a855f7; color:#581c87; font-size:0.86rem;';
+        banner.textContent = chestMsg;
+        dom.bagBody.appendChild(banner);
+      }
 
       if ((engine.ownedChests || 0) > 0) {
         const chestCard = document.createElement('div');
@@ -535,12 +543,17 @@
         chestCard.innerHTML = `
           <div style="font-size:2.4rem; line-height:1.1;">🧰</div>
           <strong>宝箱 × ${engine.ownedChests}</strong>
-          <span class="tg-shop-rar" style="background:#a855f7; color:#fff; border-color:#0f172a;">宝箱アイテム</span>
-          <p>宝箱ショップで購入した宝箱です。</p>`;
+          <span class="tg-shop-rar" style="background:#a855f7; color:#fff; border-color:#0f172a;">中身: Whiplash</span>
+          <p>開けると限定タンク「Whiplash (Lv.130)」が解放されます！</p>`;
         const openBtn = document.createElement('button');
-        openBtn.className = 'btn btn-sec tg-unimpl';
-        openBtn.disabled = true;
-        openBtn.textContent = '🔒 開封 (今後実装)';
+        openBtn.className = 'btn btn-play';
+        openBtn.style.background = 'linear-gradient(180deg,#c084fc,#9333ea)';
+        openBtn.textContent = '🔓 宝箱を開ける！';
+        openBtn.addEventListener('click', () => {
+          const r = engine.openChest();
+          renderBagModal(r.msg);
+          renderHud();
+        });
         chestCard.appendChild(openBtn);
         dom.bagBody.appendChild(chestCard);
       }
