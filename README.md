@@ -1,10 +1,21 @@
-# 🛡️ タンクゲーム! (Tank Game!) v2.2
+# 🛡️ タンクゲーム! (Tank Game!) v2.2.5
 
 Robloxの人気アリーナゲーム「Tank Game!」の実機詳細資料（`タンクゲーム詳細/`）を2Dへ忠実に落とし込んだタンクバトルゲームです（PC・スマホ/iPadモバイル・Firebase匿名認証オンライン完全対応）。  
 `index.html` をブラウザで開くだけでそのまま動作します（オフライン／Firebaseオンライン両対応）。
 
-## 主な機能（v2.2）
-- **🎉 全100クラス到達！新タンク12種＆ガトラーチャージ連射システム実装**
+## 主な機能（v2.2.5）
+- **⚔️ Eightway → Hybrid 進化対応**
+  - `Eightway (Lv.42)` から `Hybrid (Lv.60)` へも進化できるようになりました！
+- **🎯 スナイパー系統14種を一挙追加（全114クラス！）**
+  - `Hitman (Lv.30)` → **Ace (Lv.42・双眼鏡広視界)** / **Shadow (Lv.42・Cloak潜伏)**
+  - `Ace / Shadow / Spiker` → **Rangespiker (Lv.80)** → **Striker (Lv.110・2連長距離スパイカー)**
+  - `Ace / Shadow` → **Watcher (Lv.80・双眼鏡)** / **Intruder (Lv.80・Cloak)** / **Mammoth (Lv.80・双白牙)**
+  - `Watcher / Intruder` → **Suppressor (Lv.110)** / **Agent (Lv.110・クエスト)** / **Hypershot (Lv.110・クエスト)** → **Doomshot (Lv.130・クエスト)** / **Elite (Lv.110)** / **Helix (Lv.110・二重螺旋狙撃)** / **Gamma (Lv.150・最終狙撃)**！
+- **📋 新ユニーククエスト3種（スナイパー対決カウント対応！）**
+  - **Hypershot**：スナイパーで175体撃破＆スナイパーでスナイパーを25体撃破
+  - **Doomshot**：スナイパーで100体＆Hypershotで80体＆スナイパー対決20体撃破
+  - **Agent**：スナイパーで125体＆Watcherで75体撃破
+- **🎉 新タンク12種＆ガトラーチャージ連射システム実装**
   - **🔥🪽 Phoenix系（Rocket進化）**：**Phoenix（Lv.80・2💎）** → **Double Phoenix（Lv.110・4💎）** → **Volt（Lv.130・宝箱20%・スピード5.5最速級）**！
   - **🔋🔫 ガトラー系列5種（すべてクエスト解放・弾をチャージして満タンで一気に吐き出す！）**：`Gunner` → **Gatler（Lv.60・スパマー100体）** → **Minigun（Lv.80・ガトラー100体）** → **Rotary（ミニガン200体） / Chaingun（ミニガン50＋スパマー150体） / Machinegun（ミニガン50＋スナイパー150体）**（各Lv.130）！
   - **🛡️👑 Corrupted（Lv.110・Hybrid進化・ランク20解放）**：ダメージ5・連射3・スピード1（弾4/ブロック4.5）の暗黒ハイブリッド要塞！

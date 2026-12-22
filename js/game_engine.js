@@ -439,6 +439,31 @@
         ctx.arc(-radius * 1.24, s * radius * 1.04, 6.8 * pulse, 0, Math.PI * 2);
         ctx.fill(); ctx.stroke();
       });
+    } else if (cls.decoStyle === 'mammoth_tusks') {
+      // Mammoth：2本の巨大な白い湾曲牙（画像準拠！）
+      [-1, 1].forEach((s) => {
+        ctx.fillStyle = '#f8fafc';
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(radius * 0.4, s * radius * 0.62);
+        ctx.quadraticCurveTo(radius * 1.35, s * radius * 1.15, radius * 2.1, s * radius * 0.42);
+        ctx.quadraticCurveTo(radius * 1.25, s * radius * 0.72, radius * 0.35, s * radius * 0.35);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+      });
+    } else if (cls.decoStyle === 'binoculars') {
+      // Watcher / Agent：上部に装着された漆黒の双眼鏡スコープ（画像準拠！）
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.roundRect(radius * 0.15, -11, 22, 9, 3);
+      ctx.roundRect(radius * 0.15,   2, 22, 9, 3);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(radius * 0.15 + 17, -9.5, 3, 6);
+      ctx.fillRect(radius * 0.15 + 17,  3.5, 3, 6);
     }
     ctx.restore();
   }
@@ -914,7 +939,7 @@
     // 🧪 F12 コンソールコマンド: test() → 全クエストクリア＆レベル200！
     debugTestMode() {
       const allUnique = (TG.QUEST_DEFS || []).filter((q) => q.unlockTank).map((q) => q.unlockTank);
-      this.unlockedUniqueTanks = Array.from(new Set([...this.unlockedUniqueTanks, ...allUnique, 'hydra_storm', 'ares', 'apollo', 'blunderbuss', 'hi_tundra', 'emperor', 'gatler', 'minigun', 'rotary', 'chaingun', 'machinegun']));
+      this.unlockedUniqueTanks = Array.from(new Set([...this.unlockedUniqueTanks, ...allUnique, 'hydra_storm', 'ares', 'apollo', 'blunderbuss', 'hi_tundra', 'emperor', 'gatler', 'minigun', 'rotary', 'chaingun', 'machinegun', 'hypershot', 'doomshot', 'agent']));
       this.purchasedShopTanks = Array.from(new Set([...this.purchasedShopTanks, 'side_storm', 'hyper_storm', 'mega_freezer', 'mega_flame', 'mega_birdshot', 'mega_buckshot', 'hybrid', 'all_spiker', 'railgun', 'double_railgun', 'cyborg', 'phoenix', 'double_phoenix', 'twelveway', 'scatter', 'grapeshot']));
       this.unlockedSpinTanks = Array.from(new Set([...this.unlockedSpinTanks, 'ultra']));
       this.unlockedChestTanks = Array.from(new Set([...this.unlockedChestTanks, 'prime', 'whiplash', 'blizzard', 'flareback', 'volt']));
@@ -3129,17 +3154,25 @@
           this._recordQuestEvent('kill_with_shotgun', 1);
         }
         const spammerIds = ['spammer', 'eater', 'devourer', 'thunder', 'storm', 'side_storm', 'hyper_storm', 'hydra_storm', 'gunner', 'hi_gunner', 'cyborg', 'blaster', 'harpy', 'siren', 'gatler', 'minigun', 'rotary', 'chaingun', 'machinegun'];
-        const sniperIds = ['scout', 'hitman', 'seeker', 'tracker', 'burst', 'hunter', 'machinegun'];
+        const sniperIds = ['scout', 'hitman', 'seeker', 'tracker', 'burst', 'hunter', 'machinegun', 'ace', 'shadow', 'watcher', 'intruder', 'mammoth', 'rangespiker', 'striker', 'suppressor', 'agent', 'hypershot', 'doomshot', 'elite', 'helix', 'gamma'];
+        const vCls = TG.TANK_CLASSES[victim.classId];
+        const killerIsSniper = sniperIds.includes(this.player.classId) || !!(pCls && pCls.isSniper);
+        const victimIsSniper = sniperIds.includes(victim.classId) || !!(vCls && vCls.isSniper);
         if (spammerIds.includes(this.player.classId) || (pCls && pCls.isSpammer)) {
           this._recordQuestEvent('kill_with_spammer', 1);
         }
-        if (sniperIds.includes(this.player.classId) || (pCls && pCls.isSniper)) {
+        if (killerIsSniper) {
           this._recordQuestEvent('kill_with_sniper', 1);
+          if (victimIsSniper) this._recordQuestEvent('kill_sniper_with_sniper', 1);
         }
         if (this.player.classId === 'gatler') {
           this._recordQuestEvent('kill_with_gatler', 1);
         } else if (this.player.classId === 'minigun') {
           this._recordQuestEvent('kill_with_minigun', 1);
+        } else if (this.player.classId === 'watcher') {
+          this._recordQuestEvent('kill_with_watcher', 1);
+        } else if (this.player.classId === 'hypershot') {
+          this._recordQuestEvent('kill_with_hypershot', 1);
         }
         if (this.player.classId === 'blast_lord') {
           this._recordQuestEvent('kill_with_blast_lord', 1);
@@ -3185,6 +3218,10 @@
       const isDark = this.bgTheme === 'dark';
       ctx.save();
       ctx.translate(t.x, t.y);
+      // 👻 Cloak能力（Shadow / Intruder / Suppressor / Elite）：静止時は半透明ステルス！
+      if (cls.hasCloak && Math.hypot(t.vx || 0, t.vy || 0) < 35 && (t.hitFlash || 0) <= 0) {
+        ctx.globalAlpha = t.isPlayer ? 0.45 : 0.25;
+      }
 
       ctx.fillStyle = isDark ? 'rgba(0, 0, 0, 0.42)' : 'rgba(15, 23, 42, 0.22)';
       ctx.beginPath(); ctx.arc(4, 6, t.radius, 0, Math.PI * 2); ctx.fill();

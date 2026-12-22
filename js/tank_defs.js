@@ -323,12 +323,195 @@
     },
     hitman: {
       id: 'hitman', name: 'Hitman', tier: 2, reqLv: 30, category: '射撃', color: '#ef4444',
-      desc: 'Scoutの直系狙撃上位！極長砲身から一撃必殺級の超高速貫通弾！',
+      isSniper: true,
+      desc: 'Scoutの直系狙撃上位！極長砲身から一撃必殺級の超高速貫通弾！Lv.42でAce / Shadowへ進化！',
       trait: '🎯 超長射程＆高貫通スナイパー',
       ratings: { dmg: 88, rate: 34, spd: 48, hp: 48, recoil: 76 },
-      next: [],
+      next: ['ace', 'shadow'],
       reloadMul: 1.56, spdMul: 0.89,
       barrels: [{ angleDeg: 0, offsetY: 0, len: 60, width: 15, dmgMul: 1.95, spdMul: 1.72, sizeMul: 1.02 }]
+    },
+    ace: {
+      id: 'ace', name: 'Ace', tier: 3, reqLv: 42, category: '射撃', color: '#ef4444',
+      isSniper: true,
+      wideVision: true,
+      desc: 'Hitmanの双眼鏡(Binoculars)広視界進化！超長射程と圧倒的な視野で戦場を見渡すエース狙撃手！',
+      trait: '🔭🎯 双眼鏡広視界スナイパー',
+      ratings: { dmg: 90, rate: 38, spd: 48, hp: 52, recoil: 78 },
+      next: ['watcher', 'mammoth', 'rangespiker'],
+      reloadMul: 1.48, spdMul: 0.89,
+      barrels: [{ angleDeg: 0, offsetY: 0, len: 62, width: 16, dmgMul: 2.05, spdMul: 1.78, sizeMul: 1.04 }]
+    },
+    shadow: {
+      id: 'shadow', name: 'Shadow', tier: 3, reqLv: 42, category: '射撃', color: '#ef4444',
+      isSniper: true,
+      hasCloak: true,
+      desc: 'Hitmanのステルス(Cloak)進化！静止すると半透明に溶け込み、死角から一撃必殺の狙撃を放つ暗殺者！',
+      trait: '👻🎯 クローク潜伏スナイパー',
+      ratings: { dmg: 92, rate: 36, spd: 50, hp: 50, recoil: 76 },
+      next: ['intruder', 'mammoth', 'rangespiker'],
+      reloadMul: 1.50, spdMul: 0.90,
+      barrels: [{ angleDeg: 0, offsetY: 0, len: 62, width: 16, dmgMul: 2.10, spdMul: 1.78, sizeMul: 1.04 }]
+    },
+    watcher: {
+      id: 'watcher', name: 'Watcher', tier: 4, reqLv: 80, category: '射撃', color: '#ef4444',
+      isSniper: true,
+      wideVision: true,
+      decoStyle: 'binoculars',
+      desc: 'Aceの直系上位！大型双眼鏡スコープと高精度長砲身で敵を逃さず狙い撃つ監視者！Lv.110/150で5系統へ分岐！',
+      trait: '🔭🎯 精密大型双眼鏡＆超高速狙撃',
+      ratings: { dmg: 94, rate: 42, spd: 48, hp: 60, recoil: 80 },
+      next: ['suppressor', 'agent', 'hypershot', 'helix', 'gamma'],
+      maxHpMul: 1.12,
+      reloadMul: 1.42, spdMul: 0.88,
+      barrels: [{ angleDeg: 0, offsetY: 0, len: 64, width: 16, dmgMul: 2.25, spdMul: 1.84, sizeMul: 1.06 }]
+    },
+    intruder: {
+      id: 'intruder', name: 'Intruder', tier: 4, reqLv: 80, category: '射撃', color: '#ef4444',
+      isSniper: true,
+      hasCloak: true,
+      desc: 'Shadowの重装ステルス上位！装甲フード付き狙撃砲で姿を消したまま高威力弾を撃ち抜く！',
+      trait: '👻🎯 重装クローク潜伏スナイパー',
+      ratings: { dmg: 96, rate: 40, spd: 50, hp: 62, recoil: 82 },
+      next: ['suppressor', 'hypershot', 'elite', 'helix', 'gamma'],
+      maxHpMul: 1.14,
+      reloadMul: 1.44, spdMul: 0.89,
+      barrels: [{ angleDeg: 0, offsetY: 0, len: 64, width: 17, shape: 'collar', dmgMul: 2.30, spdMul: 1.84, sizeMul: 1.08 }]
+    },
+    mammoth: {
+      id: 'mammoth', name: 'Mammoth', tier: 4, reqLv: 80, category: '射撃', color: '#ef4444',
+      isSniper: true,
+      wideVision: true,
+      decoStyle: 'mammoth_tusks',
+      desc: 'Ace / ShadowからLv.80で進化！2本の巨大な白い牙を備えた超重量級マンモス狙撃砲！',
+      trait: '🦣🎯 巨大白牙・超重量マンモス狙撃砲',
+      ratings: { dmg: 98, rate: 30, spd: 42, hp: 80, recoil: 92 },
+      next: [],
+      maxHpMul: 1.32,
+      reloadMul: 1.74, spdMul: 0.82,
+      barrels: [{ angleDeg: 0, offsetY: 0, len: 64, width: 22, shape: 'collar', dmgMul: 2.65, spdMul: 1.66, sizeMul: 1.32, recoilMul: 2.4 }]
+    },
+    rangespiker: {
+      id: 'rangespiker', name: 'Rangespiker', tier: 4, reqLv: 80, category: '射撃', color: '#ef4444',
+      isSniper: true,
+      wideVision: true,
+      desc: 'Ace / Shadow / SpikerからLv.80で進化！長射程カラー付きスパイカー砲で遠距離へ高威力ブロックを飛ばす！',
+      trait: '🎯🧱 スナイパー×スパイカー長距離トラップ砲',
+      ratings: { dmg: 92, rate: 28, spd: 45, hp: 70, recoil: 68 },
+      next: ['striker'],
+      trapLife: 9.0,
+      maxHpMul: 1.18,
+      reloadMul: 2.25, spdMul: 0.85,
+      barrels: [{ angleDeg: 0, offsetY: 0, len: 56, width: 21, shape: 'trap', isTrapBlock: true, dmgMul: 1.38, spdMul: 1.24, sizeMul: 1.36 }]
+    },
+    striker: {
+      id: 'striker', name: 'Striker', tier: 5, reqLv: 110, category: '射撃', color: '#ef4444',
+      isSniper: true,
+      wideVision: true,
+      desc: 'Rangespikerの2連上位！長射程2門スパイカー砲から高速・高威力のブロックを2発同時に遠投する！',
+      trait: '🎯🧱🧱 2連長射程ストライカートラップ砲',
+      ratings: { dmg: 98, rate: 30, spd: 44, hp: 78, recoil: 74 },
+      next: [],
+      trapLife: 8.5,
+      maxHpMul: 1.28,
+      reloadMul: 2.15, spdMul: 0.84,
+      barrels: [
+        { angleDeg: 0, offsetY: -11, len: 58, width: 18, shape: 'trap', isTrapBlock: true, dmgMul: 1.05, spdMul: 1.28, sizeMul: 1.26 },
+        { angleDeg: 0, offsetY:  11, len: 58, width: 18, shape: 'trap', isTrapBlock: true, dmgMul: 1.05, spdMul: 1.28, sizeMul: 1.26 }
+      ]
+    },
+    suppressor: {
+      id: 'suppressor', name: 'Suppressor', tier: 5, reqLv: 110, category: '射撃', color: '#ef4444',
+      isSniper: true,
+      wideVision: true,
+      hasCloak: true,
+      desc: 'Watcher / IntruderからLv.110で進化！超静音大型サプレッサーで反動を極限まで抑えた高速連射狙撃砲！',
+      trait: '🔇🎯 超低反動・高速連射サプレッサー',
+      ratings: { dmg: 94, rate: 58, spd: 48, hp: 70, recoil: 20 },
+      next: [],
+      maxHpMul: 1.20,
+      reloadMul: 1.05, spdMul: 0.88,
+      barrels: [{ angleDeg: 0, offsetY: 0, len: 62, width: 21, shape: 'collar', dmgMul: 1.95, spdMul: 1.88, sizeMul: 1.08, recoilMul: 0.35 }]
+    },
+    agent: {
+      id: 'agent', name: 'Agent', tier: 5, reqLv: 110, category: 'ユニーク', color: '#ef4444',
+      isSniper: true,
+      wideVision: true,
+      questUnlock: 'agent',
+      decoStyle: 'binoculars',
+      desc: '【クエスト解放】スナイパー125体＋Watcher75体撃破で解放！漆黒のタクティカル双眼鏡狙撃砲で敵を確実に仕留める特務エージェント！',
+      trait: '🕵️🔭 クエスト解放・漆黒タクティカルエージェント',
+      ratings: { dmg: 98, rate: 52, spd: 52, hp: 74, recoil: 74 },
+      next: [],
+      maxHpMul: 1.24,
+      reloadMul: 1.12, spdMul: 0.91,
+      barrels: [{ angleDeg: 0, offsetY: 0, len: 66, width: 19, shape: 'rail', dmgMul: 2.40, spdMul: 1.96, sizeMul: 1.12, recoilMul: 1.6 }]
+    },
+    hypershot: {
+      id: 'hypershot', name: 'Hypershot', tier: 5, reqLv: 110, category: 'ユニーク', color: '#ef4444',
+      isSniper: true,
+      wideVision: true,
+      questUnlock: 'hypershot',
+      desc: '【クエスト解放】スナイパー175体＋スナイパー対決25体撃破で解放！超高速・超貫通ハイパーショット砲！Lv.130でDoomshotへ進化！',
+      trait: '⚡🎯 クエスト解放・超高速ハイパーショット',
+      ratings: { dmg: 100, rate: 48, spd: 48, hp: 72, recoil: 86 },
+      next: ['doomshot'],
+      maxHpMul: 1.22,
+      reloadMul: 1.20, spdMul: 0.88,
+      barrels: [{ angleDeg: 0, offsetY: 0, len: 68, width: 20, shape: 'collar', dmgMul: 2.55, spdMul: 2.02, sizeMul: 1.14, recoilMul: 2.2 }]
+    },
+    doomshot: {
+      id: 'doomshot', name: 'Doomshot', tier: 6, reqLv: 130, category: 'ユニーク', color: '#ef4444',
+      isSniper: true,
+      wideVision: true,
+      questUnlock: 'doomshot',
+      desc: '【クエスト解放】Hypershotの究極進化！多段リング冷却砲身から戦場を貫く破滅級ドゥームショットを放つ！',
+      trait: '💀🎯 クエスト解放・破滅級ドゥームショット',
+      ratings: { dmg: 100, rate: 44, spd: 46, hp: 80, recoil: 96 },
+      next: [],
+      maxHpMul: 1.32,
+      reloadMul: 1.28, spdMul: 0.86,
+      barrels: [{ angleDeg: 0, offsetY: 0, len: 72, width: 24, shape: 'ribbed', dmgMul: 3.10, spdMul: 2.12, sizeMul: 1.28, recoilMul: 3.0 }]
+    },
+    elite: {
+      id: 'elite', name: 'Elite', tier: 5, reqLv: 110, category: '射撃', color: '#ef4444',
+      isSniper: true,
+      wideVision: true,
+      hasCloak: true,
+      desc: 'IntruderからLv.110で進化！段付き精密バレル＆ステルス装甲を備えた精鋭エリートスナイパー！',
+      trait: '🎖️👻 精密段付きバレル＆クロークエリート',
+      ratings: { dmg: 98, rate: 46, spd: 50, hp: 70, recoil: 80 },
+      next: [],
+      maxHpMul: 1.22,
+      reloadMul: 1.22, spdMul: 0.90,
+      barrels: [{ angleDeg: 0, offsetY: 0, len: 68, width: 18, shape: 'step3', dmgMul: 2.45, spdMul: 1.98, sizeMul: 1.10 }]
+    },
+    helix: {
+      id: 'helix', name: 'Helix', tier: 5, reqLv: 110, category: '射撃', color: '#ef4444',
+      isSniper: true,
+      wideVision: true,
+      desc: 'Watcher / IntruderからLv.110で進化！真紅のヘリックス装甲砲から二重螺旋のように交差する2発の超高速狙撃弾を同時発射！',
+      trait: '🧬🎯 二重螺旋交差・超高速ヘリックス狙撃',
+      ratings: { dmg: 98, rate: 46, spd: 48, hp: 74, recoil: 82 },
+      next: [],
+      maxHpMul: 1.24,
+      reloadMul: 1.24, spdMul: 0.88,
+      barrels: [
+        { angleDeg: -10, offsetY: -6, len: 60, width: 16, shape: 'rail_red', dmgMul: 1.48, spdMul: 1.88, sizeMul: 1.02, isCrossOrbit: true, crossSign: -1 },
+        { angleDeg:  10, offsetY:  6, len: 60, width: 16, shape: 'rail_red', dmgMul: 1.48, spdMul: 1.88, sizeMul: 1.02, isCrossOrbit: true, crossSign:  1 }
+      ]
+    },
+    gamma: {
+      id: 'gamma', name: 'Gamma', tier: 7, reqLv: 150, category: '射撃', color: '#ef4444',
+      isSniper: true,
+      wideVision: true,
+      desc: 'Watcher / IntruderからLv.150で到達するスナイパー系統の頂点！漆黒＆黄金リング砲身から光速のガンマ狙撃弾を放つ！',
+      trait: '☢️👑 Lv.150最終進化・光速ガンマスナイパー',
+      ratings: { dmg: 100, rate: 56, spd: 50, hp: 86, recoil: 90 },
+      next: [],
+      maxHpMul: 1.38,
+      reloadMul: 1.06, spdMul: 0.89,
+      barrels: [{ angleDeg: 0, offsetY: 0, len: 74, width: 22, shape: 'collar', dmgMul: 3.25, spdMul: 2.25, sizeMul: 1.26, recoilMul: 2.6 }]
     },
     seeker: {
       id: 'seeker', name: 'Seeker', tier: 2, reqLv: 30, category: '射撃', color: '#ef4444',
@@ -379,7 +562,7 @@
       desc: '幅広の角型発射口から10秒間その場に残るトラップブロックを設置！（攻撃力1.3倍強化！）',
       trait: '🧱 10秒持続トラップブロック',
       ratings: { dmg: 68, rate: 22, spd: 46, hp: 58, recoil: 54 },
-      next: ['double_spiker', 'mega_spiker', 'triple_spiker', 'side_spiker'],
+      next: ['double_spiker', 'mega_spiker', 'triple_spiker', 'side_spiker', 'rangespiker'],
       trapLife: 10.0,
       reloadMul: 2.88, spdMul: 0.87,
       barrels: [{ angleDeg: 0, offsetY: 0, len: 40, width: 22, shape: 'trap', isTrapBlock: true, dmgMul: 0.975, spdMul: 0.72, sizeMul: 1.38 }]
@@ -1259,7 +1442,7 @@
       desc: 'Fourwayの究極上位！45°間隔で全8方向へ同時に弾を放つ鉄壁の全周囲砲台！Lv.60でTwelvewayへ進化！',
       trait: '✳️ 8方向全周囲同時射撃',
       ratings: { dmg: 78, rate: 60, spd: 44, hp: 64, recoil: 0 },
-      next: ['twelveway'],
+      next: ['twelveway', 'hybrid'],
       reloadMul: 1.12, spdMul: 0.85,
       barrels: [0, 45, 90, 135, 180, 225, 270, 315].map((a) => ({
         angleDeg: a, offsetY: 0, len: 35, width: 13, dmgMul: 0.50, spdMul: 1.0, sizeMul: 0.82
@@ -1631,6 +1814,35 @@
         { type: 'kill_with_sniper',  label: 'スナイパークラスで撃破', target: 150 }
       ],
       rewardXp: 200000, rewardCoins: 2200, unlockTank: 'machinegun', icon: '🎯'
+    },
+    {
+      id: 'u_hypershot', cat: 'unique', title: 'Hypershot',
+      desc: 'スナイパークラスで175体タンクを倒す＆スナイパークラスでスナイパークラスを25体倒す',
+      conditions: [
+        { type: 'kill_with_sniper',        label: 'スナイパークラスで撃破',         target: 175 },
+        { type: 'kill_sniper_with_sniper', label: 'スナイパーでスナイパーを撃破',   target: 25  }
+      ],
+      rewardXp: 160000, rewardCoins: 1800, unlockTank: 'hypershot', icon: '⚡'
+    },
+    {
+      id: 'u_doomshot', cat: 'unique', title: 'Doomshot',
+      desc: 'スナイパークラスで100体＆ハイパーショットで80体＆スナイパー対決20体撃破',
+      requiresTank: 'hypershot',
+      conditions: [
+        { type: 'kill_with_sniper',        label: 'スナイパークラスで撃破',         target: 100 },
+        { type: 'kill_with_hypershot',     label: 'ハイパーショットで撃破',         target: 80  },
+        { type: 'kill_sniper_with_sniper', label: 'スナイパーでスナイパーを撃破',   target: 20  }
+      ],
+      rewardXp: 240000, rewardCoins: 2600, unlockTank: 'doomshot', icon: '💀'
+    },
+    {
+      id: 'u_agent', cat: 'unique', title: 'Agent',
+      desc: 'スナイパークラスで125体タンクを倒す＆Watcherで75体タンクを倒す',
+      conditions: [
+        { type: 'kill_with_sniper',  label: 'スナイパークラスで撃破', target: 125 },
+        { type: 'kill_with_watcher', label: 'Watcherで撃破',          target: 75  }
+      ],
+      rewardXp: 170000, rewardCoins: 1900, unlockTank: 'agent', icon: '🕵️'
     }
   ];
 
@@ -1770,6 +1982,17 @@
 
   // 📰 パッチノート履歴
   const PATCH_NOTES = [
+    {
+      ver: 'v2.2.5',
+      date: '最新アップデート',
+      title: 'スナイパー大拡張14種（全114クラス）＆Eightway→Hybrid進化＆新クエスト3種追加！',
+      items: [
+        '⚔️ EightwayからHybridへ進化できるようになりました！',
+        '🎯 Hitman進化系14種を一挙追加（全114クラス！）：Ace / Shadow (Lv.42) → Watcher / Intruder / Mammoth / Rangespiker (Lv.80) → Striker / Suppressor / Agent / Hypershot / Elite / Helix (Lv.110) → Doomshot (Lv.130) → Gamma (Lv.150)！',
+        '👻 Shadow / Intruder / Suppressor / Eliteに静止時ステルス半透明（Cloak）能力を実装！',
+        '📋 新ユニーククエスト3種を追加：Hypershot / Doomshot / Agent（スナイパー対決カウントにも対応）！'
+      ]
+    },
     {
       ver: 'v2.2',
       date: '最新アップデート',
