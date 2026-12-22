@@ -281,6 +281,9 @@
       if (cls.isGrinder && TG.drawMeleeArmor) {
         TG.drawMeleeArmor(ctx, cls, 22, 0.3, Math.PI * 0.72);
       }
+      if (cls.decoStyle && TG.drawTankDeco) {
+        TG.drawTankDeco(ctx, cls, 22, Math.PI * 0.72, 0.3);
+      }
 
       // 砲身（左下向きに斜め配置して進化画面.PNGの立体感を再現！）
       ctx.save();
@@ -433,7 +436,7 @@
       drawTankPreview(dc, det);
       head.appendChild(dc);
       const hi = document.createElement('div');
-      const unlockTxt = det.shopUnlock ? ' / 🛒 タンクショップ解放' : (det.questUnlock ? ' / 📋 クエスト解放' : (det.spinUnlock ? ' / 🎡 スピン0.1%' : (det.chestUnlock ? ' / 🧰 宝箱シークレット' : '')));
+      const unlockTxt = det.shopUnlock ? ' / 🛒 タンクショップ解放' : (det.questUnlock ? ' / 📋 クエスト解放' : (det.spinUnlock ? ' / 🎡 スピン0.1%' : (det.chestUnlock ? ' / 🧰 宝箱限定' : (det.rankUnlock ? ` / 🛡️ ランク${det.rankUnlock}解放` : ''))));
       hi.innerHTML = `<h3 style="font-size:1.1rem;">${det.name}</h3><small style="color:#0284c7; font-weight:900;">カテゴリ: ${det.category} / 必要Lv.${det.reqLv}${unlockTxt}</small>`;
       head.appendChild(hi);
       dom.indexDetail.appendChild(head);
@@ -555,8 +558,8 @@
         chestCard.innerHTML = `
           <div style="font-size:2.4rem; line-height:1.1;">🧰</div>
           <strong>宝箱 × ${engine.ownedChests}</strong>
-          <span class="tg-shop-rar" style="background:#a855f7; color:#fff; border-color:#0f172a;">❄️50% / ⚡35% / 🔥15%</span>
-          <p>Blizzard(50%) / Whiplash(35%) / Flareback(15%) が出現！</p>`;
+          <span class="tg-shop-rar" style="background:#a855f7; color:#fff; border-color:#0f172a;">❄️40% / ⚡28% / ⚡20% / 🔥12%</span>
+          <p>Blizzard(40%) / Whiplash(28%) / Volt(20%) / Flareback(12%) が出現！</p>`;
         const openBtn = document.createElement('button');
         openBtn.className = 'btn btn-play';
         openBtn.style.background = 'linear-gradient(180deg,#c084fc,#9333ea)';
@@ -649,10 +652,10 @@
       }
     }
 
-    // 🛒 タンクショップ描画（v1.8.5 開店！Mega Freezer / Mega Flame 各1,000コインで販売！）
+    // 🛒 タンクショップ描画（v2.2：コイン販売＆ダイヤ販売の両方に対応！）
     function renderTankShop(msg) {
       if (!engine || !dom.tankShopBody) return;
-      if (dom.tankShopCoins) dom.tankShopCoins.textContent = engine.coins.toLocaleString();
+      if (dom.tankShopCoins) dom.tankShopCoins.textContent = `${engine.coins.toLocaleString()} / 💎 ${engine.diamonds.toLocaleString()}`;
       if (msg && dom.tankShopMsg) dom.tankShopMsg.textContent = msg;
       dom.tankShopBody.innerHTML = '';
       (TG.TANK_SHOP_ITEMS || []).forEach((item) => {
@@ -669,9 +672,13 @@
         const rar = document.createElement('span'); rar.className = 'tg-shop-rar'; rar.textContent = item.rarity;
         const desc = document.createElement('p'); desc.textContent = item.desc;
         const btn = document.createElement('button');
+        const isDia = !!item.priceDiamonds;
+        const canAfford = isDia ? (engine.diamonds >= item.priceDiamonds) : (engine.coins >= item.priceCoins);
         btn.className = 'btn ' + (owned ? 'btn-sec' : 'btn-play');
-        btn.disabled = owned || engine.coins < item.priceCoins;
-        btn.textContent = owned ? '✅ 購入済み（進化解放済）' : `🛒 購入 (${item.priceCoins.toLocaleString()}🪙)`;
+        btn.disabled = owned || !canAfford;
+        btn.textContent = owned
+          ? '✅ 購入済み（進化解放済）'
+          : (isDia ? `💎 購入 (${item.priceDiamonds}💎)` : `🛒 購入 (${item.priceCoins.toLocaleString()}🪙)`);
         btn.addEventListener('click', () => {
           const res = engine.buyShopTank(item.id);
           renderTankShop(res.msg);
@@ -1314,27 +1321,37 @@
       dom.combatBadge.classList.toggle('hidden', ct <= 0);
       if (ct > 0) dom.valCombatTime.textContent = `${Math.ceil(ct)}s`;
 
-      // 🔥 炎の熱量 / ❄️ 氷の霜量 / ⚡ レールガンのビームエネルギーHUDゲージ
+      // 🔥 炎の熱量 / ❄️ 氷の霜量 / ⚡ レールガンのビームエネルギー / 🔋 ガトラーチャージHUDゲージ
       const p = engine.player;
       const pCls = p ? TG.TANK_CLASSES[p.classId] : null;
-      const showEnergy = engine.scene === 'arena' && p && !engine.isDead && pCls && (pCls.hasHeat || pCls.hasFrost || pCls.hasBeamEnergy);
+      const showEnergy = engine.scene === 'arena' && p && !engine.isDead && pCls && (pCls.hasHeat || pCls.hasFrost || pCls.hasBeamEnergy || pCls.isGatlerCharge);
       dom.energyGaugeWrap.classList.toggle('hidden', !showEnergy);
       if (showEnergy) {
-        const maxE = engine.getMaxEnergy(p);
-        const curE = Math.max(0, Math.min(maxE, Math.round(p.energy ?? maxE)));
-        const pct = Math.round((curE / Math.max(1, maxE)) * 100);
-        const empty = pCls.hasBeamEnergy ? (curE < (pCls.beamCost || 26)) : (curE <= 0);
-        dom.energyGaugeWrap.classList.toggle('empty', empty);
-        if (pCls.hasHeat) {
-          dom.energyLabel.textContent = empty ? '🔥 熱量切れ！(攻撃力0)' : '🔥 熱量';
-        } else if (pCls.hasFrost) {
-          dom.energyLabel.textContent = empty ? '❄️ 霜量切れ！(攻撃力0)' : '❄️ 霜量';
+        if (pCls.isGatlerCharge) {
+          const pct = Math.max(0, Math.min(100, Math.round(p.gatlerCharge || 0)));
+          const bursting = (p.gatlerBurst || 0) > 0;
+          dom.energyGaugeWrap.classList.toggle('empty', false);
+          dom.energyLabel.textContent = bursting ? '💥 連射放出中！' : '🔋 弾チャージ';
+          dom.energyVal.textContent = `${pct}%`;
+          dom.energyFill.style.width = `${pct}%`;
+          dom.energyFill.className = 'tg-energy-fill ' + (bursting ? 'heat' : 'frost');
         } else {
-          dom.energyLabel.textContent = empty ? '⚡ チャージ中...' : '⚡ ビームエネルギー';
+          const maxE = engine.getMaxEnergy(p);
+          const curE = Math.max(0, Math.min(maxE, Math.round(p.energy ?? maxE)));
+          const pct = Math.round((curE / Math.max(1, maxE)) * 100);
+          const empty = pCls.hasBeamEnergy ? (curE < (pCls.beamCost || 26)) : (curE <= 0);
+          dom.energyGaugeWrap.classList.toggle('empty', empty);
+          if (pCls.hasHeat) {
+            dom.energyLabel.textContent = empty ? '🔥 熱量切れ！(攻撃力0)' : '🔥 熱量';
+          } else if (pCls.hasFrost) {
+            dom.energyLabel.textContent = empty ? '❄️ 霜量切れ！(攻撃力0)' : '❄️ 霜量';
+          } else {
+            dom.energyLabel.textContent = empty ? '⚡ チャージ中...' : '⚡ ビームエネルギー';
+          }
+          dom.energyVal.textContent = `${curE} / ${maxE}`;
+          dom.energyFill.style.width = `${pct}%`;
+          dom.energyFill.className = 'tg-energy-fill ' + (pCls.hasHeat ? 'heat' : 'frost');
         }
-        dom.energyVal.textContent = `${curE} / ${maxE}`;
-        dom.energyFill.style.width = `${pct}%`;
-        dom.energyFill.className = 'tg-energy-fill ' + (pCls.hasHeat ? 'heat' : 'frost');
       }
 
       // リセット中カウントダウン or ポイント不足警告

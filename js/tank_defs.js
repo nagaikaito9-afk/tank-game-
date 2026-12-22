@@ -550,7 +550,7 @@
       desc: '【タンクショップ1.5k解放】Triple Spiker進化！シューター砲4門とスパイカー砲4門を交互に8方向へ配置した万能要塞！',
       trait: '⚔️🧱 シューター×スパイカー 8方向ハイブリッド',
       ratings: { dmg: 86, rate: 48, spd: 44, hp: 74, recoil: 0 },
-      next: [],
+      next: ['corrupted'],
       trapLife: 7.5,
       maxHpMul: 1.22,
       reloadMul: 1.68, spdMul: 0.84,
@@ -563,6 +563,28 @@
         { angleDeg: 225, offsetY: 0, len: 38, width: 14, dmgMul: 0.62, spdMul: 1.06, sizeMul: 0.88 },
         { angleDeg: 270, offsetY: 0, len: 36, width: 18, shape: 'trap', isTrapBlock: true, dmgMul: 0.56, spdMul: 0.72, sizeMul: 1.18 },
         { angleDeg: 315, offsetY: 0, len: 38, width: 14, dmgMul: 0.62, spdMul: 1.06, sizeMul: 0.88 }
+      ]
+    },
+    corrupted: {
+      id: 'corrupted', name: 'Corrupted', tier: 5, reqLv: 110, category: 'ユニーク', color: '#ef4444',
+      rankUnlock: 20,
+      armorStyle: 'blast',
+      desc: '【ランク20解放】Hybridの暗黒進化！低速だが圧倒的な火力(弾ダメ4/ブロックダメ4.5)を誇る重装8方向要塞！(ダメ5/連射3/速1)',
+      trait: '🛡️👑 ランク20解放・暗黒8方向ハイブリッド（弾4/ブロック4.5）',
+      ratings: { dmg: 100, rate: 60, spd: 20, hp: 92, recoil: 0 },
+      next: [],
+      trapLife: 8.5,
+      maxHpMul: 1.48,
+      reloadMul: 1.32, spdMul: 0.66,
+      barrels: [
+        { angleDeg:   0, offsetY: 0, len: 39, width: 20, shape: 'trap', isTrapBlock: true, dmgMul: 1.04, spdMul: 0.74, sizeMul: 1.28 },
+        { angleDeg:  45, offsetY: 0, len: 44, width: 16, shape: 'collar', dmgMul: 0.92, spdMul: 1.12, sizeMul: 0.98 },
+        { angleDeg:  90, offsetY: 0, len: 39, width: 20, shape: 'trap', isTrapBlock: true, dmgMul: 1.04, spdMul: 0.74, sizeMul: 1.28 },
+        { angleDeg: 135, offsetY: 0, len: 44, width: 16, shape: 'collar', dmgMul: 0.92, spdMul: 1.12, sizeMul: 0.98 },
+        { angleDeg: 180, offsetY: 0, len: 39, width: 20, shape: 'trap', isTrapBlock: true, dmgMul: 1.04, spdMul: 0.74, sizeMul: 1.28 },
+        { angleDeg: 225, offsetY: 0, len: 44, width: 16, shape: 'collar', dmgMul: 0.92, spdMul: 1.12, sizeMul: 0.98 },
+        { angleDeg: 270, offsetY: 0, len: 39, width: 20, shape: 'trap', isTrapBlock: true, dmgMul: 1.04, spdMul: 0.74, sizeMul: 1.28 },
+        { angleDeg: 315, offsetY: 0, len: 44, width: 16, shape: 'collar', dmgMul: 0.92, spdMul: 1.12, sizeMul: 0.98 }
       ]
     },
     side_spiker: {
@@ -751,10 +773,11 @@
     },
     gunner: {
       id: 'gunner', name: 'Gunner', tier: 3, reqLv: 42, category: '射撃', color: '#ef4444',
-      desc: '左右2段×2門の計4門密集砲身から途切れない高速弾幕を撃ち続ける！',
+      isSpammer: true,
+      desc: '左右2段×2門の計4門密集砲身から途切れない高速弾幕を撃ち続ける！Lv.60でHi-Gunner / Gatlerへ進化！',
       trait: '🔫 4門高速ガナー弾幕',
       ratings: { dmg: 76, rate: 86, spd: 40, hp: 60, recoil: 74 },
-      next: ['hi_gunner'],
+      next: ['hi_gunner', 'gatler'],
       reloadMul: 0.72, spdMul: 0.82,
       barrels: [
         { angleDeg: -5, offsetY: -13, len: 34, width: 11, spread: 5, dmgMul: 0.40, spdMul: 1.06, sizeMul: 0.74 },
@@ -765,10 +788,11 @@
     },
     hi_gunner: {
       id: 'hi_gunner', name: 'Hi-Gunner', tier: 4, reqLv: 60, category: '射撃', color: '#ef4444',
-      desc: 'Gunnerの究極進化！3段×左右2門の計6門密集砲身から圧倒的高速弾幕を浴びせる！',
+      isSpammer: true,
+      desc: 'Gunnerの究極進化！3段×左右2門の計6門密集砲身から圧倒的高速弾幕を浴びせる！Lv.130でCyborgへ進化！',
       trait: '⚡🔫 6門超高速ハイガナー',
       ratings: { dmg: 86, rate: 94, spd: 38, hp: 66, recoil: 80 },
-      next: [],
+      next: ['cyborg'],
       maxHpMul: 1.15,
       reloadMul: 0.62, spdMul: 0.80,
       barrels: [
@@ -778,6 +802,118 @@
         { angleDeg:  1, offsetY:   4, len: 45, width: 11, spread: 3, dmgMul: 0.42, spdMul: 1.14, sizeMul: 0.76 },
         { angleDeg:  4, offsetY:  10, len: 38, width: 11, spread: 4, dmgMul: 0.38, spdMul: 1.10, sizeMul: 0.74 },
         { angleDeg:  8, offsetY:  16, len: 30, width: 10, spread: 5, dmgMul: 0.34, spdMul: 1.06, sizeMul: 0.70 }
+      ]
+    },
+    cyborg: {
+      id: 'cyborg', name: 'Cyborg', tier: 6, reqLv: 130, category: '射撃', color: '#ef4444',
+      isSpammer: true,
+      shopUnlock: 'cyborg',
+      desc: '【タンクショップ8k🪙解放】Hi-Gunner進化！超ワイド一体型サイボーグ砲から高威力の弾幕を並列連射！(ダメ4.5/連射3.5/速2.5)',
+      trait: '🤖🔫 ショップ8k解放・超ワイド一体型サイボーグ砲',
+      ratings: { dmg: 90, rate: 70, spd: 50, hp: 82, recoil: 76 },
+      next: [],
+      maxHpMul: 1.32,
+      reloadMul: 0.74, spdMul: 0.78,
+      barrels: [
+        { angleDeg: -6, offsetY: -14, len: 38, width: 12, spread: 4, dmgMul: 0.56, spdMul: 1.14, sizeMul: 0.84 },
+        { angleDeg: -2, offsetY:  -5, len: 40, width: 14, spread: 3, dmgMul: 0.62, spdMul: 1.16, sizeMul: 0.88 },
+        { angleDeg:  2, offsetY:   5, len: 40, width: 14, spread: 3, dmgMul: 0.62, spdMul: 1.16, sizeMul: 0.88 },
+        { angleDeg:  6, offsetY:  14, len: 38, width: 12, spread: 4, dmgMul: 0.56, spdMul: 1.14, sizeMul: 0.84 }
+      ]
+    },
+    gatler: {
+      id: 'gatler', name: 'Gatler', tier: 4, reqLv: 60, category: 'ユニーク', color: '#ef4444',
+      isSpammer: true,
+      questUnlock: 'gatler',
+      isGatlerCharge: true,
+      gatlerBurstCount: 8,
+      gatlerChargeRate: 1.05,
+      desc: '【クエスト解放】スパマークラス100体撃破で解放！弾をチャージし、満タンになると一気に8連射を吐き出すガトリング砲！',
+      trait: '🔋🔫 クエスト解放・チャージ満タン8連バースト',
+      ratings: { dmg: 80, rate: 88, spd: 42, hp: 66, recoil: 68 },
+      next: ['minigun'],
+      maxHpMul: 1.14,
+      reloadMul: 0.58, spdMul: 0.82,
+      barrels: [
+        { angleDeg: 0, offsetY: -5, len: 44, width: 11, shape: 'collar', spread: 8, dmgMul: 0.62, spdMul: 1.12, sizeMul: 0.84 },
+        { angleDeg: 0, offsetY:  5, len: 44, width: 11, shape: 'collar', spread: 8, dmgMul: 0.62, spdMul: 1.12, sizeMul: 0.84 }
+      ]
+    },
+    minigun: {
+      id: 'minigun', name: 'Minigun', tier: 5, reqLv: 80, category: 'ユニーク', color: '#ef4444',
+      isSpammer: true,
+      questUnlock: 'minigun',
+      isGatlerCharge: true,
+      gatlerBurstCount: 12,
+      gatlerChargeRate: 1.15,
+      desc: '【クエスト解放】ガトラー100体撃破で解放！チャージ満タンで12連高速弾幕を吐き出す強化ミニガン！Lv.130で3系統へ分岐！',
+      trait: '🔋🔫 クエスト解放・チャージ満タン12連バースト',
+      ratings: { dmg: 86, rate: 92, spd: 42, hp: 72, recoil: 74 },
+      next: ['rotary', 'chaingun', 'machinegun'],
+      maxHpMul: 1.22,
+      reloadMul: 0.52, spdMul: 0.81,
+      barrels: [
+        { angleDeg: 0, offsetY: -6, len: 46, width: 11, shape: 'collar', spread: 7, dmgMul: 0.68, spdMul: 1.16, sizeMul: 0.86 },
+        { angleDeg: 0, offsetY:  0, len: 48, width: 12, shape: 'collar', spread: 6, dmgMul: 0.72, spdMul: 1.18, sizeMul: 0.88 },
+        { angleDeg: 0, offsetY:  6, len: 46, width: 11, shape: 'collar', spread: 7, dmgMul: 0.68, spdMul: 1.16, sizeMul: 0.86 }
+      ]
+    },
+    rotary: {
+      id: 'rotary', name: 'Rotary', tier: 6, reqLv: 130, category: 'ユニーク', color: '#ef4444',
+      isSpammer: true,
+      questUnlock: 'rotary',
+      isGatlerCharge: true,
+      gatlerBurstCount: 18,
+      gatlerChargeRate: 1.25,
+      desc: '【クエスト解放】ミニガン200体撃破で解放！極太6孔ロータリー砲身からチャージ満タンで18連超嵐弾幕を放出！',
+      trait: '🔋🌪️ クエスト解放・18連ロータリー超バースト',
+      ratings: { dmg: 94, rate: 100, spd: 40, hp: 82, recoil: 82 },
+      next: [],
+      maxHpMul: 1.34,
+      reloadMul: 0.44, spdMul: 0.80,
+      barrels: [
+        { angleDeg: -3, offsetY: -8, len: 48, width: 11, shape: 'collar', spread: 8, dmgMul: 0.66, spdMul: 1.18, sizeMul: 0.86 },
+        { angleDeg:  0, offsetY:  0, len: 52, width: 13, shape: 'collar', spread: 6, dmgMul: 0.74, spdMul: 1.20, sizeMul: 0.90 },
+        { angleDeg:  3, offsetY:  8, len: 48, width: 11, shape: 'collar', spread: 8, dmgMul: 0.66, spdMul: 1.18, sizeMul: 0.86 }
+      ]
+    },
+    chaingun: {
+      id: 'chaingun', name: 'Chaingun', tier: 6, reqLv: 130, category: 'ユニーク', color: '#ef4444',
+      isSpammer: true,
+      questUnlock: 'chaingun',
+      isGatlerCharge: true,
+      gatlerBurstCount: 16,
+      gatlerChargeRate: 1.30,
+      armorStyle: 'blast',
+      desc: '【クエスト解放】ミニガン50体＋スパマークラス150体撃破で解放！赤縁装甲リングを備えた重装チェーンガン！',
+      trait: '🔋🛡️ クエスト解放・重装16連チェーンガン',
+      ratings: { dmg: 96, rate: 96, spd: 40, hp: 90, recoil: 80 },
+      next: [],
+      maxHpMul: 1.44,
+      reloadMul: 0.46, spdMul: 0.80,
+      barrels: [
+        { angleDeg: 0, offsetY: -7, len: 50, width: 12, shape: 'collar', spread: 6, dmgMul: 0.76, spdMul: 1.20, sizeMul: 0.90 },
+        { angleDeg: 0, offsetY:  7, len: 50, width: 12, shape: 'collar', spread: 6, dmgMul: 0.76, spdMul: 1.20, sizeMul: 0.90 }
+      ]
+    },
+    machinegun: {
+      id: 'machinegun', name: 'Machinegun', tier: 6, reqLv: 130, category: 'ユニーク', color: '#ef4444',
+      isSpammer: true,
+      isSniper: true,
+      wideVision: true,
+      questUnlock: 'machinegun',
+      isGatlerCharge: true,
+      gatlerBurstCount: 14,
+      gatlerChargeRate: 1.22,
+      desc: '【クエスト解放】ミニガン50体＋スナイパークラス150体撃破で解放！超長砲身＆広視界から高速精密14連バーストを叩き込む！',
+      trait: '🔋🎯 クエスト解放・広視界＆高速精密14連マシンガン',
+      ratings: { dmg: 98, rate: 92, spd: 44, hp: 80, recoil: 76 },
+      next: [],
+      maxHpMul: 1.30,
+      reloadMul: 0.48, spdMul: 0.83,
+      barrels: [
+        { angleDeg: 0, offsetY: -5, len: 58, width: 11, shape: 'collar', spread: 2, dmgMul: 0.84, spdMul: 1.44, sizeMul: 0.88 },
+        { angleDeg: 0, offsetY:  5, len: 58, width: 11, shape: 'collar', spread: 2, dmgMul: 0.84, spdMul: 1.44, sizeMul: 0.88 }
       ]
     },
     blaster: {
@@ -979,10 +1115,10 @@
     },
     rocket: {
       id: 'rocket', name: 'Rocket', tier: 4, reqLv: 60, category: '射撃', color: '#ef4444',
-      desc: 'Guardianの超推進進化！前方1門＋右下2門＋左下2門の計4門ロケット噴射で戦場を音速疾走！',
+      desc: 'Guardianの超推進進化！前方1門＋右下2門＋左下2門の計4門ロケット噴射で戦場を音速疾走！Lv.80でPhoenixへ進化！',
       trait: '🚀 前1門＋後方4門ロケットブースター',
       ratings: { dmg: 84, rate: 72, spd: 96, hp: 70, recoil: 100 },
-      next: [],
+      next: ['phoenix'],
       maxHpMul: 1.18,
       reloadMul: 0.88, spdMul: 1.12,
       barrels: [
@@ -991,6 +1127,49 @@
         { angleDeg:  154, offsetY:  4, len: 34, width: 13, dmgMul: 0.46, spdMul: 0.98, sizeMul: 0.82, recoilMul: 5.5 },
         { angleDeg: -132, offsetY:  4, len: 32, width: 13, dmgMul: 0.44, spdMul: 0.98, sizeMul: 0.82, recoilMul: 5.5 },
         { angleDeg: -154, offsetY: -4, len: 34, width: 13, dmgMul: 0.46, spdMul: 0.98, sizeMul: 0.82, recoilMul: 5.5 }
+      ]
+    },
+    phoenix: {
+      id: 'phoenix', name: 'Phoenix', tier: 5, reqLv: 80, category: '射撃', color: '#ef4444',
+      shopUnlock: 'phoenix',
+      decoStyle: 'phoenix_wings',
+      desc: '【タンクショップ2💎解放】Rocket進化！黄金の炎翼を背負い高速機動する不死鳥タンク！(ダメ2/連射3/速4)',
+      trait: '🔥🪽 ショップ2💎解放・黄金翼フェニックス',
+      ratings: { dmg: 40, rate: 60, spd: 80, hp: 74, recoil: 82 },
+      next: ['double_phoenix'],
+      maxHpMul: 1.24,
+      reloadMul: 0.96, spdMul: 1.14,
+      barrels: [
+        { angleDeg: 0, offsetY: 0, len: 48, width: 18, shape: 'collar', dmgMul: 0.84, spdMul: 1.18, sizeMul: 0.98, recoilMul: 1.8 }
+      ]
+    },
+    double_phoenix: {
+      id: 'double_phoenix', name: 'Double Phoenix', tier: 6, reqLv: 110, category: '射撃', color: '#ef4444',
+      shopUnlock: 'double_phoenix',
+      decoStyle: 'phoenix_wings',
+      desc: '【タンクショップ4💎解放】Phoenix進化！2連カラー重砲と黄金翼で圧倒的なスピードを誇る双翼フェニックス！(ダメ3/連射3.5/速5)',
+      trait: '🔥🪽 ショップ4💎解放・2連砲＆超高速ダブルフェニックス',
+      ratings: { dmg: 60, rate: 70, spd: 100, hp: 82, recoil: 88 },
+      next: ['volt'],
+      maxHpMul: 1.32,
+      reloadMul: 0.84, spdMul: 1.22,
+      barrels: [
+        { angleDeg: 0, offsetY: -10, len: 48, width: 16, shape: 'collar', dmgMul: 0.78, spdMul: 1.22, sizeMul: 0.96, recoilMul: 1.6 },
+        { angleDeg: 0, offsetY:  10, len: 48, width: 16, shape: 'collar', dmgMul: 0.78, spdMul: 1.22, sizeMul: 0.96, recoilMul: 1.6 }
+      ]
+    },
+    volt: {
+      id: 'volt', name: 'Volt', tier: 7, reqLv: 130, category: 'ユニーク', color: '#ef4444',
+      chestUnlock: 'volt',
+      decoStyle: 'volt_orbs',
+      desc: '【宝箱限定 20%】Double Phoenix進化！背部の双テスラ球と電磁重砲で稲妻のごとく駆け抜ける超高速ボルト！(ダメ4/連射4/速5.5)',
+      trait: '🧰⚡ 宝箱20%限定・超電光スピード（速5.5）ボルト',
+      ratings: { dmg: 80, rate: 80, spd: 100, hp: 88, recoil: 92 },
+      next: [],
+      maxHpMul: 1.40,
+      reloadMul: 0.72, spdMul: 1.30,
+      barrels: [
+        { angleDeg: 0, offsetY: 0, len: 52, width: 22, shape: 'collar', dmgMul: 1.32, spdMul: 1.32, sizeMul: 1.12, recoilMul: 2.2 }
       ]
     },
     orbitron_jr: {
@@ -1052,25 +1231,51 @@
     },
     tridouble: {
       id: 'tridouble', name: 'TriDouble', tier: 3, reqLv: 42, category: '射撃', color: '#ef4444',
-      desc: 'Double Sideの上位！3方向（120°間隔）すべてに2連砲身を備えた計6門の全方位弾幕タンク！',
+      desc: 'Double Sideの上位！3方向（120°間隔）すべてに2連砲身を備えた計6門の全方位弾幕タンク！Lv.60でFourDoubleへ進化！',
       trait: '🔺 3方向×2連（計6門）全方位射撃',
       ratings: { dmg: 80, rate: 64, spd: 46, hp: 62, recoil: 10 },
-      next: [],
+      next: ['fourdouble'],
       reloadMul: 1.04, spdMul: 0.86,
       barrels: [0, 120, 240].flatMap((a) => [
         { angleDeg: a, offsetY: -7, len: 36, width: 12, dmgMul: 0.48, spdMul: 1.0, sizeMul: 0.82 },
         { angleDeg: a, offsetY:  7, len: 36, width: 12, dmgMul: 0.48, spdMul: 1.0, sizeMul: 0.82 }
       ])
     },
+    fourdouble: {
+      id: 'fourdouble', name: 'FourDouble', tier: 4, reqLv: 60, category: '射撃', color: '#ef4444',
+      desc: 'TriDoubleの上位！前後左右4方向（90°間隔）すべてに2連砲身を備えた計8門の十字弾幕要塞！',
+      trait: '✚ 4方向×2連（計8門）十字全方位射撃',
+      ratings: { dmg: 86, rate: 66, spd: 44, hp: 68, recoil: 0 },
+      next: [],
+      maxHpMul: 1.14,
+      reloadMul: 1.06, spdMul: 0.84,
+      barrels: [0, 90, 180, 270].flatMap((a) => [
+        { angleDeg: a, offsetY: -7, len: 37, width: 12, dmgMul: 0.46, spdMul: 1.02, sizeMul: 0.82 },
+        { angleDeg: a, offsetY:  7, len: 37, width: 12, dmgMul: 0.46, spdMul: 1.02, sizeMul: 0.82 }
+      ])
+    },
     eightway: {
       id: 'eightway', name: 'Eightway', tier: 3, reqLv: 42, category: '射撃', color: '#ef4444',
-      desc: 'Fourwayの究極上位！45°間隔で全8方向へ同時に弾を放つ鉄壁の全周囲砲台！',
+      desc: 'Fourwayの究極上位！45°間隔で全8方向へ同時に弾を放つ鉄壁の全周囲砲台！Lv.60でTwelvewayへ進化！',
       trait: '✳️ 8方向全周囲同時射撃',
       ratings: { dmg: 78, rate: 60, spd: 44, hp: 64, recoil: 0 },
-      next: ['ultra'],
+      next: ['twelveway'],
       reloadMul: 1.12, spdMul: 0.85,
       barrels: [0, 45, 90, 135, 180, 225, 270, 315].map((a) => ({
         angleDeg: a, offsetY: 0, len: 35, width: 13, dmgMul: 0.50, spdMul: 1.0, sizeMul: 0.82
+      }))
+    },
+    twelveway: {
+      id: 'twelveway', name: 'Twelveway', tier: 4, reqLv: 60, category: '射撃', color: '#ef4444',
+      shopUnlock: 'twelveway',
+      desc: '【タンクショップ2💎解放】Eightway進化！30°間隔で全12門の砲身から高連射弾幕を展開！(ダメ3/連射4/速2)',
+      trait: '💎✳️ ショップ2💎解放・12方向全周囲連射',
+      ratings: { dmg: 60, rate: 80, spd: 40, hp: 72, recoil: 0 },
+      next: ['ultra'],
+      maxHpMul: 1.22,
+      reloadMul: 0.88, spdMul: 0.76,
+      barrels: Array.from({ length: 12 }, (_, i) => ({
+        angleDeg: i * 30, offsetY: 0, len: 36, width: 11, dmgMul: 0.48, spdMul: 1.02, sizeMul: 0.80
       }))
     },
     ultra: {
@@ -1116,8 +1321,9 @@
     },
     scatter: {
       id: 'scatter', name: 'Scatter', tier: 4, reqLv: 60, category: '射撃', color: '#ef4444',
-      desc: 'Fivewayの上位！前方扇状に密集配置された7門の砲身から広範囲の弾幕の壁を放つ！',
-      trait: '🌊🔫 7門密集・広角スキャッター弾幕',
+      shopUnlock: 'scatter',
+      desc: '【タンクショップ2💎解放】Fivewayの上位！前方扇状に密集配置された7門の砲身から広範囲の弾幕の壁を放つ！',
+      trait: '💎🌊 ショップ2💎解放・7門スキャッター弾幕',
       ratings: { dmg: 88, rate: 60, spd: 43, hp: 64, recoil: 74 },
       next: ['grapeshot'],
       maxHpMul: 1.14,
@@ -1129,8 +1335,9 @@
     },
     grapeshot: {
       id: 'grapeshot', name: 'Grapeshot', tier: 5, reqLv: 80, category: '射撃', color: '#ef4444',
-      desc: 'Scatterの究極上位！前方半円を埋め尽くす9門の密集砲身から圧倒的なブドウ弾幕を掃射！',
-      trait: '🍇🌊 9門半円・究極グレープショット',
+      shopUnlock: 'grapeshot',
+      desc: '【タンクショップ4💎解放】Scatterの究極上位！前方半円を埋め尽くす9門の密集砲身から圧倒的なブドウ弾幕を掃射！',
+      trait: '💎🍇 ショップ4💎解放・9門グレープショット',
       ratings: { dmg: 94, rate: 62, spd: 42, hp: 70, recoil: 80 },
       next: [],
       maxHpMul: 1.22,
@@ -1278,7 +1485,13 @@
     { id: 'hybrid',         name: 'Hybrid',         rarity: 'レジェンダリー', color: '#a855f7', priceCoins: 1500, reqLv: 60,  parentName: 'Triple Spiker',   desc: 'Triple SpikerからLv.60で進化可能！シューター4門×スパイカー4門の8方向要塞！' },
     { id: 'all_spiker',     name: 'All Spiker',     rarity: 'ミシック',       color: '#facc15', priceCoins: 5000, reqLv: 60,  parentName: 'Triple Spiker',   desc: 'Triple SpikerからLv.60で進化可能！全面8方向へトラップブロックを展開！' },
     { id: 'railgun',        name: 'Railgun',        rarity: 'ミシック',       color: '#38bdf8', priceCoins: 5000, reqLv: 110, parentName: 'Default',         desc: 'DefaultからLv.110で進化！ビームエネルギーで前方を完全貫通一掃！（低体力）' },
-    { id: 'double_railgun', name: 'Double Railgun', rarity: 'エキゾチック',   color: '#ef4444', priceCoins: 7500, reqLv: 130, parentName: 'Railgun',         desc: 'RailgunからLv.130で進化！2連真紅レール砲で前方を焼き払う究極貫通ビーム！' }
+    { id: 'double_railgun', name: 'Double Railgun', rarity: 'エキゾチック',   color: '#ef4444', priceCoins: 7500, reqLv: 130, parentName: 'Railgun',         desc: 'RailgunからLv.130で進化！2連真紅レール砲で前方を焼き払う究極貫通ビーム！' },
+    { id: 'cyborg',         name: 'Cyborg',         rarity: 'エキゾチック',   color: '#38bdf8', priceCoins: 8000, reqLv: 130, parentName: 'Hi-Gunner',       desc: 'Hi-GunnerからLv.130で進化！超ワイド一体型サイボーグ砲！(ダメ4.5/連射3.5/速2.5)' },
+    { id: 'phoenix',        name: 'Phoenix',        rarity: 'レジェンダリー', color: '#facc15', priceDiamonds: 2, reqLv: 80,  parentName: 'Rocket',          desc: 'RocketからLv.80で進化！黄金翼を背負う高速フェニックス！(ダメ2/連射3/速4)' },
+    { id: 'double_phoenix', name: 'Double Phoenix', rarity: 'ミシック',       color: '#f97316', priceDiamonds: 4, reqLv: 110, parentName: 'Phoenix',         desc: 'PhoenixからLv.110で進化！2連重砲＆超高速の双翼フェニックス！(ダメ3/連射3.5/速5)' },
+    { id: 'twelveway',      name: 'Twelveway',      rarity: 'レジェンダリー', color: '#38bdf8', priceDiamonds: 2, reqLv: 60,  parentName: 'Eightway',        desc: 'EightwayからLv.60で進化！12方向全周囲連射！(ダメ3/連射4/速2)' },
+    { id: 'scatter',        name: 'Scatter',        rarity: 'レジェンダリー', color: '#38bdf8', priceDiamonds: 2, reqLv: 60,  parentName: 'Fiveway',         desc: 'FivewayからLv.60で進化！7門広角スキャッター弾幕！' },
+    { id: 'grapeshot',      name: 'Grapeshot',      rarity: 'ミシック',       color: '#a855f7', priceDiamonds: 4, reqLv: 80,  parentName: 'Scatter',         desc: 'ScatterからLv.80で進化！9門半円グレープショット！' }
   ];
 
   // 🎡 ルーレットホイール6マス報酬テーブル（画像準拠！Ultra 0.1% / Allspiker [永久] 0.9%）
@@ -1378,6 +1591,46 @@
       desc: 'グラディエーターとして200体のタンクを倒す',
       type: 'kill_with_gladiator', target: 200,
       rewardXp: 200000, rewardCoins: 2200, unlockTank: 'emperor', icon: '👑'
+    },
+    {
+      id: 'u_gatler', cat: 'unique', title: 'Gatler',
+      desc: 'スパマークラスで100体タンクを倒す',
+      type: 'kill_with_spammer', target: 100,
+      rewardXp: 50000, rewardCoins: 600, unlockTank: 'gatler', icon: '🔋'
+    },
+    {
+      id: 'u_minigun', cat: 'unique', title: 'Minigun',
+      desc: 'ガトラーで100体タンクを倒す',
+      type: 'kill_with_gatler', target: 100,
+      requiresTank: 'gatler',
+      rewardXp: 90000, rewardCoins: 1000, unlockTank: 'minigun', icon: '🔫'
+    },
+    {
+      id: 'u_rotary', cat: 'unique', title: 'Rotary',
+      desc: 'ミニガンで200体タンクを倒す',
+      type: 'kill_with_minigun', target: 200,
+      requiresTank: 'minigun',
+      rewardXp: 190000, rewardCoins: 2000, unlockTank: 'rotary', icon: '🌪️'
+    },
+    {
+      id: 'u_chaingun', cat: 'unique', title: 'Chaingun',
+      desc: 'ミニガンで50体＆スパマークラスで150体タンクを倒す',
+      requiresTank: 'minigun',
+      conditions: [
+        { type: 'kill_with_minigun', label: 'ミニガンで撃破',       target: 50  },
+        { type: 'kill_with_spammer', label: 'スパマークラスで撃破', target: 150 }
+      ],
+      rewardXp: 200000, rewardCoins: 2200, unlockTank: 'chaingun', icon: '🛡️'
+    },
+    {
+      id: 'u_machinegun', cat: 'unique', title: 'Machinegun',
+      desc: 'ミニガンで50体＆スナイパークラスで150体タンクを倒す',
+      requiresTank: 'minigun',
+      conditions: [
+        { type: 'kill_with_minigun', label: 'ミニガンで撃破',         target: 50  },
+        { type: 'kill_with_sniper',  label: 'スナイパークラスで撃破', target: 150 }
+      ],
+      rewardXp: 200000, rewardCoins: 2200, unlockTank: 'machinegun', icon: '🎯'
     }
   ];
 
@@ -1507,15 +1760,27 @@
     };
   }
 
-  // 🧰 宝箱排出テーブル（v2.1.7：Blizzard 50% / Whiplash 35% / Flareback 15%・重複報酬なし）
+  // 🧰 宝箱排出テーブル（v2.2：Blizzard 40% / Whiplash 28% / Volt 20% / Flareback 12%・重複報酬なし）
   const CHEST_REWARDS = [
-    { tankId: 'blizzard',  name: 'Blizzard',  weight: 50, icon: '❄️', parentName: 'Mega Freezer', reqLv: 110, color: '#38bdf8' },
-    { tankId: 'whiplash',  name: 'Whiplash',  weight: 35, icon: '⚡', parentName: 'Tundra',       reqLv: 130, color: '#c084fc' },
-    { tankId: 'flareback', name: 'Flareback', weight: 15, icon: '🔥', parentName: 'Mega Flame',   reqLv: 110, color: '#f97316' }
+    { tankId: 'blizzard',  name: 'Blizzard',  weight: 40, icon: '❄️', parentName: 'Mega Freezer',   reqLv: 110, color: '#38bdf8' },
+    { tankId: 'whiplash',  name: 'Whiplash',  weight: 28, icon: '⚡', parentName: 'Tundra',         reqLv: 130, color: '#c084fc' },
+    { tankId: 'volt',      name: 'Volt',      weight: 20, icon: '⚡', parentName: 'Double Phoenix', reqLv: 130, color: '#38bdf8' },
+    { tankId: 'flareback', name: 'Flareback', weight: 12, icon: '🔥', parentName: 'Mega Flame',     reqLv: 110, color: '#f97316' }
   ];
 
   // 📰 パッチノート履歴
   const PATCH_NOTES = [
+    {
+      ver: 'v2.2',
+      date: '最新アップデート',
+      title: '全100クラス突破！Phoenix・Volt・ガトラー系列(チャージ連射)・Corrupted・Cyborg・Twelveway実装！',
+      items: [
+        '🔥🪽 Rocket進化系：Phoenix (Lv.80・ショップ2💎) → Double Phoenix (Lv.110・ショップ4💎) → Volt (Lv.130・宝箱20%・最速級5.5スピード) を追加！',
+        '🔋🔫 ガトラー系列5種（すべてクエスト解放・弾チャージ満タン放出式！）：Gatler (Lv.60) → Minigun (Lv.80) → Rotary / Chaingun / Machinegun (Lv.130) と専用クエスト5種を追加！',
+        '🛡️👑 Corrupted (Lv.110・Hybrid進化・ランク20解放・弾ダメ4/ブロックダメ4.5)、Cyborg (Lv.130・ショップ8k🪙)、FourDouble (Lv.60)、Twelveway (Lv.60・ショップ2💎) を追加！',
+        '💎 タンクショップでダイヤ購入に対応！Scatter (2💎) / Grapeshot (4💎) / Phoenix (2💎) / Double Phoenix (4💎) / Twelveway (2💎) を販売開始！'
+      ]
+    },
     {
       ver: 'v2.1.8',
       date: '最新アップデート',

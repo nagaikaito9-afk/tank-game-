@@ -402,6 +402,48 @@
   }
   TG.drawMeleeArmor = drawMeleeArmor;
 
+  // v2.2 Phoenix黄金炎翼 / Volt双テスラ球デコレーション描画！
+  function drawTankDeco(ctx, cls, radius, angle, time) {
+    if (!cls || !cls.decoStyle) return;
+    ctx.save();
+    ctx.rotate(angle || 0);
+    if (cls.decoStyle === 'phoenix_wings') {
+      const flutter = Math.sin((time || 0) * 10) * 0.08;
+      [-1, 1].forEach((s) => {
+        ctx.save();
+        ctx.rotate(s * flutter);
+        ctx.fillStyle = '#facc15';
+        ctx.strokeStyle = '#ca8a04';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(-radius * 0.35, s * radius * 0.65);
+        ctx.quadraticCurveTo(-radius * 1.15, s * radius * 1.45, -radius * 1.65, s * radius * 0.95);
+        ctx.quadraticCurveTo(-radius * 1.05, s * radius * 0.72, -radius * 0.55, s * radius * 0.35);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.restore();
+      });
+    } else if (cls.decoStyle === 'volt_orbs') {
+      const pulse = 1 + Math.sin((time || 0) * 12) * 0.12;
+      [-1, 1].forEach((s) => {
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(-radius * 0.45, s * radius * 0.55);
+        ctx.lineTo(-radius * 1.18, s * radius * 0.98);
+        ctx.stroke();
+        ctx.fillStyle = '#a5f3fc';
+        ctx.strokeStyle = '#0284c7';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(-radius * 1.24, s * radius * 1.04, 6.8 * pulse, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+      });
+    }
+    ctx.restore();
+  }
+  TG.drawTankDeco = drawTankDeco;
+
   function drawTankArmor(ctx, cls, radius, angle) {
     if (!cls || !cls.armorStyle) return;
     ctx.save();
@@ -850,13 +892,18 @@
       };
     }
 
-    // 🛒 タンクショップ購入（Mega Freezer / Mega Flame：各1,000コイン）
+    // 🛒 タンクショップ購入（v2.2：コイン購入＆ダイヤ購入の両方に対応！）
     buyShopTank(tankId) {
       const item = (TG.TANK_SHOP_ITEMS || []).find((x) => x.id === tankId);
       if (!item) return { ok: false, msg: '商品が見つかりません。' };
       if (this.purchasedShopTanks.includes(tankId)) return { ok: false, msg: 'すでに購入済みです！' };
-      if (this.coins < item.priceCoins) return { ok: false, msg: `コインが足りません（必要: ${item.priceCoins.toLocaleString()}🪙）` };
-      this.coins -= item.priceCoins;
+      if (item.priceDiamonds) {
+        if (this.diamonds < item.priceDiamonds) return { ok: false, msg: `ダイヤモンドが足りません（必要: 💎${item.priceDiamonds}）` };
+        this.diamonds -= item.priceDiamonds;
+      } else {
+        if (this.coins < item.priceCoins) return { ok: false, msg: `コインが足りません（必要: ${item.priceCoins.toLocaleString()}🪙）` };
+        this.coins -= item.priceCoins;
+      }
       this.purchasedShopTanks.push(tankId);
       this.saveNow();
       if (this.cb.onSound) this.cb.onSound('evolve');
@@ -867,10 +914,11 @@
     // 🧪 F12 コンソールコマンド: test() → 全クエストクリア＆レベル200！
     debugTestMode() {
       const allUnique = (TG.QUEST_DEFS || []).filter((q) => q.unlockTank).map((q) => q.unlockTank);
-      this.unlockedUniqueTanks = Array.from(new Set([...this.unlockedUniqueTanks, ...allUnique, 'hydra_storm', 'ares', 'apollo', 'blunderbuss', 'hi_tundra', 'emperor']));
-      this.purchasedShopTanks = Array.from(new Set([...this.purchasedShopTanks, 'side_storm', 'hyper_storm', 'mega_freezer', 'mega_flame', 'mega_birdshot', 'mega_buckshot', 'hybrid', 'all_spiker', 'railgun', 'double_railgun']));
+      this.unlockedUniqueTanks = Array.from(new Set([...this.unlockedUniqueTanks, ...allUnique, 'hydra_storm', 'ares', 'apollo', 'blunderbuss', 'hi_tundra', 'emperor', 'gatler', 'minigun', 'rotary', 'chaingun', 'machinegun']));
+      this.purchasedShopTanks = Array.from(new Set([...this.purchasedShopTanks, 'side_storm', 'hyper_storm', 'mega_freezer', 'mega_flame', 'mega_birdshot', 'mega_buckshot', 'hybrid', 'all_spiker', 'railgun', 'double_railgun', 'cyborg', 'phoenix', 'double_phoenix', 'twelveway', 'scatter', 'grapeshot']));
       this.unlockedSpinTanks = Array.from(new Set([...this.unlockedSpinTanks, 'ultra']));
-      this.unlockedChestTanks = Array.from(new Set([...this.unlockedChestTanks, 'prime', 'whiplash', 'blizzard', 'flareback']));
+      this.unlockedChestTanks = Array.from(new Set([...this.unlockedChestTanks, 'prime', 'whiplash', 'blizzard', 'flareback', 'volt']));
+      this.rank = Math.max(this.rank, 20);
       this.ownedChests = Math.max(this.ownedChests, 3);
       (TG.STAT_DEFS || []).forEach((s) => { this.statMaxCaps[s.id] = TG.ABS_STAT_MAX || 15; });
       this.coins = Math.max(this.coins, 10000);
@@ -1742,6 +1790,7 @@
           if (cls.shopUnlock && !this.purchasedShopTanks.includes(cls.shopUnlock)) return false;
           if (cls.spinUnlock && !this.unlockedSpinTanks.includes(cls.spinUnlock)) return false;
           if (cls.chestUnlock && !this.unlockedChestTanks.includes(cls.chestUnlock)) return false;
+          if (cls.rankUnlock && (this.rank || 1) < cls.rankUnlock) return false;
           return true;
         });
       // Blast Lord / Blunderbuss は解放済みなら Default からも進化可能！
@@ -1972,6 +2021,23 @@
       }
 
       t.reloadTimer = baseCooldown;
+
+      // 🔋 ガトラー系列：弾をチャージし、満タンになると一気に連射放出！
+      if (cls.isGatlerCharge) {
+        t.firedRecently = 0.30;
+        const burstMax = cls.gatlerBurstCount || 10;
+        if ((t.gatlerBurst || 0) <= 0) {
+          const chargeStep = (26 + (t.stats.reload || 0) * 3.5) * (cls.gatlerChargeRate || 1.0);
+          t.gatlerCharge = Math.min(100, (t.gatlerCharge || 0) + chargeStep);
+          t.reloadTimer = 0.14;
+          if (t.gatlerCharge < 100) return;
+          t.gatlerBurst = burstMax;
+        }
+        t.gatlerBurst--;
+        t.gatlerCharge = Math.max(0, (t.gatlerBurst / burstMax) * 100);
+        t.reloadTimer = Math.max(0.055, baseCooldown * 0.28);
+      }
+
       t.recoilKick = Math.min(7, (t.recoilKick || 0) + 5.0);
 
       // v2.1.5 フリーズ完全防止＆超軽量化：弾数上限ガード（110発 / ボット80発）
@@ -2255,9 +2321,14 @@
       const maxE = this.getMaxEnergy(t);
       if (t.firedRecently > 0) {
         t.firedRecently = Math.max(0, t.firedRecently - dt);
-      } else if (t.energy < maxE) {
-        const chargeRate = 28 + t.stats.reload * 5.2;
-        t.energy = Math.min(maxE, t.energy + chargeRate * dt);
+      } else {
+        if (t.energy < maxE) {
+          const chargeRate = 28 + t.stats.reload * 5.2;
+          t.energy = Math.min(maxE, t.energy + chargeRate * dt);
+        }
+        if ((t.gatlerCharge || 0) > 0 && (t.gatlerBurst || 0) <= 0) {
+          t.gatlerCharge = Math.max(0, t.gatlerCharge - 18 * dt);
+        }
       }
 
       // 炎上6回ダメージ処理！
@@ -3057,6 +3128,19 @@
         if (pCls && pCls.isShotgun) {
           this._recordQuestEvent('kill_with_shotgun', 1);
         }
+        const spammerIds = ['spammer', 'eater', 'devourer', 'thunder', 'storm', 'side_storm', 'hyper_storm', 'hydra_storm', 'gunner', 'hi_gunner', 'cyborg', 'blaster', 'harpy', 'siren', 'gatler', 'minigun', 'rotary', 'chaingun', 'machinegun'];
+        const sniperIds = ['scout', 'hitman', 'seeker', 'tracker', 'burst', 'hunter', 'machinegun'];
+        if (spammerIds.includes(this.player.classId) || (pCls && pCls.isSpammer)) {
+          this._recordQuestEvent('kill_with_spammer', 1);
+        }
+        if (sniperIds.includes(this.player.classId) || (pCls && pCls.isSniper)) {
+          this._recordQuestEvent('kill_with_sniper', 1);
+        }
+        if (this.player.classId === 'gatler') {
+          this._recordQuestEvent('kill_with_gatler', 1);
+        } else if (this.player.classId === 'minigun') {
+          this._recordQuestEvent('kill_with_minigun', 1);
+        }
         if (this.player.classId === 'blast_lord') {
           this._recordQuestEvent('kill_with_blast_lord', 1);
         } else if (this.player.classId === 'twinblast') {
@@ -3108,6 +3192,10 @@
       // Grinder / Shredder / Fuse / Sharp / Athena / Plower / Turbine / Shuriken / Mega Shredder：近接アーマー土台
       if (cls.isGrinder) {
         drawMeleeArmor(ctx, cls, t.radius, this.time, t.angle);
+      }
+      // v2.2 Phoenix黄金翼 / Volt双テスラ球の背面デコレーション！
+      if (cls.decoStyle) {
+        drawTankDeco(ctx, cls, t.radius, t.angle, this.time);
       }
 
       // 砲身描画（タンクの大きさ t.scale に比例して大きくなる！）
@@ -3830,6 +3918,7 @@
 
   global.TG.drawBarrelShape = drawBarrelShape;
   global.TG.drawTankArmor = drawTankArmor;
+  global.TG.drawTankDeco = drawTankDeco;
   global.TG.MAX_PARTICIPANTS = MAX_PARTICIPANTS;
   global.TG.ARENA_W = ARENA_W;
   global.TG.ARENA_H = ARENA_H;
