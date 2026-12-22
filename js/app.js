@@ -1315,19 +1315,39 @@
     function renderLeaderboard() {
       if (!engine || !dom.lbRows) return;
       const top = engine.getLeaderboard();
-      const avatars = ['👑', '😎', '👾', '🤖'];
-      dom.lbRows.innerHTML = top.map((t, i) => `
-        <div class="tg-lb-row ${t.isPlayer ? 'me' : ''}">
-          <div class="tg-lb-left">
-            <span class="tg-lb-rank">${i + 1}</span>
-            <span class="tg-lb-avatar" style="background:${t.color || '#38bdf8'}33;">${i === 0 ? '👑' : avatars[i % avatars.length]}</span>
-            <span class="tg-lb-name">${t.name}</span>
-          </div>
-          <div class="tg-lb-lv">
-            <strong>${t.level}</strong>
-            <span class="tg-lb-lv-bar"></span>
-          </div>
-        </div>`).join('');
+      dom.lbRows.innerHTML = '';
+      top.forEach((t, i) => {
+        const cls = TG.TANK_CLASSES[t.classId] || TG.TANK_CLASSES.basic;
+        const needXp = Math.max(1, TG.xpForNextLevel(t.level || 1));
+        const xpPct = Math.max(0, Math.min(100, ((t.xp || 0) / needXp) * 100));
+
+        const row = document.createElement('div');
+        row.className = 'tg-lb-row' + (t.isPlayer ? ' me' : '');
+
+        const left = document.createElement('div');
+        left.className = 'tg-lb-left';
+        const rankSpan = document.createElement('span');
+        rankSpan.className = 'tg-lb-rank';
+        rankSpan.textContent = String(i + 1);
+        const cv = document.createElement('canvas');
+        cv.className = 'tg-lb-tank-cv';
+        cv.width = 34; cv.height = 34;
+        drawTankPreview(cv, cls);
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'tg-lb-name';
+        nameSpan.textContent = t.name;
+        left.appendChild(rankSpan);
+        left.appendChild(cv);
+        left.appendChild(nameSpan);
+
+        const lvBox = document.createElement('div');
+        lvBox.className = 'tg-lb-lv';
+        lvBox.innerHTML = `<strong>${t.level}</strong><span class="tg-lb-xp-track"><span class="tg-lb-xp-fill" style="width:${xpPct.toFixed(1)}%"></span></span>`;
+
+        row.appendChild(left);
+        row.appendChild(lvBox);
+        dom.lbRows.appendChild(row);
+      });
     }
 
     // インデックスのドラッグパン対応

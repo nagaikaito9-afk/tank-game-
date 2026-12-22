@@ -85,12 +85,18 @@
     };
   });
 
+  // v2.1.3：シンプルな20種類のNPC名（後ろに0〜99の数字が付く！）
   const BOT_NAMES = [
-    'Synerciy4', 'nihonjin', 'PPPPOPSABU', 'ShinyMGengar2', 'Wolfi2744',
-    'PollitoBebe', 'Vinam4', 'Max_OKLM', 'ro385645', 'DIEP_IO',
-    'Minjun15014', 'bella', 'RedFury', 'BlueScout', 'FlameBot',
-    'IceShard', 'GrindPro', 'TankKing', 'sammy_39926', 'supisudpisud'
+    'TankKing', 'Flame', 'Frost', 'Scout', 'Blaster',
+    'Striker', 'Viper', 'Nova', 'Shadow', 'Titan',
+    'Spark', 'Storm', 'Spike', 'Hunter', 'Orbit',
+    'Rocket', 'Turbo', 'Laser', 'Guard', 'Prime'
   ];
+
+  function genBotName() {
+    const base = BOT_NAMES[Math.floor(Math.random() * BOT_NAMES.length)];
+    return base + Math.floor(Math.random() * 100);
+  }
 
   function rand(min, max) { return min + Math.random() * (max - min); }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
@@ -795,7 +801,7 @@
     // 🧪 F12 コンソールコマンド: test() → 全クエストクリア＆レベル200！
     debugTestMode() {
       const allUnique = (TG.QUEST_DEFS || []).filter((q) => q.unlockTank).map((q) => q.unlockTank);
-      this.unlockedUniqueTanks = Array.from(new Set([...this.unlockedUniqueTanks, ...allUnique, 'hydra_storm', 'ares', 'apollo']));
+      this.unlockedUniqueTanks = Array.from(new Set([...this.unlockedUniqueTanks, ...allUnique, 'hydra_storm', 'ares', 'apollo', 'blunderbuss']));
       this.purchasedShopTanks = Array.from(new Set([...this.purchasedShopTanks, 'side_storm', 'hyper_storm', 'mega_freezer', 'mega_flame', 'mega_birdshot', 'mega_buckshot', 'hybrid', 'all_spiker']));
       this.unlockedSpinTanks = Array.from(new Set([...this.unlockedSpinTanks, 'ultra']));
       this.unlockedChestTanks = Array.from(new Set([...this.unlockedChestTanks, 'prime']));
@@ -1331,7 +1337,7 @@
       const lv = Math.floor(rand(1, 55));
       const bot = this._createTank({
         id: 'lbot_' + idx + '_' + Math.floor(Math.random() * 9999),
-        name: BOT_NAMES[(idx + Math.floor(Math.random() * BOT_NAMES.length)) % BOT_NAMES.length],
+        name: genBotName(),
         isPlayer: false,
         x: LOBBY_CX + Math.cos(a) * d,
         y: LOBBY_CY + Math.sin(a) * d,
@@ -1437,7 +1443,7 @@
       const randSkin = TG.SKIN_DEFS[Math.floor(Math.random() * TG.SKIN_DEFS.length)];
       const bot = this._createTank({
         id: 'bot_' + idx + '_' + Math.floor(Math.random() * 9999),
-        name: BOT_NAMES[idx % BOT_NAMES.length],
+        name: genBotName(),
         isPlayer: false,
         x: pos.x, y: pos.y,
         classId: cls,
@@ -1490,12 +1496,16 @@
           if (cls.chestUnlock && !this.unlockedChestTanks.includes(cls.chestUnlock)) return false;
           return true;
         });
-      // Blast Lord は解放済みなら Default から Lv.30 で進化可能！
-      if (this.player.classId === 'basic' && this.unlockedUniqueTanks.includes('blast_lord')) {
-        const bl = TG.TANK_CLASSES.blast_lord;
-        if (bl && this.player.level >= bl.reqLv && !list.some((x) => x.id === 'blast_lord')) {
-          list.push(bl);
-        }
+      // Blast Lord / Blunderbuss は解放済みなら Default からも進化可能！
+      if (this.player.classId === 'basic') {
+        ['blast_lord', 'blunderbuss'].forEach((uid) => {
+          if (this.unlockedUniqueTanks.includes(uid)) {
+            const uc = TG.TANK_CLASSES[uid];
+            if (uc && this.player.level >= uc.reqLv && !list.some((x) => x.id === uid)) {
+              list.push(uc);
+            }
+          }
+        });
       }
       return list;
     }
@@ -1619,10 +1629,12 @@
       const botReloadMul = t.isPlayer ? 1.0 : 1.12;
       const usesEnergy = !!(cls.hasHeat || cls.hasFrost);
       const m = this._getTankAttackMetrics(t);
-      // 攻撃力が高いほど発射速度は遅くなる！
+      const barrelCount = cls.barrels.length;
+      const seqScale = barrelCount > 1 ? Math.pow(barrelCount, 0.72) : 1.0;
+      // 攻撃力が高いほど発射速度は遅くなる！（複数砲門タンクは順番に1門ずつ発射！）
       const baseCooldown = usesEnergy
-        ? Math.max(0.06, 0.44 * (cls.reloadMul || 1.0) * botReloadMul * m.atkReloadPenalty)
-        : Math.max(0.06, (0.46 - t.stats.reload * 0.022) * (cls.reloadMul || 1.0) * botReloadMul * m.atkReloadPenalty);
+        ? Math.max(0.045, (0.44 * (cls.reloadMul || 1.0) * botReloadMul * m.atkReloadPenalty) / seqScale)
+        : Math.max(0.045, ((0.46 - t.stats.reload * 0.022) * (cls.reloadMul || 1.0) * botReloadMul * m.atkReloadPenalty) / seqScale);
       if (t.reloadTimer > 0) return;
       t.reloadTimer = baseCooldown;
       t.recoilKick = Math.min(7, (t.recoilKick || 0) + 5.0);
@@ -1643,7 +1655,15 @@
       const inBarrier = t.isPlayer ? this.isPlayerInBarrier() : (t.barrierTimer > 0);
       const sc = t.scale || 1.0;
 
-      cls.barrels.forEach((b) => {
+      // 発射口が複数あるタンクは順番に弾を撃つ！
+      let activeBarrels = cls.barrels;
+      if (barrelCount > 1) {
+        const bIdx = (t._barrelIdx || 0) % barrelCount;
+        t._barrelIdx = bIdx + 1;
+        activeBarrels = [cls.barrels[bIdx]];
+      }
+
+      activeBarrels.forEach((b) => {
         const pellets = b.pellets || 1;
         for (let pi = 0; pi < pellets; pi++) {
           const spreadRad = ((b.spread || 0) * (Math.random() - 0.5) * Math.PI) / 180;
@@ -1810,7 +1830,8 @@
 
     getViewZoom() {
       if (this.scene === 'lobby') return 0.94;
-      if (this.player && this.player.classId === 'scout') return 0.72;
+      const pCls = this.player ? TG.TANK_CLASSES[this.player.classId] : null;
+      if (this.player && (this.player.classId === 'scout' || (pCls && pCls.wideVision))) return 0.70;
       return 0.80;
     }
 
@@ -2598,6 +2619,9 @@
           this._recordQuestEvent('kill_with_shooter', 1);
         } else if (pCls && pCls.category === '近接') {
           this._recordQuestEvent('kill_with_melee', 1);
+        }
+        if (pCls && pCls.isShotgun) {
+          this._recordQuestEvent('kill_with_shotgun', 1);
         }
         if (this.player.classId === 'blast_lord') {
           this._recordQuestEvent('kill_with_blast_lord', 1);

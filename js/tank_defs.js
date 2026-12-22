@@ -300,9 +300,44 @@
       desc: '段付き砲身から緩やかに追尾する小型ホーミング弾を2発同時発射！（弱体化調整済み）',
       trait: '🧭 2発緩追尾ホーミング弾',
       ratings: { dmg: 52, rate: 36, spd: 48, hp: 48, recoil: 54 },
-      next: [],
+      next: ['tracker'],
       reloadMul: 1.62, spdMul: 0.88,
       barrels: [{ angleDeg: 0, offsetY: 0, len: 48, width: 16, shape: 'step', pellets: 2, spread: 12, dmgMul: 0.56, spdMul: 1.18, sizeMul: 0.84, isHoming: true }]
+    },
+    tracker: {
+      id: 'tracker', name: 'Tracker', tier: 3, reqLv: 42, category: '射撃', color: '#ef4444',
+      desc: 'Seekerの上位！双眼鏡（Binoculars）の超広視界と長射程段付き砲身で遠くの敵を確実に捕捉！',
+      trait: '🔭 双眼鏡広視界＆長射程ホーミング狙撃',
+      ratings: { dmg: 76, rate: 42, spd: 48, hp: 56, recoil: 62 },
+      next: ['burst', 'hunter'],
+      wideVision: true,
+      reloadMul: 1.44, spdMul: 0.88,
+      barrels: [{ angleDeg: 0, offsetY: 0, len: 54, width: 17, shape: 'step', dmgMul: 1.38, spdMul: 1.48, sizeMul: 0.94, isHoming: true }]
+    },
+    burst: {
+      id: 'burst', name: 'Burst', tier: 4, reqLv: 80, category: '射撃', color: '#ef4444',
+      desc: 'Trackerの2連上位！暗鉄カラー付きの2門誘導砲から交互に高威力ホーミング弾を連射！',
+      trait: '🔭💥 2門交互ホーミングバースト＆広視界',
+      ratings: { dmg: 88, rate: 58, spd: 46, hp: 66, recoil: 70 },
+      next: [],
+      wideVision: true,
+      maxHpMul: 1.18,
+      reloadMul: 1.24, spdMul: 0.86,
+      barrels: [
+        { angleDeg: -5, offsetY: -10, len: 50, width: 15, shape: 'collar', dmgMul: 1.05, spdMul: 1.46, sizeMul: 0.90, isHoming: true },
+        { angleDeg:  5, offsetY:  10, len: 50, width: 15, shape: 'collar', dmgMul: 1.05, spdMul: 1.46, sizeMul: 0.90, isHoming: true }
+      ]
+    },
+    hunter: {
+      id: 'hunter', name: 'Hunter', tier: 4, reqLv: 80, category: '射撃', color: '#ef4444',
+      desc: 'Trackerの極限狙撃上位！リング付き精密段付き砲身から一撃必殺級の超高速誘導弾を撃ち抜く！',
+      trait: '🎯🔭 超高速・超威力ハンター誘導スナイパー',
+      ratings: { dmg: 98, rate: 34, spd: 48, hp: 62, recoil: 82 },
+      next: [],
+      wideVision: true,
+      maxHpMul: 1.14,
+      reloadMul: 1.62, spdMul: 0.87,
+      barrels: [{ angleDeg: 0, offsetY: 0, len: 62, width: 17, shape: 'step3', dmgMul: 2.15, spdMul: 1.72, sizeMul: 1.08, isHoming: true, recoilMul: 2.0 }]
     },
     spiker: {
       id: 'spiker', name: 'Spiker', tier: 2, reqLv: 30, category: '射撃', color: '#ef4444',
@@ -397,6 +432,7 @@
     },
     buckshot: {
       id: 'buckshot', name: 'Buckshot', tier: 2, reqLv: 30, category: '射撃', color: '#ef4444',
+      isShotgun: true,
       desc: '装甲カラー付きショットガンから5発の重散弾を一斉発射！',
       trait: '💥 5発同時散弾ショットガン',
       ratings: { dmg: 80, rate: 42, spd: 46, hp: 56, recoil: 82 },
@@ -406,6 +442,7 @@
     },
     double_buckshot: {
       id: 'double_buckshot', name: 'Double Buckshot', tier: 3, reqLv: 42, category: '射撃', color: '#ef4444',
+      isShotgun: true,
       desc: '2門の重ショットガンから計8発の重量散弾を至近距離へ叩き込む！',
       trait: '💥💥 2連重散弾ショットガン',
       ratings: { dmg: 88, rate: 40, spd: 44, hp: 60, recoil: 88 },
@@ -418,17 +455,19 @@
     },
     mega_buckshot: {
       id: 'mega_buckshot', name: 'Mega Buckshot', tier: 4, reqLv: 60, category: '射撃', color: '#ef4444',
+      isShotgun: true,
       shopUnlock: 'mega_buckshot',
       desc: '【タンクショップ1k解放】超極太カラー砲身から8発の超重量バックショットをぶっ放す！',
       trait: '💣 ショップ解放・超重量8発メガ散弾',
       ratings: { dmg: 96, rate: 36, spd: 42, hp: 68, recoil: 95 },
-      next: [],
+      next: ['blunderbuss'],
       maxHpMul: 1.18,
       reloadMul: 1.56, spdMul: 0.83,
       barrels: [{ angleDeg: 0, offsetY: 0, len: 46, width: 30, shape: 'collar', spread: 28, pellets: 8, dmgMul: 0.52, spdMul: 1.14, sizeMul: 0.96, recoilMul: 2.2 }]
     },
     birdshot: {
       id: 'birdshot', name: 'Birdshot', tier: 2, reqLv: 30, category: '射撃', color: '#ef4444',
+      isShotgun: true,
       desc: '高連射で7発の軽快な散弾を広範囲にばら撒くショットガン！',
       trait: '🐦 7発高速散弾',
       ratings: { dmg: 74, rate: 56, spd: 48, hp: 54, recoil: 70 },
@@ -438,6 +477,7 @@
     },
     double_birdshot: {
       id: 'double_birdshot', name: 'Double Birdshot', tier: 3, reqLv: 42, category: '射撃', color: '#ef4444',
+      isShotgun: true,
       desc: '2門のバードショット砲から計10発の高速軽散弾を広範囲に連射！',
       trait: '🐦🐦 2連10発高速散弾',
       ratings: { dmg: 80, rate: 54, spd: 46, hp: 58, recoil: 76 },
@@ -450,14 +490,27 @@
     },
     mega_birdshot: {
       id: 'mega_birdshot', name: 'Mega Birdshot', tier: 4, reqLv: 60, category: '射撃', color: '#ef4444',
+      isShotgun: true,
       shopUnlock: 'mega_birdshot',
       desc: '【タンクショップ1k解放】超大型散弾ノズルから12発の高速バードショットを面制圧発射！',
       trait: '🌪️🐦 ショップ解放・12発高速メガ散弾',
       ratings: { dmg: 88, rate: 52, spd: 44, hp: 64, recoil: 84 },
-      next: [],
+      next: ['blunderbuss'],
       maxHpMul: 1.16,
       reloadMul: 1.24, spdMul: 0.85,
       barrels: [{ angleDeg: 0, offsetY: 0, len: 46, width: 30, shape: 'collar', spread: 34, pellets: 12, dmgMul: 0.36, spdMul: 1.18, sizeMul: 0.72, recoilMul: 1.8 }]
+    },
+    blunderbuss: {
+      id: 'blunderbuss', name: 'Blunderbuss', tier: 5, reqLv: 80, category: 'ユニーク', color: '#ef4444',
+      isShotgun: true,
+      questUnlock: 'blunderbuss',
+      desc: '【クエスト解放】ショットガンクラス400体撃破で解放！発射速度は極端に遅いが、一撃で22発の超大量散弾を放つ伝説のラッパ銃！',
+      trait: '🎺💥 超遅連射・22発一斉ブランダーバス散弾',
+      ratings: { dmg: 100, rate: 12, spd: 40, hp: 78, recoil: 100 },
+      next: [],
+      maxHpMul: 1.28,
+      reloadMul: 3.40, spdMul: 0.81,
+      barrels: [{ angleDeg: 0, offsetY: 0, len: 46, width: 34, shape: 'trap', spread: 44, pellets: 22, dmgMul: 0.42, spdMul: 1.12, sizeMul: 0.76, recoilMul: 4.5 }]
     },
     eater: {
       id: 'eater', name: 'Eater', tier: 2, reqLv: 30, category: '射撃', color: '#ef4444',
@@ -1128,6 +1181,12 @@
         { type: 'kill_with_shooter', label: '射撃クラスで撃破', target: 25 }
       ],
       rewardXp: 110000, rewardCoins: 1200, unlockTank: 'apollo', icon: '☀️'
+    },
+    {
+      id: 'u_blunderbuss', cat: 'unique', title: 'Blunderbuss',
+      desc: 'ショットガンクラス（バックショット・バードショットとその進化系）でタンクを400体倒す',
+      type: 'kill_with_shotgun', target: 400,
+      rewardXp: 180000, rewardCoins: 2000, unlockTank: 'blunderbuss', icon: '🎺'
     }
   ];
 
@@ -1259,6 +1318,19 @@
 
   // 📰 パッチノート履歴
   const PATCH_NOTES = [
+    {
+      ver: 'v2.1.3',
+      date: '最新アップデート',
+      title: 'スマホ/iPad完全対応・ランキング刷新・複数砲門順次発射・Tracker/Burst/Hunter＆Blunderbuss追加！',
+      items: [
+        '📱 スマホ・iPad完全対応：100dvh＆セーフエリア対応＋レスポンシブ調整で画面が見切れないよう最適化！',
+        '🏆 ランキング刷新：左アイコンを使用中タンクのミニ描画へ変更し、レベル下の黄色い線をリアルタイム経験値バーへ変更！',
+        '🔫 発射口が複数あるタンクは各砲身から順番に弾を撃つよう仕様変更！',
+        '🤖 NPC名を一新：TankKing・Flameなどシンプルな20種の名前に0〜99の数字が付く形式へ！',
+        '🔭 Seeker進化系3種追加：Tracker (Lv.42・広視界) → Burst (Lv.80・2連誘導) / Hunter (Lv.80・超威力狙撃)！',
+        '🎺 Blunderbuss (Lv.80・クエスト) 追加：ショットガンクラスで400体撃破で解放！超遅連射・22発一斉散弾！'
+      ]
+    },
     {
       ver: 'v2.1',
       date: '最新アップデート',

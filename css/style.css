@@ -655,3 +655,85 @@ html, body {
   cursor: pointer;
 }
 .tg-idx-link-btn:hover { background: #bae6fd; }
+
+/* ========== v2.1.3 ランキングタンク描画・経験値バー＆スマホ/iPad完全対応 ========== */
+html, body, .game-wrap {
+  width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.tg-lb-tank-cv {
+  width: 30px; height: 30px; border-radius: 7px;
+  background: rgba(15, 23, 42, 0.55); border: 1.5px solid rgba(255, 255, 255, 0.25);
+  flex-shrink: 0;
+}
+.tg-lb-xp-track {
+  display: block; width: 42px; height: 5px; margin-top: 2px;
+  background: rgba(15, 23, 42, 0.8); border-radius: 999px; overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+.tg-lb-xp-fill {
+  display: block; height: 100%; background: linear-gradient(90deg, #facc15, #fde047);
+  border-radius: 999px; transition: width 0.25s ease;
+}
+
+/* iPad / タブレット最適化 (〜1024px) */
+@media (max-width: 1024px) {
+  .tg-top-center-row {
+    top: calc(8px + env(safe-area-inset-top, 0px));
+    max-width: calc(100vw - 24px);
+    gap: 6px;
+  }
+  .tg-xp-track { width: min(230px, 44vw); height: 24px; }
+  .tg-leaderboard {
+    top: calc(8px + env(safe-area-inset-top, 0px));
+    right: calc(8px + env(safe-area-inset-right, 0px));
+    width: 196px; max-height: 190px;
+  }
+  .tg-left-dock { left: calc(8px + env(safe-area-inset-left, 0px)); }
+  .tg-right-dock { right: calc(8px + env(safe-area-inset-right, 0px)); }
+  .tg-bottom-right {
+    right: calc(12px + env(safe-area-inset-right, 0px));
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+  .tg-mobile-joy {
+    left: calc(14px + env(safe-area-inset-left, 0px));
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+  .tg-modal-window { max-width: 95vw !important; max-height: 88dvh !important; }
+  .tg-idx-split { flex-direction: column; max-height: 70dvh; }
+  .tg-idx-detail { width: 100%; max-height: 210px; overflow-y: auto; }
+}
+
+/* スマホ最適化 (〜720px：見切れゼロ設計！) */
+@media (max-width: 720px) {
+  .tg-top-center-row { top: calc(4px + env(safe-area-inset-top, 0px)); gap: 4px; }
+  .tg-xp-track { width: min(148px, 38vw); height: 20px; }
+  .tg-xp-text { font-size: 0.68rem; }
+  .tg-level-label { font-size: 0.78rem; }
+  .tg-star-icon { font-size: 1.05rem; }
+  .tg-chevron-btn { width: 34px; height: 34px; font-size: 0.9rem; }
+  .tg-leaderboard { width: 146px; max-height: 136px; padding: 4px; }
+  .tg-lb-row { padding: 2px 4px; font-size: 0.72rem; }
+  .tg-lb-tank-cv { width: 22px; height: 22px; }
+  .tg-lb-name { max-width: 58px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tg-lb-xp-track { width: 28px; }
+  .tg-sq-btn { width: 48px; height: 48px; border-radius: 11px; }
+  .tg-sq-ico { font-size: 1.15rem; }
+  .tg-sq-lbl { font-size: 0.56rem; }
+  .tg-mini-btn { width: 28px; height: 28px; font-size: 0.85rem; }
+  .tg-right-dock { top: 52%; gap: 4px; }
+  .tg-coin-pill { font-size: 0.72rem; padding: 4px 8px; }
+  .tg-pill-btn { width: 96px; height: 32px; font-size: 0.72rem; padding: 0 8px; }
+  .tg-burst-btn { width: 64px; height: 64px; }
+  .tg-mobile-joy { width: 92px; height: 92px; }
+  .tg-mobile-joy-knob { width: 38px; height: 38px; margin: -19px 0 0 -19px; }
+  .tg-upgrade-grid-wrap { width: 94vw; max-width: 94vw; top: 56px; padding: 6px; }
+  .tg-upgrade-grid { grid-template-columns: 1fr 1fr; gap: 4px; }
+  .tg-up-bar { font-size: 0.68rem; padding: 4px 6px; }
+  .tg-evolve-grid-wrap { width: 94vw; max-width: 94vw; top: 56px; max-height: 55dvh; overflow-y: auto; }
+  .tg-quest-shell { flex-direction: column; max-width: 96vw; max-height: 90dvh; }
+  .tg-quest-tabs { flex-direction: row; justify-content: center; }
+}
