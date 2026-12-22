@@ -237,11 +237,25 @@
       ctx.closePath();
       ctx.fill(); ctx.stroke();
     } else if (b.shape === 'rail') {
+      // Railgun（画像準拠：漆黒砲身＋発光シアンレール＆銃口リング）
       ctx.fillStyle = '#0f172a';
       ctx.strokeStyle = '#020617';
       ctx.beginPath(); ctx.roundRect(ox, oy - hw, len, b.width, 3); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#38bdf8';
-      ctx.fillRect(ox + 6, oy - b.width * 0.16, len - 10, b.width * 0.32);
+      ctx.fillRect(ox + 6, oy - hw * 0.56, len - 12, b.width * 0.16);
+      ctx.fillRect(ox + 6, oy + hw * 0.40, len - 12, b.width * 0.16);
+      ctx.fillStyle = '#7dd3fc';
+      ctx.fillRect(ox + len - 6, oy - hw * 0.82, 4, b.width * 0.82);
+    } else if (b.shape === 'rail_red') {
+      // Double Railgun（画像準拠：漆黒2連砲身＋真紅コイル帯＆銃口リング）
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = '#020617';
+      ctx.beginPath(); ctx.roundRect(ox, oy - hw, len, b.width, 3); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(ox + len * 0.24, oy - hw + 1, 5, b.width - 2);
+      ctx.fillRect(ox + len * 0.58, oy - hw + 1, 5, b.width - 2);
+      ctx.fillStyle = '#f87171';
+      ctx.fillRect(ox + len - 5, oy - hw * 0.8, 3.5, b.width * 0.8);
     } else {
       ctx.fillStyle = fill;
       ctx.strokeStyle = stroke;
@@ -488,6 +502,7 @@
       this.lobbyBots = []; // ロビーに遊びに来るNPCたち！
       this.shapes = [];
       this.bullets = [];
+      this.beams = []; // v2.1.8 レールガン貫通レーザー描画用
       this.particles = [];
       this.floatTexts = [];
       this.time = 0;
@@ -853,7 +868,7 @@
     debugTestMode() {
       const allUnique = (TG.QUEST_DEFS || []).filter((q) => q.unlockTank).map((q) => q.unlockTank);
       this.unlockedUniqueTanks = Array.from(new Set([...this.unlockedUniqueTanks, ...allUnique, 'hydra_storm', 'ares', 'apollo', 'blunderbuss', 'hi_tundra', 'emperor']));
-      this.purchasedShopTanks = Array.from(new Set([...this.purchasedShopTanks, 'side_storm', 'hyper_storm', 'mega_freezer', 'mega_flame', 'mega_birdshot', 'mega_buckshot', 'hybrid', 'all_spiker']));
+      this.purchasedShopTanks = Array.from(new Set([...this.purchasedShopTanks, 'side_storm', 'hyper_storm', 'mega_freezer', 'mega_flame', 'mega_birdshot', 'mega_buckshot', 'hybrid', 'all_spiker', 'railgun', 'double_railgun']));
       this.unlockedSpinTanks = Array.from(new Set([...this.unlockedSpinTanks, 'ultra']));
       this.unlockedChestTanks = Array.from(new Set([...this.unlockedChestTanks, 'prime', 'whiplash', 'blizzard', 'flareback']));
       this.ownedChests = Math.max(this.ownedChests, 3);
@@ -1608,7 +1623,7 @@
       });
       this._applyProgressToPlayer(this.player, false);
 
-      this.barrierZone = { x: pos.x, y: pos.y, radius: 265, timer: 20.0 };
+      this.barrierZone = { x: pos.x, y: pos.y, radius: 265, timer: 30.0 };
 
       this.cam.x = this.player.x;
       this.cam.y = this.player.y;
@@ -1684,7 +1699,7 @@
         skinId: randSkin ? randSkin.id : 'default',
         level: lv,
         totalXp: Math.max(40, approxXp + Math.floor(rand(10, 80))),
-        barrierTimer: 4.0
+        barrierTimer: 30.0
       });
       const pts = Math.min(TG.MAX_STAT_POINTS, Math.floor(lv * 0.6));
       for (let s = 0; s < pts; s++) {
@@ -1860,13 +1875,102 @@
       if (!cls.barrels || cls.barrels.length === 0) return;
       if (t.isPlayer && this.resetTimer > 0) this._cancelReset('❌ 攻撃によりリセット中止！');
       const botReloadMul = t.isPlayer ? 1.0 : 1.12;
-      const usesEnergy = !!(cls.hasHeat || cls.hasFrost);
+      const usesEnergy = !!(cls.hasHeat || cls.hasFrost || cls.hasBeamEnergy);
       const m = this._getTankAttackMetrics(t);
       // 攻撃力が高いほど発射速度は遅くなる！（全砲門から同時発射！）
       const baseCooldown = usesEnergy
         ? Math.max(0.06, 0.44 * (cls.reloadMul || 1.0) * botReloadMul * m.atkReloadPenalty)
         : Math.max(0.06, (0.46 - t.stats.reload * 0.022) * (cls.reloadMul || 1.0) * botReloadMul * m.atkReloadPenalty);
       if (t.reloadTimer > 0) return;
+
+      // ⚡ レールガンクラス専用：ビームエネルギー消費＆前方一定距離を弾体力無視で完全貫通一掃！
+      if (cls.hasBeamEnergy) {
+        const beamCost = cls.beamCost || 26;
+        const curE = t.energy ?? this.getMaxEnergy(t);
+        if (curE < beamCost) return;
+        t.energy = Math.max(0, curE - beamCost);
+        t.firedRecently = 0.48;
+        t.reloadTimer = Math.max(0.28, baseCooldown);
+        t.recoilKick = Math.min(8, (t.recoilKick || 0) + 7.0);
+
+        const sc = t.scale || 1.0;
+        const cos = Math.cos(t.angle), sin = Math.sin(t.angle);
+        const range = (420 + (t.stats.bulletSpeed || 0) * 42) * (cls.beamRangeMul || 1.0);
+        const beamW = (cls.beamWidth || 26) * (0.85 + sc * 0.15);
+        const halfW = beamW * 0.5;
+        const startX = t.x + cos * (24 * sc);
+        const startY = t.y + sin * (24 * sc);
+        const endX = startX + cos * range;
+        const endY = startY + sin * range;
+        const botDmgMul = t.isPlayer ? 1.0 : 0.78;
+        const beamDmg = (34 + (t.stats.damage || 0) * 11) * botDmgMul * (cls.id === 'double_railgun' ? 1.42 : 1.0);
+        const inBarrier = t.isPlayer ? this.isPlayerInBarrier() : (t.barrierTimer > 0);
+
+        const pointOnBeam = (px, py, extraR) => {
+          const rx = px - startX, ry = py - startY;
+          const proj = rx * cos + ry * sin;
+          if (proj < -extraR || proj > range + extraR) return false;
+          const perp = Math.abs(-rx * sin + ry * cos);
+          return perp <= (halfW + extraR);
+        };
+
+        // 1) 弾体力に関係なく敵の弾をすべて貫通消滅！
+        for (let bi = 0; bi < this.bullets.length; bi++) {
+          const bl = this.bullets[bi];
+          if (!bl || bl._dead || bl.ownerId === t.id || bl.noDamage) continue;
+          if (pointOnBeam(bl.x, bl.y, bl.radius)) {
+            bl._dead = true;
+            this._spawnBurst(bl.x, bl.y, cls.beamColor || '#38bdf8', 3);
+          }
+        }
+        // 2) 前方のブロックをすべて貫通ダメージ！
+        for (let s = this.shapes.length - 1; s >= 0; s--) {
+          const sh = this.shapes[s];
+          if (!sh) continue;
+          if (pointOnBeam(sh.x, sh.y, sh.def.radius)) {
+            sh.hp -= beamDmg;
+            sh.hitFlash = 0.14;
+            if (sh.hp <= 0) {
+              this._onShapeDestroyed(sh, t.id, t.isPlayer);
+              this.shapes.splice(s, 1);
+            }
+          }
+        }
+        // 3) 前方の敵タンクをすべて貫通ダメージ！（バリア中は保護）
+        if (!inBarrier) {
+          const targets = (this.scene === 'arena' && !this.isDead) ? [this.player, ...this.bots] : this.bots;
+          for (let ti = 0; ti < targets.length; ti++) {
+            const tg = targets[ti];
+            if (!tg || tg._dead || tg.id === t.id) continue;
+            const tgProt = tg.isPlayer ? this.isPlayerInBarrier() : (tg.barrierTimer > 0);
+            if (tgProt) continue;
+            if (pointOnBeam(tg.x, tg.y, tg.radius)) {
+              tg.hp -= beamDmg;
+              if (tg.isPlayer && this.resetTimer > 0) this._cancelReset('❌ ダメージによりリセット中止！');
+              tg.hitFlash = 0.16;
+              tg.outOfCombat = 0;
+              if (tg.isPlayer) tg.combatTimer = Math.max(tg.combatTimer, 30);
+              if (t.isPlayer && this.player && !this.isDead) this.player.combatTimer = Math.max(this.player.combatTimer, 15);
+              this._spawnBurst(tg.x, tg.y, cls.beamColor || '#38bdf8', 5);
+              if (tg.hp <= 0) this._handleTankDeath(tg, t.id, t.isPlayer);
+            }
+          }
+        }
+
+        const recoilForce = cls.id === 'double_railgun' ? 88 : 62;
+        t.vx -= cos * recoilForce;
+        t.vy -= sin * recoilForce;
+        this.beams.push({
+          x1: startX, y1: startY, x2: endX, y2: endY,
+          width: beamW, color: cls.beamColor || '#38bdf8',
+          isDouble: cls.id === 'double_railgun',
+          angle: t.angle, sc,
+          life: 0.24, maxLife: 0.24
+        });
+        if (t.isPlayer && this.cb.onSound) this.cb.onSound('evolve');
+        return;
+      }
+
       t.reloadTimer = baseCooldown;
       t.recoilKick = Math.min(7, (t.recoilKick || 0) + 5.0);
 
@@ -1935,7 +2039,8 @@
           const spd = baseSpd * (b.spdMul || 1.0) * (b.isFlame ? rand(0.86, 1.16) : (pellets > 1 ? rand(0.92, 1.08) : 1.0));
           const rangeMul = usesEnergy ? (1 + t.stats.bulletSpeed * 0.065) : 1.0;
           const trapLife = b.trapLife || cls.trapLife || 10.0;
-          const maxLife = energyEmpty ? 0.22 : (b.isTrapBlock ? trapLife : (b.isFlame ? rand(0.54, 0.70) * rangeMul : (b.isCluster ? 1.45 : 2.1)));
+          const isNoDmg = !!b.noDamage;
+          const maxLife = (energyEmpty && !isNoDmg) ? 0.22 : (b.isTrapBlock ? trapLife : (b.isFlame ? rand(0.54, 0.70) * rangeMul : (b.isCluster ? 1.45 : 2.1)));
 
           // Blaster / Harpy / Siren：重ね砲身の段数に合わせて小さい弾⇔大きい弾を交互・順次発射！
           let seqMul = 1.0;
@@ -1944,14 +2049,16 @@
             seqMul = b.seqSizes[idx];
             t._seqShotIdx = idx + 1;
           }
-          const bulletDmg = cls.fixedBulletDmg ? cls.fixedBulletDmg : (baseDmg * (b.dmgMul || 1.0) * seqMul);
-          const bulletHp = cls.fixedBulletDmg ? 4 : (b.isTrapBlock ? (baseBhp * 2.2) : (baseBhp * (b.dmgMul || 1.0) * seqMul * (b.isFlame ? 1.5 : 1.0)));
+          const bulletDmg = isNoDmg ? 0 : (cls.fixedBulletDmg ? cls.fixedBulletDmg : (baseDmg * (b.dmgMul || 1.0) * seqMul));
+          const bulletHp = isNoDmg ? 1 : (cls.fixedBulletDmg ? 4 : (b.isTrapBlock ? (baseBhp * 2.2) : (baseBhp * (b.dmgMul || 1.0) * seqMul * (b.isFlame ? 1.5 : 1.0))));
           this.bullets.push({
             ownerId: t.id,
             ownerIsPlayer: t.isPlayer,
             ownerHasBarrier: inBarrier,
             isFlame: !!b.isFlame,
             isIce: !!b.isIce,
+            noDamage: isNoDmg,
+            noEnergyCost: !!b.noEnergyCost,
             isTrapBlock: !!b.isTrapBlock,
             isCluster: !!b.isCluster,
             clusterCount: b.clusterCount || 0,
@@ -2219,6 +2326,10 @@
         this.diamondRate = 1500 + Math.floor(Math.random() * 501);
       }
 
+      for (let i = this.beams.length - 1; i >= 0; i--) {
+        this.beams[i].life -= dt;
+        if (this.beams[i].life <= 0) this.beams.splice(i, 1);
+      }
       for (let i = this.particles.length - 1; i >= 0; i--) {
         const p = this.particles[i];
         p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.94; p.vy *= 0.94; p.life -= dt;
@@ -2268,6 +2379,7 @@
             level: this.player.level, totalXp: this.player.totalXp,
             hp: this.player.hp, maxHp: this.player.maxHp,
             skinId: this.equippedSkin, scene: this.scene,
+            barrierTimer: this.isPlayerInBarrier() ? Math.ceil(this.barrierZone.timer) : 0,
             shooting: this.scene === 'arena' && (this.mouseDown || this.autoFire)
           });
           this.online.remotePlayers.forEach((rp) => {
@@ -2435,10 +2547,10 @@
       const bClashLen = this.bullets.length;
       for (let i = 0; i < bClashLen; i++) {
         const b1 = this.bullets[i];
-        if (!b1 || b1._dead) continue;
+        if (!b1 || b1._dead || b1.noDamage) continue;
         for (let j = i + 1; j < bClashLen; j++) {
           const b2 = this.bullets[j];
-          if (!b2 || b2._dead || b1.ownerId === b2.ownerId) continue;
+          if (!b2 || b2._dead || b2.noDamage || b1.ownerId === b2.ownerId) continue;
           const rSum = b1.radius + b2.radius;
           const dx = b1.x - b2.x;
           if (dx >= rSum || dx <= -rSum) continue;
@@ -2508,10 +2620,10 @@
       const hitLoopLen = this.bullets.length;
       for (let i = hitLoopLen - 1; i >= 0; i--) {
         const b = this.bullets[i];
-        if (!b || b._dead) continue;
+        if (!b || b._dead || b.noDamage) continue;
         let alive = true;
         const isElem = !!(b.isFlame || b.isIce);
-        // 弾 vs ブロック（AABB高速枝刈り＋二乗距離で超軽量化！）
+        // 弾 vs ブロック（AABB高速枝刈り＋二乗距離で超軽量化！炎/氷はブロックでは熱量/霜量が減らない！）
         for (let s = this.shapes.length - 1; s >= 0; s--) {
           const sh = this.shapes[s];
           if (!sh) continue;
@@ -2526,7 +2638,7 @@
               const owner = this._findTankById(b.ownerId);
               const curE = owner ? (owner.energy ?? this.getMaxEnergy(owner)) : 0;
               if (curE <= 0) effDmg = 0;
-              else this._consumeTankEnergy(b.ownerId, 3.2);
+              // v2.1.8 ブロック攻撃では熱量/霜量を消費しない！
             }
             if (effDmg > 0) {
               const dmg = Math.min(effDmg, sh.hp + 1);
@@ -2562,6 +2674,21 @@
             const tdy = b.y - tg.y;
             if (tdy >= trSum || tdy <= -trSum) continue;
             if (tdx * tdx + tdy * tdy < trSum * trSum) {
+              // v2.1.8 Blizzard全周囲冷気防壁：3ノズル間に弾を撃ち込まれても霜量があれば弾を完全ブロック＆ノーダメージ！
+              const tgCls = TG.TANK_CLASSES[tg.classId];
+              if (!isElem && tgCls && tgCls.hasFrostShield360) {
+                const tgFrost = tg.energy ?? this.getMaxEnergy(tg);
+                if (tgFrost > 0) {
+                  if (tgFrost >= b.hp) {
+                    this._consumeTankEnergy(tg.id, b.hp);
+                    this._spawnBurst(b.x, b.y, '#a5f3fc', 4);
+                    alive = false; break;
+                  } else {
+                    this._consumeTankEnergy(tg.id, tgFrost);
+                    b.hp -= tgFrost;
+                  }
+                }
+              }
               let effDmg = b.dmg;
               if (isElem) {
                 const owner = this._findTankById(b.ownerId);
@@ -2994,6 +3121,21 @@
       });
       ctx.restore();
 
+      // v2.1.8 NPC＆オンライン他プレイヤーのスポーンバリアも視認できるよう描画！
+      if (!t.isPlayer && (t.barrierTimer || 0) > 0 && this.scene === 'arena') {
+        const bRad = t.radius + 26;
+        ctx.save();
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+        ctx.beginPath(); ctx.arc(0, 0, bRad, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 3.5;
+        ctx.setLineDash([10, 7]);
+        ctx.lineDashOffset = -this.time * 28;
+        ctx.beginPath(); ctx.arc(0, 0, bRad, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
+
       // 炎上中・氷減速中の状態エフェクトオーラ
       if (t.burnTicks > 0) {
         ctx.strokeStyle = '#fb923c';
@@ -3190,6 +3332,32 @@
           if (Math.abs(b.x - bgCamX) > halfBW || Math.abs(b.y - bgCamY) > halfBH) continue;
           ctx.fillStyle = b.color;
           ctx.beginPath(); ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2); ctx.fill();
+        }
+        // v2.1.8 レールガン貫通レーザー描画！
+        for (let i = 0; i < this.beams.length; i++) {
+          const bm = this.beams[i];
+          const alpha = clamp(bm.life / Math.max(0.01, bm.maxLife), 0, 1);
+          const drawOneBeam = (ox, oy, w0) => {
+            ctx.save();
+            ctx.lineCap = 'round';
+            ctx.globalAlpha = alpha * 0.42;
+            ctx.strokeStyle = bm.color;
+            ctx.lineWidth = w0 * 1.45;
+            ctx.beginPath(); ctx.moveTo(bm.x1 + ox, bm.y1 + oy); ctx.lineTo(bm.x2 + ox, bm.y2 + oy); ctx.stroke();
+            ctx.globalAlpha = alpha * 0.95;
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = w0 * 0.48;
+            ctx.beginPath(); ctx.moveTo(bm.x1 + ox, bm.y1 + oy); ctx.lineTo(bm.x2 + ox, bm.y2 + oy); ctx.stroke();
+            ctx.restore();
+          };
+          if (bm.isDouble) {
+            const px = -Math.sin(bm.angle) * 11 * (bm.sc || 1);
+            const py =  Math.cos(bm.angle) * 11 * (bm.sc || 1);
+            drawOneBeam(-px, -py, bm.width * 0.46);
+            drawOneBeam( px,  py, bm.width * 0.46);
+          } else {
+            drawOneBeam(0, 0, bm.width);
+          }
         }
         for (let i = 0; i < this.bots.length; i++) {
           const bt = this.bots[i];
@@ -3485,6 +3653,32 @@
             ctx.strokeStyle = '#0f172a';
             ctx.lineWidth = 2;
             ctx.beginPath(); ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          }
+        }
+        // v2.1.8 レールガン貫通レーザー描画！
+        for (let i = 0; i < this.beams.length; i++) {
+          const bm = this.beams[i];
+          const alpha = clamp(bm.life / Math.max(0.01, bm.maxLife), 0, 1);
+          const drawOneBeam = (ox, oy, w0) => {
+            ctx.save();
+            ctx.lineCap = 'round';
+            ctx.globalAlpha = alpha * 0.42;
+            ctx.strokeStyle = bm.color;
+            ctx.lineWidth = w0 * 1.45;
+            ctx.beginPath(); ctx.moveTo(bm.x1 + ox, bm.y1 + oy); ctx.lineTo(bm.x2 + ox, bm.y2 + oy); ctx.stroke();
+            ctx.globalAlpha = alpha * 0.95;
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = w0 * 0.48;
+            ctx.beginPath(); ctx.moveTo(bm.x1 + ox, bm.y1 + oy); ctx.lineTo(bm.x2 + ox, bm.y2 + oy); ctx.stroke();
+            ctx.restore();
+          };
+          if (bm.isDouble) {
+            const px = -Math.sin(bm.angle) * 11 * (bm.sc || 1);
+            const py =  Math.cos(bm.angle) * 11 * (bm.sc || 1);
+            drawOneBeam(-px, -py, bm.width * 0.46);
+            drawOneBeam( px,  py, bm.width * 0.46);
+          } else {
+            drawOneBeam(0, 0, bm.width);
           }
         }
         for (let i = 0; i < this.bots.length; i++) {

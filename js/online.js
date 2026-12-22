@@ -229,6 +229,7 @@
         maxHp: Math.max(1, Math.round(state.maxHp || 180)),
         skinId: String(state.skinId || 'default').slice(0, 24),
         scene: state.scene === 'arena' ? 'arena' : 'lobby',
+        barrierTimer: Math.max(0, Math.round(state.barrierTimer || 0)),
         shooting: !!state.shooting,
         updatedAt: now
       };
@@ -289,6 +290,7 @@
                 existing.maxHp = Math.max(1, Number(d.maxHp) || 180);
                 existing.skinId = d.skinId || 'default';
                 existing.scene = d.scene === 'arena' ? 'arena' : 'lobby';
+                existing.barrierTimer = Math.max(0, Number(d.barrierTimer) || 0);
                 existing.shooting = !!d.shooting;
                 existing.updatedAt = Number(d.updatedAt) || now;
               } else {
@@ -317,6 +319,7 @@
                   scale: sc,
                   radius: 22 * sc,
                   scene: d.scene === 'arena' ? 'arena' : 'lobby',
+                  barrierTimer: Math.max(0, Number(d.barrierTimer) || 0),
                   shooting: !!d.shooting,
                   stats: { damage: 0, bulletHp: 0, bulletSpeed: 0, reload: 0, maxHp: 0, regen: 0, speed: 0, bodyDamage: 0 },
                   reloadTimer: 0,

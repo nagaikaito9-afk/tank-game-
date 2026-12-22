@@ -1023,6 +1023,10 @@
           if (st.id === 'bulletHp') dispName = '総霜量';
           else if (st.id === 'bulletSpeed') dispName = '霜範囲';
           else if (st.id === 'reload') dispName = 'チャージレート';
+        } else if (pCls.hasBeamEnergy) {
+          if (st.id === 'bulletHp') dispName = 'ビームエネルギー';
+          else if (st.id === 'bulletSpeed') dispName = 'ビーム範囲';
+          else if (st.id === 'reload') dispName = 'チャージレート';
         }
 
         const row = document.createElement('div');
@@ -1084,7 +1088,7 @@
       // 現在のクラスに応じた進化先リストを表示（Defaultなら初期7種+Blast Lord+Railgun、それ以外はcur.next）
       const curCls = TG.TANK_CLASSES[engine.player.classId] || TG.TANK_CLASSES.basic;
       const allIds = engine.player.classId === 'basic'
-        ? [...TG.STARTER_EVOLUTIONS, 'blast_lord', ...TG.LOCKED_EVOLUTIONS]
+        ? [...TG.STARTER_EVOLUTIONS, 'blast_lord', 'railgun']
         : (curCls.next || []);
       if (allIds.length === 0) {
         dom.evolveCards.innerHTML = '<div style="grid-column:1/-1; background:rgba(15,20,30,0.9); padding:12px 18px; border-radius:12px; font-weight:900; color:#fde047;">✅ このルートの最終進化に到達しました！</div>';
@@ -1310,20 +1314,24 @@
       dom.combatBadge.classList.toggle('hidden', ct <= 0);
       if (ct > 0) dom.valCombatTime.textContent = `${Math.ceil(ct)}s`;
 
-      // 🔥 炎の熱量 / ❄️ 氷の霜量HUDゲージ
+      // 🔥 炎の熱量 / ❄️ 氷の霜量 / ⚡ レールガンのビームエネルギーHUDゲージ
       const p = engine.player;
       const pCls = p ? TG.TANK_CLASSES[p.classId] : null;
-      const showEnergy = engine.scene === 'arena' && p && !engine.isDead && pCls && (pCls.hasHeat || pCls.hasFrost);
+      const showEnergy = engine.scene === 'arena' && p && !engine.isDead && pCls && (pCls.hasHeat || pCls.hasFrost || pCls.hasBeamEnergy);
       dom.energyGaugeWrap.classList.toggle('hidden', !showEnergy);
       if (showEnergy) {
         const maxE = engine.getMaxEnergy(p);
         const curE = Math.max(0, Math.min(maxE, Math.round(p.energy ?? maxE)));
         const pct = Math.round((curE / Math.max(1, maxE)) * 100);
-        const empty = curE <= 0;
+        const empty = pCls.hasBeamEnergy ? (curE < (pCls.beamCost || 26)) : (curE <= 0);
         dom.energyGaugeWrap.classList.toggle('empty', empty);
-        dom.energyLabel.textContent = pCls.hasHeat
-          ? (empty ? '🔥 熱量切れ！(攻撃力0)' : '🔥 熱量')
-          : (empty ? '❄️ 霜量切れ！(攻撃力0)' : '❄️ 霜量');
+        if (pCls.hasHeat) {
+          dom.energyLabel.textContent = empty ? '🔥 熱量切れ！(攻撃力0)' : '🔥 熱量';
+        } else if (pCls.hasFrost) {
+          dom.energyLabel.textContent = empty ? '❄️ 霜量切れ！(攻撃力0)' : '❄️ 霜量';
+        } else {
+          dom.energyLabel.textContent = empty ? '⚡ チャージ中...' : '⚡ ビームエネルギー';
+        }
         dom.energyVal.textContent = `${curE} / ${maxE}`;
         dom.energyFill.style.width = `${pct}%`;
         dom.energyFill.className = 'tg-energy-fill ' + (pCls.hasHeat ? 'heat' : 'frost');

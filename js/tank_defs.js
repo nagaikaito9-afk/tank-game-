@@ -58,7 +58,7 @@
       desc: 'バランスの取れた基本タンク。Lv.15で7つの基本クラスへ進化！',
       trait: '特になし（万能型）',
       ratings: { dmg: 50, rate: 55, spd: 55, hp: 50, recoil: 35 },
-      next: ['flame', 'double', 'scout', 'spammer', 'side', 'grinder', 'freezer'],
+      next: ['flame', 'double', 'scout', 'spammer', 'side', 'grinder', 'freezer', 'railgun'],
       reloadMul: 1.05, spdMul: 0.94,
       barrels: [{ angleDeg: 0, offsetY: 0, len: 36, width: 16, dmgMul: 0.9, spdMul: 1.0, sizeMul: 0.95 }]
     },
@@ -183,19 +183,19 @@
     flareback: {
       id: 'flareback', name: 'Flareback', tier: 5, reqLv: 110, category: '炎・氷', color: '#f97316',
       chestUnlock: 'flareback',
-      desc: '【宝箱限定 15%】Mega Flame進化！Rocketの全5門が火炎ノズルになった爆速炎タンク！通常速度は遅いが強烈な後方噴射反動で全タンク最速を誇る！',
-      trait: '🧰🔥🚀 宝箱限定・後方4門爆炎ブースター（反動全タンク最速！）',
-      ratings: { dmg: 96, rate: 98, spd: 100, hp: 82, recoil: 100 },
+      desc: '【宝箱限定 15%】Mega Flame進化！Rocketの全5門が火炎ノズルになった爆速炎タンク！後方4門はダメージ・熱量消費なしの反動推進専用で全タンク最速！',
+      trait: '🧰🔥🚀 宝箱限定・後方4門反動専用ブースター（全タンク最速！）',
+      ratings: { dmg: 94, rate: 98, spd: 100, hp: 82, recoil: 100 },
       next: [],
       hasHeat: true,
       maxHpMul: 1.38,
       reloadMul: 0.22, spdMul: 0.62,
       barrels: [
-        { angleDeg:    0, offsetY:  0, len: 44, width: 22, shape: 'flame', spread: 20, dmgMul: 0.48, spdMul: 1.02, sizeMul: 1.18, isFlame: true, recoilMul: 1.5 },
-        { angleDeg:  132, offsetY: -4, len: 34, width: 17, shape: 'flame', spread: 16, dmgMul: 0.34, spdMul: 0.94, sizeMul: 1.02, isFlame: true, recoilMul: 26.0 },
-        { angleDeg:  154, offsetY:  4, len: 36, width: 17, shape: 'flame', spread: 16, dmgMul: 0.34, spdMul: 0.94, sizeMul: 1.02, isFlame: true, recoilMul: 26.0 },
-        { angleDeg: -132, offsetY:  4, len: 34, width: 17, shape: 'flame', spread: 16, dmgMul: 0.34, spdMul: 0.94, sizeMul: 1.02, isFlame: true, recoilMul: 26.0 },
-        { angleDeg: -154, offsetY: -4, len: 36, width: 17, shape: 'flame', spread: 16, dmgMul: 0.34, spdMul: 0.94, sizeMul: 1.02, isFlame: true, recoilMul: 26.0 }
+        { angleDeg:    0, offsetY:  0, len: 44, width: 22, shape: 'flame', spread: 20, dmgMul: 0.56, spdMul: 1.02, sizeMul: 1.24, isFlame: true, recoilMul: 1.5 },
+        { angleDeg:  132, offsetY: -4, len: 34, width: 17, shape: 'flame', spread: 16, dmgMul: 0, spdMul: 0.94, sizeMul: 1.02, isFlame: true, noDamage: true, noEnergyCost: true, recoilMul: 26.0 },
+        { angleDeg:  154, offsetY:  4, len: 36, width: 17, shape: 'flame', spread: 16, dmgMul: 0, spdMul: 0.94, sizeMul: 1.02, isFlame: true, noDamage: true, noEnergyCost: true, recoilMul: 26.0 },
+        { angleDeg: -132, offsetY:  4, len: 34, width: 17, shape: 'flame', spread: 16, dmgMul: 0, spdMul: 0.94, sizeMul: 1.02, isFlame: true, noDamage: true, noEnergyCost: true, recoilMul: 26.0 },
+        { angleDeg: -154, offsetY: -4, len: 36, width: 17, shape: 'flame', spread: 16, dmgMul: 0, spdMul: 0.94, sizeMul: 1.02, isFlame: true, noDamage: true, noEnergyCost: true, recoilMul: 26.0 }
       ]
     },
     double_freezer: {
@@ -243,17 +243,18 @@
     blizzard: {
       id: 'blizzard', name: 'Blizzard', tier: 5, reqLv: 110, category: '炎・氷', color: '#38bdf8',
       chestUnlock: 'blizzard',
-      desc: '【宝箱限定 50%】Mega Freezer進化！前・右下・左下の3方向冷却ノズルから極寒の吹雪を全方位へ吹き荒らす！',
-      trait: '🧰❄️ 宝箱限定・3方向（前/右下/左下）ブリザード冷気',
+      desc: '【宝箱限定 50%】Mega Freezer進化！均一サイズの3方向広範囲冷却ノズル＆全周囲冷気防壁でノズル間への弾も完全シャットアウト！',
+      trait: '🧰❄️ 宝箱限定・均一3方向大範囲＆全周囲弾防御ブリザード',
       ratings: { dmg: 94, rate: 96, spd: 42, hp: 88, recoil: 18 },
       next: [],
       hasFrost: true,
+      hasFrostShield360: true,
       maxHpMul: 1.42,
       reloadMul: 0.23, spdMul: 0.78,
       barrels: [
-        { angleDeg:    0, offsetY: 0, len: 44, width: 24, shape: 'white', spread: 22, dmgMul: 0.46, spdMul: 1.02, sizeMul: 1.24, isFlame: true, isIce: true },
-        { angleDeg:  130, offsetY: 0, len: 38, width: 20, shape: 'white', spread: 20, dmgMul: 0.40, spdMul: 0.96, sizeMul: 1.14, isFlame: true, isIce: true },
-        { angleDeg: -130, offsetY: 0, len: 38, width: 20, shape: 'white', spread: 20, dmgMul: 0.40, spdMul: 0.96, sizeMul: 1.14, isFlame: true, isIce: true }
+        { angleDeg:    0, offsetY: 0, len: 44, width: 24, shape: 'white', spread: 28, dmgMul: 0.44, spdMul: 1.24, sizeMul: 1.38, isFlame: true, isIce: true },
+        { angleDeg:  130, offsetY: 0, len: 44, width: 24, shape: 'white', spread: 28, dmgMul: 0.44, spdMul: 1.24, sizeMul: 1.38, isFlame: true, isIce: true },
+        { angleDeg: -130, offsetY: 0, len: 44, width: 24, shape: 'white', spread: 28, dmgMul: 0.44, spdMul: 1.24, sizeMul: 1.38, isFlame: true, isIce: true }
       ]
     },
     shredder: {
@@ -1230,26 +1231,54 @@
       ]
     },
     railgun: {
-      id: 'railgun', name: 'Railgun', tier: 1, reqLv: 15, category: '未実装', color: '#ef4444',
-      locked: true, lockType: 'gem',
-      desc: '【未実装】今後のアップデートで追加予定の電磁レールガン。',
-      trait: '🔒 未実装',
-      ratings: { dmg: 98, rate: 30, spd: 46, hp: 50, recoil: 95 },
+      id: 'railgun', name: 'Railgun', tier: 5, reqLv: 110, category: 'レールガン', color: '#ef4444',
+      shopUnlock: 'railgun',
+      desc: '【タンクショップ5k解放】DefaultからLv.110で進化！ビームエネルギーを消費し、前方一定距離の敵・弾・ブロックを弾体力無視で完全貫通一掃！低体力のため近接には弱い。',
+      trait: '⚡ ビームエネルギー貫通レーザー（低体力・近接に弱い）',
+      ratings: { dmg: 100, rate: 40, spd: 44, hp: 28, recoil: 92 },
+      next: ['double_railgun'],
+      hasBeamEnergy: true,
+      beamCost: 26,
+      beamRangeMul: 1.0,
+      beamWidth: 26,
+      beamColor: '#38bdf8',
+      maxHpMul: 0.68,
+      reloadMul: 1.18, spdMul: 0.84,
+      barrels: [{ angleDeg: 0, offsetY: 0, len: 52, width: 17, shape: 'rail', dmgMul: 2.35, spdMul: 1.0, sizeMul: 1.0, recoilMul: 3.4 }]
+    },
+    double_railgun: {
+      id: 'double_railgun', name: 'Double Railgun', tier: 6, reqLv: 130, category: 'レールガン', color: '#ef4444',
+      shopUnlock: 'double_railgun',
+      desc: '【タンクショップ7.5k解放】RailgunからLv.130で進化！真紅のコイルを纏う2連電磁砲から極太の超貫通レーザーを放ち前方を一瞬で焼き払う！',
+      trait: '⚡🔴 2連超極太・完全貫通ダブルレールガン（低体力）',
+      ratings: { dmg: 100, rate: 48, spd: 42, hp: 32, recoil: 98 },
       next: [],
-      barrels: [{ angleDeg: 0, offsetY: 0, len: 48, width: 15, shape: 'rail' }]
+      hasBeamEnergy: true,
+      beamCost: 34,
+      beamRangeMul: 1.16,
+      beamWidth: 38,
+      beamColor: '#ef4444',
+      maxHpMul: 0.72,
+      reloadMul: 1.12, spdMul: 0.82,
+      barrels: [
+        { angleDeg: 0, offsetY: -11, len: 52, width: 16, shape: 'rail_red', dmgMul: 1.60, spdMul: 1.0, sizeMul: 1.0, recoilMul: 2.4 },
+        { angleDeg: 0, offsetY:  11, len: 52, width: 16, shape: 'rail_red', dmgMul: 1.60, spdMul: 1.0, sizeMul: 1.0, recoilMul: 2.4 }
+      ]
     }
   };
 
   // 🛒 タンクショップ販売商品（購入すると進化系へ解放！）
   const TANK_SHOP_ITEMS = [
-    { id: 'side_storm',    name: 'Side Storm',    rarity: 'レア',           color: '#38bdf8', priceCoins: 500,  reqLv: 80,  parentName: 'Storm',           desc: 'StormからLv.80で進化！前ストーム＋左右スパイカーの攻防一体砲！' },
-    { id: 'mega_freezer',  name: 'Mega Freezer',  rarity: 'エピック',       color: '#7dd3fc', priceCoins: 1000, reqLv: 90, parentName: 'Triple Freezer',  desc: 'Triple FreezerからLv.90で進化可能になる超巨大1門ノズルの氷タンク！' },
-    { id: 'mega_flame',    name: 'Mega Flame',    rarity: 'エピック',       color: '#fb923c', priceCoins: 1000, reqLv: 90, parentName: 'Triple Flame',    desc: 'Triple FlameからLv.90で進化可能になる超巨大1門ノズルの炎タンク！' },
-    { id: 'mega_birdshot', name: 'Mega Birdshot', rarity: 'エピック',       color: '#38bdf8', priceCoins: 1000, reqLv: 60, parentName: 'Double Birdshot', desc: 'Double BirdshotからLv.60で進化可能！12発の高速メガ散弾を連射！' },
-    { id: 'mega_buckshot', name: 'Mega Buckshot', rarity: 'エピック',       color: '#f97316', priceCoins: 1000, reqLv: 60, parentName: 'Double Buckshot', desc: 'Double BuckshotからLv.60で進化可能！超重量8発メガ散弾で一撃粉砕！' },
-    { id: 'hyper_storm',   name: 'Hyper Storm',   rarity: 'レジェンダリー', color: '#22d3ee', priceCoins: 1500, reqLv: 110, parentName: 'Side Storm',      desc: 'Side StormからLv.110で進化！ストーム＋前通常＋左右＆後方スパイカー！' },
-    { id: 'hybrid',        name: 'Hybrid',        rarity: 'レジェンダリー', color: '#a855f7', priceCoins: 1500, reqLv: 60, parentName: 'Triple Spiker',   desc: 'Triple SpikerからLv.60で進化可能！シューター4門×スパイカー4門の8方向要塞！' },
-    { id: 'all_spiker',    name: 'All Spiker',    rarity: 'ミシック',       color: '#facc15', priceCoins: 5000, reqLv: 60, parentName: 'Triple Spiker',   desc: 'Triple SpikerからLv.60で進化可能！全面8方向へトラップブロックを展開！' }
+    { id: 'side_storm',     name: 'Side Storm',     rarity: 'レア',           color: '#38bdf8', priceCoins: 500,  reqLv: 80,  parentName: 'Storm',           desc: 'StormからLv.80で進化！前ストーム＋左右スパイカーの攻防一体砲！' },
+    { id: 'mega_freezer',   name: 'Mega Freezer',   rarity: 'エピック',       color: '#7dd3fc', priceCoins: 1000, reqLv: 90,  parentName: 'Triple Freezer',  desc: 'Triple FreezerからLv.90で進化可能になる超巨大1門ノズルの氷タンク！' },
+    { id: 'mega_flame',     name: 'Mega Flame',     rarity: 'エピック',       color: '#fb923c', priceCoins: 1000, reqLv: 90,  parentName: 'Triple Flame',    desc: 'Triple FlameからLv.90で進化可能になる超巨大1門ノズルの炎タンク！' },
+    { id: 'mega_birdshot',  name: 'Mega Birdshot',  rarity: 'エピック',       color: '#38bdf8', priceCoins: 1000, reqLv: 60,  parentName: 'Double Birdshot', desc: 'Double BirdshotからLv.60で進化可能！12発の高速メガ散弾を連射！' },
+    { id: 'mega_buckshot',  name: 'Mega Buckshot',  rarity: 'エピック',       color: '#f97316', priceCoins: 1000, reqLv: 60,  parentName: 'Double Buckshot', desc: 'Double BuckshotからLv.60で進化可能！超重量8発メガ散弾で一撃粉砕！' },
+    { id: 'hyper_storm',    name: 'Hyper Storm',    rarity: 'レジェンダリー', color: '#22d3ee', priceCoins: 1500, reqLv: 110, parentName: 'Side Storm',      desc: 'Side StormからLv.110で進化！ストーム＋前通常＋左右＆後方スパイカー！' },
+    { id: 'hybrid',         name: 'Hybrid',         rarity: 'レジェンダリー', color: '#a855f7', priceCoins: 1500, reqLv: 60,  parentName: 'Triple Spiker',   desc: 'Triple SpikerからLv.60で進化可能！シューター4門×スパイカー4門の8方向要塞！' },
+    { id: 'all_spiker',     name: 'All Spiker',     rarity: 'ミシック',       color: '#facc15', priceCoins: 5000, reqLv: 60,  parentName: 'Triple Spiker',   desc: 'Triple SpikerからLv.60で進化可能！全面8方向へトラップブロックを展開！' },
+    { id: 'railgun',        name: 'Railgun',        rarity: 'ミシック',       color: '#38bdf8', priceCoins: 5000, reqLv: 110, parentName: 'Default',         desc: 'DefaultからLv.110で進化！ビームエネルギーで前方を完全貫通一掃！（低体力）' },
+    { id: 'double_railgun', name: 'Double Railgun', rarity: 'エキゾチック',   color: '#ef4444', priceCoins: 7500, reqLv: 130, parentName: 'Railgun',         desc: 'RailgunからLv.130で進化！2連真紅レール砲で前方を焼き払う究極貫通ビーム！' }
   ];
 
   // 🎡 ルーレットホイール6マス報酬テーブル（画像準拠！Ultra 0.1% / Allspiker [永久] 0.9%）
@@ -1287,7 +1316,7 @@
 
   const STARTER_EVOLUTIONS = ['flame', 'double', 'scout', 'spammer', 'side', 'grinder', 'freezer'];
   const SPECIAL_EVOLUTIONS = ['blast_lord', 'twinblast', 'triblast', 'fourblast', 'spammer_blast', 'storm_blast'];
-  const LOCKED_EVOLUTIONS = ['railgun'];
+  const LOCKED_EVOLUTIONS = [];
 
   // クエスト定義（v2.0：複数条件を1クエストに統合＆ユニーククエスト名はタンク名のみ！）
   const QUEST_DEFS = [
@@ -1487,6 +1516,19 @@
 
   // 📰 パッチノート履歴
   const PATCH_NOTES = [
+    {
+      ver: 'v2.1.8',
+      date: '最新アップデート',
+      title: 'Railgun & Double Railgun実装・30秒全員バリア可視化・Flareback/Blizzard調整！',
+      items: [
+        '⚡ レールガンクラス追加：Default→Railgun (Lv.110・ショップ5k) → Double Railgun (Lv.130・ショップ7.5k)！ビームエネルギーを消費して前方一定距離の弾・ブロック・敵を弾体力無視で完全貫通一掃！（低体力で近接に弱い）',
+        '📊 レールガンクラス時は「弾の耐久性→ビームエネルギー」「弾の速度→ビーム範囲」「発射レート→チャージレート」に変化！',
+        '🔥 Flarebackの後方4門の炎をダメージ＆熱量消費なしの純反動推進専用に変更！',
+        '❄️ Blizzardの全3門ノズルを均一サイズ＆大範囲へ強化し、ノズル間に弾を撃たれても霜量防壁でダメージを受けないよう強化！',
+        '🧱 炎/氷クラスがブロック（図形）を攻撃した時は熱量/霜量が減らないよう調整！',
+        '🛡️ スポーンバリア時間を30秒へ延長し、NPCやオンライン他プレイヤーのバリアも視認できるよう描画を追加！'
+      ]
+    },
     {
       ver: 'v2.1.7',
       date: '最新アップデート',
