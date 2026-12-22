@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>🛡️ タンクゲーム! (Tank Game!) v2.0.5</title>
+  <title>🛡️ タンクゲーム! (Tank Game!) v2.1</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -264,21 +264,39 @@
       </div>
     </div>
 
-    <!-- 🎡 スピンモーダル（1日1回無料＋ウィークリー報酬／0.1%でUltra当選！） -->
+    <!-- 🎡 ルーレットモーダル（画像準拠：6マス回転ホイール・オッズ・速い切替・Ultra 0.1% / Allspiker [永久]） -->
     <div id="spinModal" class="death-overlay hidden">
-      <div class="tg-modal-window index-win">
+      <div class="tg-modal-window index-win" style="max-width:560px;">
         <div class="tg-modal-top">
-          <div class="tg-modal-title-pill" style="background:linear-gradient(180deg,#4ade80,#16a34a);">🎡 スピンホイール</div>
-          <div id="spinCountLabel" class="tg-quest-sub">残りスピン: 1回</div>
+          <div class="tg-modal-title-pill" style="background:linear-gradient(180deg,#4ade80,#16a34a);">🎡 ルーレット</div>
+          <div id="spinCountLabel" class="tg-quest-sub">残り: 1 スピン</div>
           <button id="btnCloseSpin" class="tg-close-x">✕</button>
         </div>
-        <div class="tg-skin-shop-wrap">
-          <div id="spinRatesArea" class="tg-rarity-rates"></div>
-          <div class="tg-gacha-actions">
-            <button id="btnDoSpin" class="btn btn-play" style="padding:12px 28px; font-size:1rem; background:linear-gradient(180deg,#facc15,#d97706); color:#0f172a;">🎡 スピンを回す！</button>
+        <div style="display:flex; gap:14px; align-items:center; justify-content:center; flex-wrap:wrap; padding:8px 0;">
+          <canvas id="spinWheelCanvas" width="280" height="280" style="border-radius:50%; box-shadow:0 8px 24px rgba(0,0,0,0.35);"></canvas>
+          <div style="display:flex; flex-direction:column; gap:8px; min-width:120px;">
+            <button id="btnSpinOdds" class="btn btn-play" style="background:linear-gradient(180deg,#38bdf8,#0284c7);">🎲 オッズ</button>
+            <button id="btnSpinFast" class="btn btn-sec">🔥 速い: OFF</button>
           </div>
-          <div id="spinResultArea" class="tg-gacha-results">1日1回無料（＋ウィークリークエストでも獲得可）！0.1%で伝説の「Ultra (Lv.110)」が当選！</div>
         </div>
+        <div id="spinRatesArea" class="tg-rarity-rates hidden" style="margin-bottom:8px;"></div>
+        <div class="tg-gacha-actions" style="flex-direction:column; align-items:center; gap:6px;">
+          <button id="btnDoSpin" class="btn btn-play" style="padding:11px 34px; font-size:1.05rem; background:linear-gradient(180deg,#facc15,#eab308); color:#0f172a; border:3px solid #713f12;">🎡 スピン</button>
+          <div id="spinResultArea" class="tg-rs-cap" style="width:100%; text-align:center;">1日1回無料（＋ウィークリークエストでも獲得可）！</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 📊 アップグレードショップモーダル（初期上限7 → 最大15までコインまたはダイヤで拡張！） -->
+    <div id="upgradeShopModal" class="death-overlay hidden">
+      <div class="tg-modal-window index-win">
+        <div class="tg-modal-top">
+          <div class="tg-modal-title-pill" style="background:linear-gradient(180deg,#facc15,#d97706); color:#0f172a;">📊 アップグレードショップ</div>
+          <div class="tg-quest-sub">所持 🪙 <strong id="upShopCoins">0</strong> / 💎 <strong id="upShopDiamonds">0</strong></div>
+          <button id="btnCloseUpShop" class="tg-close-x">✕</button>
+        </div>
+        <div id="upShopMsg" class="tg-rs-cap" style="margin:6px 0 10px;">各アップグレードの最大上限（初期7）をコインまたはダイヤで拡張！（買うごとに値段UP）</div>
+        <div id="upShopBody" class="tg-shop-body"></div>
       </div>
     </div>
 

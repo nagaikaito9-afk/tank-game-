@@ -11,17 +11,28 @@
 
   global.TG = global.TG || {};
 
-  // 8種アップグレード（1〜8キー、各最大15、合計最大57pt：Lv.150で全獲得）
+  // 8種アップグレード（1〜8キー、初期最大7 → アップグレードショップで最大15まで解放可能！）
+  const INITIAL_STAT_MAX = 7;
+  const ABS_STAT_MAX = 15;
   const STAT_DEFS = [
-    { id: 'damage',      key: '1', name: 'ダメージ',       icon: '⚔️', color: '#ef4444', max: 15 },
-    { id: 'bulletHp',    key: '2', name: '弾の耐久性',     icon: '🔫', color: '#eab308', max: 15 },
-    { id: 'bulletSpeed', key: '3', name: '弾の速度',       icon: '🔸', color: '#3b82f6', max: 15 },
-    { id: 'reload',      key: '4', name: '発射レート',     icon: '🔄', color: '#22c55e', max: 15 },
-    { id: 'maxHp',       key: '5', name: '最大体力',       icon: '❤️', color: '#a855f7', max: 15 },
-    { id: 'regen',       key: '6', name: '体力再生',       icon: '💖', color: '#ec4899', max: 15 },
-    { id: 'speed',       key: '7', name: 'タンクの速度',   icon: '👟', color: '#f97316', max: 15 },
-    { id: 'bodyDamage',  key: '8', name: 'ボディダメージ', icon: '⚙️', color: '#38bdf8', max: 15 }
+    { id: 'damage',      key: '1', name: 'ダメージ',       icon: '⚔️', color: '#ef4444', max: INITIAL_STAT_MAX, absMax: ABS_STAT_MAX },
+    { id: 'bulletHp',    key: '2', name: '弾の耐久性',     icon: '🔫', color: '#eab308', max: INITIAL_STAT_MAX, absMax: ABS_STAT_MAX },
+    { id: 'bulletSpeed', key: '3', name: '弾の速度',       icon: '🔸', color: '#3b82f6', max: INITIAL_STAT_MAX, absMax: ABS_STAT_MAX },
+    { id: 'reload',      key: '4', name: '発射レート',     icon: '🔄', color: '#22c55e', max: INITIAL_STAT_MAX, absMax: ABS_STAT_MAX },
+    { id: 'maxHp',       key: '5', name: '最大体力',       icon: '❤️', color: '#a855f7', max: INITIAL_STAT_MAX, absMax: ABS_STAT_MAX },
+    { id: 'regen',       key: '6', name: '体力再生',       icon: '💖', color: '#ec4899', max: INITIAL_STAT_MAX, absMax: ABS_STAT_MAX },
+    { id: 'speed',       key: '7', name: 'タンクの速度',   icon: '👟', color: '#f97316', max: INITIAL_STAT_MAX, absMax: ABS_STAT_MAX },
+    { id: 'bodyDamage',  key: '8', name: 'ボディダメージ', icon: '⚙️', color: '#38bdf8', max: INITIAL_STAT_MAX, absMax: ABS_STAT_MAX }
   ];
+
+  // アップグレードショップ価格計算（買うごとに値段が高くなる！コインまたはダイヤで購入可）
+  function upgradeCapCost(currentCap) {
+    const step = Math.max(0, (currentCap || INITIAL_STAT_MAX) - INITIAL_STAT_MAX);
+    return {
+      coins: Math.round(250 * Math.pow(1.65, step)),
+      diamonds: 1 + Math.floor(step * 1.5)
+    };
+  }
 
   // 図形（Shapes）定義：中央は大きいブロックが高確率で出現
   const SHAPE_DEFS = [
@@ -567,12 +578,32 @@
     },
     blaster: {
       id: 'blaster', name: 'Blaster', tier: 3, reqLv: 42, category: '射撃', color: '#ef4444',
-      desc: 'Spammer直系のLv.42進化！段付き重砲身から高威力の連射ブラスト弾を放つ！',
-      trait: '💥 Spammer直系・重連射ブラスター',
-      ratings: { dmg: 82, rate: 76, spd: 42, hp: 62, recoil: 76 },
+      desc: '2段重ね砲身から「小さい弾・大きい弾」を交互に連射するSpammer上位！',
+      trait: '💥 2段重ね砲身・小⇔大 交互連射',
+      ratings: { dmg: 84, rate: 80, spd: 42, hp: 62, recoil: 74 },
+      next: ['harpy'],
+      reloadMul: 0.68, spdMul: 0.82,
+      barrels: [{ angleDeg: 0, offsetY: 0, len: 44, width: 19, shape: 'step', spread: 6, dmgMul: 0.96, spdMul: 1.08, sizeMul: 1.0, seqSizes: [0.76, 1.24], recoilMul: 1.7 }]
+    },
+    harpy: {
+      id: 'harpy', name: 'Harpy', tier: 4, reqLv: 60, category: '射撃', color: '#ef4444',
+      desc: 'Blasterの上位！3段重ね砲身から「小→中→大」の3段階サイズ弾を連続発射！',
+      trait: '🦅 3段重ね砲身・小→中→大 3段階連射',
+      ratings: { dmg: 90, rate: 84, spd: 41, hp: 68, recoil: 78 },
+      next: ['siren'],
+      maxHpMul: 1.16,
+      reloadMul: 0.60, spdMul: 0.81,
+      barrels: [{ angleDeg: 0, offsetY: 0, len: 48, width: 22, shape: 'step3', spread: 6, dmgMul: 1.02, spdMul: 1.12, sizeMul: 1.0, seqSizes: [0.70, 1.02, 1.38], recoilMul: 1.9 }]
+    },
+    siren: {
+      id: 'siren', name: 'Siren', tier: 5, reqLv: 110, category: '射撃', color: '#ef4444',
+      desc: 'Harpyの究極進化！装甲帯付き4段重ね砲身から4段階サイズの超圧縮弾を高速連射！',
+      trait: '🧜 4段重ね砲身・4段階サイズ超連射',
+      ratings: { dmg: 98, rate: 90, spd: 40, hp: 76, recoil: 84 },
       next: [],
-      reloadMul: 0.78, spdMul: 0.82,
-      barrels: [{ angleDeg: 0, offsetY: 0, len: 44, width: 19, shape: 'step', spread: 8, dmgMul: 1.05, spdMul: 1.06, sizeMul: 1.12, recoilMul: 1.8 }]
+      maxHpMul: 1.28,
+      reloadMul: 0.52, spdMul: 0.80,
+      barrels: [{ angleDeg: 0, offsetY: 0, len: 52, width: 25, shape: 'step4', spread: 5, dmgMul: 1.10, spdMul: 1.16, sizeMul: 1.0, seqSizes: [0.66, 0.94, 1.24, 1.56], recoilMul: 2.1 }]
     },
     devourer: {
       id: 'devourer', name: 'Devourer', tier: 3, reqLv: 42, category: '射撃', color: '#ef4444',
@@ -801,16 +832,18 @@
       id: 'prime', name: 'Prime', tier: 7, reqLv: 120, category: 'ユニーク', color: '#facc15',
       chestUnlock: 'prime',
       armorStyle: 'twinblast',
-      desc: '【シークレット・宝箱解放】Orbitron Srの頂点に君臨する3門黄金戦車！DNA交差オービット弾＋超貫通主砲！',
-      trait: '👑🧰 宝箱シークレット・3門究極プライム砲',
-      ratings: { dmg: 100, rate: 72, spd: 88, hp: 96, recoil: 92 },
+      desc: '【シークレット・宝箱解放】Orbitron Srの頂点に君臨する5門黄金戦車！4門DNA交差オービット弾＋超貫通主砲！',
+      trait: '👑🧰 宝箱シークレット・5門究極プライム砲',
+      ratings: { dmg: 100, rate: 76, spd: 88, hp: 96, recoil: 94 },
       next: [],
       maxHpMul: 1.55,
       reloadMul: 0.80, spdMul: 1.10,
       barrels: [
-        { angleDeg: -32, offsetY: -8, len: 44, width: 17, shape: 'collar', dmgMul: 1.08, spdMul: 1.28, sizeMul: 1.10, recoilMul: 2.4, isCrossOrbit: true, crossSign: -1 },
-        { angleDeg:   0, offsetY:  0, len: 52, width: 22, shape: 'collar', dmgMul: 1.52, spdMul: 1.34, sizeMul: 1.24, recoilMul: 3.4 },
-        { angleDeg:  32, offsetY:  8, len: 44, width: 17, shape: 'collar', dmgMul: 1.08, spdMul: 1.28, sizeMul: 1.10, recoilMul: 2.4, isCrossOrbit: true, crossSign:  1 }
+        { angleDeg: -48, offsetY: -10, len: 38, width: 14, shape: 'collar', dmgMul: 0.88, spdMul: 1.24, sizeMul: 0.98, recoilMul: 1.6, isCrossOrbit: true, crossSign: -1 },
+        { angleDeg: -24, offsetY:  -6, len: 44, width: 16, shape: 'collar', dmgMul: 1.02, spdMul: 1.28, sizeMul: 1.06, recoilMul: 2.0, isCrossOrbit: true, crossSign: -1 },
+        { angleDeg:   0, offsetY:   0, len: 52, width: 22, shape: 'collar', dmgMul: 1.48, spdMul: 1.34, sizeMul: 1.22, recoilMul: 3.2 },
+        { angleDeg:  24, offsetY:   6, len: 44, width: 16, shape: 'collar', dmgMul: 1.02, spdMul: 1.28, sizeMul: 1.06, recoilMul: 2.0, isCrossOrbit: true, crossSign:  1 },
+        { angleDeg:  48, offsetY:  10, len: 38, width: 14, shape: 'collar', dmgMul: 0.88, spdMul: 1.24, sizeMul: 0.98, recoilMul: 1.6, isCrossOrbit: true, crossSign:  1 }
       ]
     },
     tridouble: {
@@ -1016,16 +1049,14 @@
     { id: 'all_spiker',    name: 'All Spiker',    rarity: 'ミシック',       color: '#facc15', priceCoins: 5000, reqLv: 60, parentName: 'Triple Spiker',   desc: 'Triple SpikerからLv.60で進化可能！全面8方向へトラップブロックを展開！' }
   ];
 
-  // 🎡 スピンホイール報酬テーブル（合計100%・Ultraは0.1%！）
+  // 🎡 ルーレットホイール6マス報酬テーブル（画像準拠！Ultra 0.1% / Allspiker [永久] 0.9%）
   const SPIN_REWARDS = [
-    { id: 'sp_ultra',   label: '🌟 Ultra 解放！',  type: 'unlock_tank', tankId: 'ultra', weight: 0.1,  color: '#facc15', icon: '🌟' },
-    { id: 'sp_dia5',    label: '💎 5 ダイヤ',      type: 'diamonds',    amount: 5,       weight: 2.9,  color: '#38bdf8', icon: '💎' },
-    { id: 'sp_dia2',    label: '💎 2 ダイヤ',      type: 'diamonds',    amount: 2,       weight: 9.0,  color: '#0ea5e9', icon: '💎' },
-    { id: 'sp_dia1',    label: '💎 1 ダイヤ',      type: 'diamonds',    amount: 1,       weight: 16.0, color: '#7dd3fc', icon: '💎' },
-    { id: 'sp_coin500', label: '🪙 500 コイン',    type: 'coins',       amount: 500,     weight: 10.0, color: '#f59e0b', icon: '🪙' },
-    { id: 'sp_coin250', label: '🪙 250 コイン',    type: 'coins',       amount: 250,     weight: 22.0, color: '#fbbf24', icon: '🪙' },
-    { id: 'sp_coin120', label: '🪙 120 コイン',    type: 'coins',       amount: 120,     weight: 22.0, color: '#fde047', icon: '🪙' },
-    { id: 'sp_xp5000',  label: '⭐ 5,000 XP',      type: 'xp',          amount: 5000,    weight: 18.0, color: '#4ade80', icon: '⭐' }
+    { id: 'sp_dia2',     label: '💎 +2 ダイヤ',      short: '+2💎',       type: 'diamonds',    amount: 2,            weight: 30.0, color: '#facc15', icon: '💎' },
+    { id: 'sp_allspkr',  label: '✳️ Allspiker [永久]', short: 'Allspiker', type: 'unlock_shop', tankId: 'all_spiker', weight: 0.9,  color: '#22c55e', icon: '✳️' },
+    { id: 'sp_xp75k',    label: '⭐ +75,000 XP',     short: '+75,000',    type: 'xp',          amount: 75000,        weight: 14.0, color: '#3b82f6', icon: '⭐' },
+    { id: 'sp_dia5',     label: '💎 +5 ダイヤ',      short: '+5💎',       type: 'diamonds',    amount: 5,            weight: 10.0, color: '#d946ef', icon: '💎' },
+    { id: 'sp_ultra',    label: '🌟 Ultra [永久]',   short: 'Ultra',      type: 'unlock_tank', tankId: 'ultra',      weight: 0.1,  color: '#f43f5e', icon: '🌟' },
+    { id: 'sp_xp20k',    label: '⭐ +20,000 XP',     short: '+20,000',    type: 'xp',          amount: 20000,        weight: 45.0, color: '#fb923c', icon: '⭐' }
   ];
 
   // 🛒 タンクショップ観覧用カタログ（参考用）
@@ -1229,6 +1260,18 @@
   // 📰 パッチノート履歴
   const PATCH_NOTES = [
     {
+      ver: 'v2.1',
+      date: '最新アップデート',
+      title: 'ルーレット実装・アップグレードショップ開店・Blaster進化（Harpy/Siren）・NPC強化＆音声拡充！',
+      items: [
+        '🎡 画像準拠の回転アニメーション付きルーレットホイールを実装！「🎲 オッズ」確認＆「🔥 速い」高速回転モード＆効果音付き（Ultra 0.1% / Allspiker [永久] 当選あり）！',
+        '📊 アップグレードショップ開店！初期最大アップグレードをすべて7へ変更し、最大到達マークを🪙コインマークに変更。コインまたはダイヤで上限を最大15まで拡張（買うごとに価格UP）！',
+        '💥 Blaster改善＆進化系2種追加：Blaster (小⇔大交互弾) → Harpy (Lv.60・3段重ね3サイズ弾) → Siren (Lv.110・4段重ね4サイズ弾)！',
+        '👑 Primeの発射口を5門へ強化！',
+        '🤖 NPC強化（予測偏差射撃・火力＆連射向上）、⚡ さらに軽量化（ランキングキャッシュ＆上限最適化）、🔊 クリック・コイン・ルーレット・命中・トラップ等の効果音を大幅追加！'
+      ]
+    },
+    {
       ver: 'v2.0.5',
       date: '最新アップデート',
       title: 'Firebaseオンライン実装・ブロック体力バー・Shiftマウスロック修正・NPCタグ＆画面回転ビルボード対応！',
@@ -1377,6 +1420,9 @@
   ];
 
   global.TG.MAX_STAT_POINTS = MAX_STAT_POINTS;
+  global.TG.INITIAL_STAT_MAX = INITIAL_STAT_MAX;
+  global.TG.ABS_STAT_MAX = ABS_STAT_MAX;
+  global.TG.upgradeCapCost = upgradeCapCost;
   global.TG.PATCH_NOTES = PATCH_NOTES;
   global.TG.STAT_DEFS = STAT_DEFS;
   global.TG.SHAPE_DEFS = SHAPE_DEFS;

@@ -50,6 +50,12 @@
     play(kind) {
       if (kind === 'shoot') this.tone(240, 0.05, 'triangle', 0.03, 120);
       else if (kind === 'flame') this.tone(140, 0.04, 'sawtooth', 0.015, 95);
+      else if (kind === 'trap') this.tone(180, 0.08, 'square', 0.035, 110);
+      else if (kind === 'hit') this.tone(360, 0.04, 'sine', 0.03, 220);
+      else if (kind === 'click') this.tone(720, 0.035, 'sine', 0.03, 920);
+      else if (kind === 'coin') { this.tone(988, 0.07, 'sine', 0.05, 1318); setTimeout(() => this.tone(1318, 0.11, 'triangle', 0.05), 55); }
+      else if (kind === 'spin_tick') this.tone(860, 0.025, 'triangle', 0.03, 540);
+      else if (kind === 'spin_win') [523, 659, 784, 1046, 1318].forEach((f, i) => setTimeout(() => this.tone(f, 0.13, 'triangle', 0.065), i * 65));
       else if (kind === 'pop') this.tone(520, 0.06, 'sine', 0.04, 780);
       else if (kind === 'upgrade') this.tone(620, 0.08, 'triangle', 0.05, 880);
       else if (kind === 'levelup') [440, 554, 659].forEach((f, i) => setTimeout(() => this.tone(f, 0.1, 'triangle', 0.05), i * 55));
@@ -155,11 +161,20 @@
       tankShopBody: document.getElementById('tankShopBody'),
       btnCloseShop: document.getElementById('btnCloseShop'),
       spinModal: document.getElementById('spinModal'),
+      spinWheelCanvas: document.getElementById('spinWheelCanvas'),
       spinCountLabel: document.getElementById('spinCountLabel'),
       spinRatesArea: document.getElementById('spinRatesArea'),
+      btnSpinOdds: document.getElementById('btnSpinOdds'),
+      btnSpinFast: document.getElementById('btnSpinFast'),
       btnDoSpin: document.getElementById('btnDoSpin'),
       spinResultArea: document.getElementById('spinResultArea'),
       btnCloseSpin: document.getElementById('btnCloseSpin'),
+      upgradeShopModal: document.getElementById('upgradeShopModal'),
+      upShopCoins: document.getElementById('upShopCoins'),
+      upShopDiamonds: document.getElementById('upShopDiamonds'),
+      upShopMsg: document.getElementById('upShopMsg'),
+      upShopBody: document.getElementById('upShopBody'),
+      btnCloseUpShop: document.getElementById('btnCloseUpShop'),
       tradeModal: document.getElementById('tradeModal'),
       tradeCoins: document.getElementById('tradeCoins'),
       tradeDiamonds: document.getElementById('tradeDiamonds'),
@@ -642,30 +657,181 @@
       });
     }
 
-    // 🎡 スピンモーダル描画
+    // 🎡 ルーレットホイール描画＆回転アニメーション（画像準拠6マス！）
+    let wheelAngle = 0;
+    let wheelSpinning = false;
+    let wheelFast = false;
+
+    function drawSpinWheel(rot) {
+      const c = dom.spinWheelCanvas;
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      if (!ctx) return;
+      const w = c.width, h = c.height, cx = w / 2, cy = h / 2, r = Math.min(w, h) / 2 - 8;
+      const items = TG.SPIN_REWARDS || [];
+      const n = items.length || 6;
+      const slice = (Math.PI * 2) / n;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rot);
+      for (let i = 0; i < n; i++) {
+        const a0 = -Math.PI / 2 - slice / 2 + i * slice;
+        const a1 = a0 + slice;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, r, a0, a1);
+        ctx.closePath();
+        ctx.fillStyle = items[i].color || '#38bdf8';
+        ctx.fill();
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 3.5;
+        ctx.stroke();
+
+        ctx.save();
+        ctx.rotate(a0 + slice / 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 3;
+        ctx.font = '24px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(items[i].icon || '🎁', r * 0.62, 6);
+        ctx.font = 'bold 12px sans-serif';
+        const txt = items[i].short || items[i].label;
+        ctx.strokeText(txt, r * 0.62, 24);
+        ctx.fillText(txt, r * 0.62, 24);
+        ctx.restore();
+      }
+      // 中央の白い丸ハブ
+      ctx.fillStyle = '#f8fafc';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.28, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+
+      // 外枠
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+
+      // 上部の白い矢印ポインター
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - r + 24);
+      ctx.lineTo(cx - 16, cy - r - 4);
+      ctx.lineTo(cx + 16, cy - r - 4);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    }
+
     function renderSpinModal(res) {
       if (!engine || !dom.spinModal) return;
       const avail = engine.getAvailableSpins();
       const freeTxt = engine.canFreeSpinToday() ? '本日無料1回あり' : '本日無料分済';
-      if (dom.spinCountLabel) dom.spinCountLabel.textContent = `残りスピン: ${avail}回（${freeTxt} / チケット${engine.spinTickets}枚）`;
-      if (dom.btnDoSpin) dom.btnDoSpin.disabled = avail <= 0;
+      if (dom.spinCountLabel) dom.spinCountLabel.textContent = `${avail} スピン（${freeTxt} / チケット${engine.spinTickets}枚）`;
+      if (dom.btnDoSpin) dom.btnDoSpin.disabled = wheelSpinning || avail <= 0;
+      if (dom.btnSpinFast) dom.btnSpinFast.textContent = wheelFast ? '🔥 速い: ON' : '🔥 速い: OFF';
       if (dom.spinRatesArea) {
         dom.spinRatesArea.innerHTML = (TG.SPIN_REWARDS || []).map((r) =>
           `<span class="tg-rar-chip" style="border-color:${r.color}; color:${r.color};">${r.label} (${r.weight}%)</span>`
         ).join('');
       }
+      drawSpinWheel(wheelAngle);
       if (res && dom.spinResultArea) {
-        if (!res.ok) {
-          dom.spinResultArea.textContent = res.msg;
-        } else {
-          dom.spinResultArea.innerHTML = `
-            <div class="tg-skin-card" style="border-color:${res.reward.color}; min-width:220px;">
-              <div style="font-size:2.2rem;">${res.reward.icon}</div>
-              <strong style="font-size:1rem;">${res.reward.label}</strong>
-              <small style="font-weight:900; color:#16a34a;">${res.note}</small>
-            </div>`;
-        }
+        dom.spinResultArea.textContent = res.ok ? `🎉 当選: ${res.reward.label} — ${res.note}` : res.msg;
       }
+    }
+
+    function startSpinAnimation() {
+      if (wheelSpinning || !engine) return;
+      const res = engine.rollSpinWheel();
+      if (!res.ok) { renderSpinModal(res); return; }
+      wheelSpinning = true;
+      if (dom.btnDoSpin) dom.btnDoSpin.disabled = true;
+      if (dom.spinResultArea) dom.spinResultArea.textContent = '🎡 ルーレット回転中…！';
+
+      const n = (TG.SPIN_REWARDS || []).length || 6;
+      const slice = (Math.PI * 2) / n;
+      const targetSlice = res.pickedIndex || 0;
+      const startAng = wheelAngle;
+      const fullSpins = wheelFast ? 2 : 5;
+      const desiredMod = ((-targetSlice * slice) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+      const curMod = ((startAng % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+      const delta = fullSpins * Math.PI * 2 + ((desiredMod - curMod + Math.PI * 2) % (Math.PI * 2));
+      const dur = wheelFast ? 650 : 2800;
+      const t0 = performance.now();
+      let lastTickIdx = Math.floor(startAng / slice);
+
+      const step = (now) => {
+        const p = Math.min(1, (now - t0) / dur);
+        const ease = 1 - Math.pow(1 - p, 3);
+        wheelAngle = startAng + delta * ease;
+        const curIdx = Math.floor(wheelAngle / slice);
+        if (curIdx !== lastTickIdx) { lastTickIdx = curIdx; sfx.play('spin_tick'); }
+        drawSpinWheel(wheelAngle);
+        if (p < 1) {
+          requestAnimationFrame(step);
+        } else {
+          wheelSpinning = false;
+          sfx.play('spin_win');
+          renderSpinModal(res);
+          renderHud();
+        }
+      };
+      requestAnimationFrame(step);
+    }
+
+    // 📊 アップグレードショップ描画（初期上限7 → 最大15、コインまたはダイヤで購入、買うごとに値上がり！）
+    function renderUpgradeShop(msg) {
+      if (!engine || !dom.upShopBody) return;
+      if (dom.upShopCoins) dom.upShopCoins.textContent = engine.coins.toLocaleString();
+      if (dom.upShopDiamonds) dom.upShopDiamonds.textContent = engine.diamonds.toLocaleString();
+      if (msg && dom.upShopMsg) dom.upShopMsg.textContent = msg;
+      dom.upShopBody.innerHTML = '';
+      const absMax = TG.ABS_STAT_MAX || 15;
+
+      (TG.STAT_DEFS || []).forEach((st) => {
+        const curMax = engine.getStatMax(st.id);
+        const maxed = curMax >= absMax;
+        const cost = TG.upgradeCapCost(curMax);
+        const card = document.createElement('div');
+        card.className = 'tg-shop-card';
+        card.style.borderColor = st.color;
+        card.innerHTML = `
+          <div style="font-size:1.7rem;">${st.icon}</div>
+          <strong>${st.name}</strong>
+          <span class="tg-shop-rar" style="background:${st.color}; color:#fff; border-color:#0f172a;">上限 ${curMax} / ${absMax}</span>`;
+        if (maxed) {
+          const b = document.createElement('button');
+          b.className = 'btn btn-sec'; b.disabled = true; b.textContent = '✅ 最大解放済み';
+          card.appendChild(b);
+        } else {
+          const bCoin = document.createElement('button');
+          bCoin.className = 'btn btn-play';
+          bCoin.disabled = engine.coins < cost.coins;
+          bCoin.textContent = `🪙 ${cost.coins.toLocaleString()} (+1)`;
+          bCoin.addEventListener('click', () => {
+            const r = engine.buyStatCapUpgrade(st.id, 'coins');
+            renderUpgradeShop(r.msg);
+            if (statsVisible) renderStats();
+          });
+          const bDia = document.createElement('button');
+          bDia.className = 'btn btn-sec';
+          bDia.disabled = engine.diamonds < cost.diamonds;
+          bDia.textContent = `💎 ${cost.diamonds} (+1)`;
+          bDia.addEventListener('click', () => {
+            const r = engine.buyStatCapUpgrade(st.id, 'diamonds');
+            renderUpgradeShop(r.msg);
+            if (statsVisible) renderStats();
+          });
+          card.appendChild(bCoin);
+          card.appendChild(bDia);
+        }
+        dom.upShopBody.appendChild(card);
+      });
     }
 
     // ⇄ トレードモーダル描画（1分ごと1500〜2000相場変動）
@@ -820,8 +986,9 @@
       const pCls = TG.TANK_CLASSES[engine.player.classId] || TG.TANK_CLASSES.basic;
       TG.STAT_DEFS.forEach((st, idx) => {
         const cur = engine.player.stats[st.id] || 0;
+        const curMax = engine.getStatMax(st.id);
         const isLeft = (idx % 2) === 0;
-        const isMax = cur >= st.max;
+        const isMax = cur >= curMax;
         let dispName = st.name;
         if (pCls.hasHeat) {
           if (st.id === 'bulletHp') dispName = '総熱量';
@@ -835,7 +1002,18 @@
 
         const row = document.createElement('div');
         row.className = 'tg-up-row';
-        const gemHtml = isMax ? '<div class="tg-up-gem" title="ダイヤ拡張 (未実装)">💎</div>' : '';
+        const coinBtn = isMax ? document.createElement('button') : null;
+        if (coinBtn) {
+          coinBtn.className = 'tg-up-gem';
+          coinBtn.style.cursor = 'pointer';
+          coinBtn.title = `上限${curMax}到達！クリックしてアップグレードショップで拡張`;
+          coinBtn.textContent = '🪙';
+          coinBtn.addEventListener('click', () => {
+            sfx.play('click');
+            renderUpgradeShop();
+            if (dom.upgradeShopModal) dom.upgradeShopModal.classList.remove('hidden');
+          });
+        }
         const barBtn = document.createElement('button');
         barBtn.className = 'tg-up-bar';
         barBtn.style.background = `linear-gradient(180deg, ${st.color}, ${st.color}cc)`;
@@ -850,12 +1028,12 @@
         const numBox = document.createElement('div');
         numBox.className = 'tg-up-num';
         numBox.style.background = st.color;
-        numBox.textContent = String(cur);
+        numBox.textContent = `${cur}/${curMax}`;
 
-        if (isLeft && gemHtml) row.insertAdjacentHTML('beforeend', gemHtml);
+        if (isLeft && coinBtn) row.appendChild(coinBtn);
         row.appendChild(barBtn);
         row.appendChild(numBox);
-        if (!isLeft && gemHtml) row.insertAdjacentHTML('beforeend', gemHtml);
+        if (!isLeft && coinBtn) row.appendChild(coinBtn);
         dom.statRows.appendChild(row);
       });
     }
@@ -989,8 +1167,16 @@
         }
         if (zoneId === 'chest_pad') {
           dom.lobbyZoneModal.classList.add('hidden');
+          sfx.play('click');
           renderChestModal();
           dom.chestModal.classList.remove('hidden');
+          return;
+        }
+        if (zoneId === 'upgrade_pad') {
+          dom.lobbyZoneModal.classList.add('hidden');
+          sfx.play('click');
+          renderUpgradeShop();
+          if (dom.upgradeShopModal) dom.upgradeShopModal.classList.remove('hidden');
           return;
         }
         const z = (TG.LOBBY_ZONES || []).find((x) => x.id === zoneId);
@@ -1273,9 +1459,12 @@
     dom.btnAutoSpin.addEventListener('click', () => {
       dom.btnAutoSpin.classList.toggle('active', engine.toggleAutoSpin());
     });
-    dom.btnCloseShop.addEventListener('click', () => dom.tankShopModal.classList.add('hidden'));
-    if (dom.btnCloseSpin) dom.btnCloseSpin.addEventListener('click', () => dom.spinModal.classList.add('hidden'));
-    if (dom.btnDoSpin) dom.btnDoSpin.addEventListener('click', () => { renderSpinModal(engine.rollSpinWheel()); renderHud(); });
+    dom.btnCloseShop.addEventListener('click', () => { sfx.play('click'); dom.tankShopModal.classList.add('hidden'); });
+    if (dom.btnCloseSpin) dom.btnCloseSpin.addEventListener('click', () => { sfx.play('click'); dom.spinModal.classList.add('hidden'); });
+    if (dom.btnSpinOdds) dom.btnSpinOdds.addEventListener('click', () => { sfx.play('click'); if (dom.spinRatesArea) dom.spinRatesArea.classList.toggle('hidden'); });
+    if (dom.btnSpinFast) dom.btnSpinFast.addEventListener('click', () => { sfx.play('click'); wheelFast = !wheelFast; renderSpinModal(); });
+    if (dom.btnDoSpin) dom.btnDoSpin.addEventListener('click', () => startSpinAnimation());
+    if (dom.btnCloseUpShop) dom.btnCloseUpShop.addEventListener('click', () => { sfx.play('click'); dom.upgradeShopModal.classList.add('hidden'); });
     if (dom.btnCloseTrade) dom.btnCloseTrade.addEventListener('click', () => dom.tradeModal.classList.add('hidden'));
     if (dom.btnCoinToDia1) dom.btnCoinToDia1.addEventListener('click', () => { const r = engine.tradeCoinsToDiamonds(1); renderTradeModal(r.msg); renderHud(); });
     if (dom.btnCoinToDia5) dom.btnCoinToDia5.addEventListener('click', () => { const r = engine.tradeCoinsToDiamonds(5); renderTradeModal(r.msg); renderHud(); });

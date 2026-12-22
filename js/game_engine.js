@@ -21,7 +21,7 @@
   const LOBBY_R = 540;
   const ARENA_W = 5600;
   const ARENA_H = 5600;
-  const TARGET_SHAPES = 145; // v1.9.5 超軽量化：図形数を最適化し衝突計算を大幅削減！
+  const TARGET_SHAPES = 125; // v2.1 さらに軽量化：図形数を最適化！
   const MAX_PARTICIPANTS = 20; // NPC・プレイヤー含め戦場は最大20人まで！
   const SKIN_MAP = Object.fromEntries((TG.SKIN_DEFS || []).map((s) => [s.id, s]));
 
@@ -66,7 +66,7 @@
     { id: 'wheel_pad',   kind: 'gold_ring', x: 1055, y: 860, r: 54, color: '#22c55e', icon: '🎡', label: 'スピン', sub: '1日1回！Ultra 0.1%', unimplemented: false },
     // 西4水色リング
     { id: 'skin_shop',   kind: 'cyan_ring', x: 225, y: 420, r: 52, color: '#38bdf8', icon: '🎨', label: 'スキンショップ', sub: 'コインガチャ！', unimplemented: false },
-    { id: 'upgrade_pad', kind: 'cyan_ring', x: 190, y: 565, r: 52, color: '#facc15', icon: '📊', label: 'アップグレード', sub: '未実装', unimplemented: true },
+    { id: 'upgrade_pad', kind: 'cyan_ring', x: 190, y: 565, r: 52, color: '#facc15', icon: '📊', label: 'アップグレードショップ', sub: '上限を7→15へ！', unimplemented: false },
     { id: 'tank_shop',   kind: 'cyan_ring', x: 190, y: 715, r: 54, color: '#38bdf8', icon: '🛒', label: 'タンクショップ', sub: 'Mega系販売中！', unimplemented: false },
     { id: 'server_hop',  kind: 'cyan_ring', x: 225, y: 860, r: 52, color: '#64748b', icon: '🖥️', label: 'サーバーホップ', sub: '未実装', unimplemented: true }
   ];
@@ -171,15 +171,31 @@
       ctx.roundRect(ox + 2, oy - hw * 1.24, len * 0.56, b.width * 1.24, 4);
       ctx.fill(); ctx.stroke();
     } else if (b.shape === 'step') {
-      // Seeker / Blaster：段付き砲身（画像4・7準拠！）
+      // Seeker / Blaster：2段重ね砲身
       ctx.fillStyle = '#7dd3fc';
       ctx.strokeStyle = '#1e293b';
       ctx.beginPath();
       ctx.roundRect(ox, oy - hw * 0.82, len, b.width * 0.82, 4);
       ctx.fill(); ctx.stroke();
       ctx.beginPath();
-      ctx.roundRect(ox + 4, oy - hw * 1.12, len * 0.55, b.width * 1.12, 4);
+      ctx.roundRect(ox + 4, oy - hw * 1.12, len * 0.56, b.width * 1.12, 4);
       ctx.fill(); ctx.stroke();
+    } else if (b.shape === 'step3') {
+      // Harpy：3段重ね砲身（画像準拠！）
+      ctx.fillStyle = '#7dd3fc';
+      ctx.strokeStyle = '#1e293b';
+      ctx.beginPath(); ctx.roundRect(ox, oy - hw * 0.66, len, b.width * 0.66, 4); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(ox + 2, oy - hw * 0.92, len * 0.72, b.width * 0.92, 4); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(ox + 4, oy - hw * 1.18, len * 0.44, b.width * 1.18, 4); ctx.fill(); ctx.stroke();
+    } else if (b.shape === 'step4') {
+      // Siren：4段重ね＋暗鉄バンド砲身（画像準拠！）
+      ctx.fillStyle = '#7dd3fc';
+      ctx.strokeStyle = '#1e293b';
+      ctx.beginPath(); ctx.roundRect(ox, oy - hw * 0.56, len, b.width * 0.56, 4); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(ox + 2, oy - hw * 0.78, len * 0.78, b.width * 0.78, 4); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(ox + 3, oy - hw * 1.00, len * 0.56, b.width * 1.00, 4); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#64748b';
+      ctx.beginPath(); ctx.roundRect(ox + 4, oy - hw * 1.16, len * 0.34, b.width * 1.16, 4); ctx.fill(); ctx.stroke();
     } else if (b.shape === 'ribbed') {
       // Storm専用：黒いリング縞が入った高速連射ノズル（画像準拠！）
       ctx.fillStyle = '#7dd3fc';
@@ -432,6 +448,9 @@
       this.purchasedShopTanks = [];  // タンクショップで購入したタンク（mega_freezer, mega_flame, all_spiker 等）
       this.unlockedSpinTanks = [];   // スピンで解放したタンク（ultra）
       this.unlockedChestTanks = [];  // 宝箱シークレット解放タンク（prime）
+      this.statMaxCaps = {};         // アップグレードショップで拡張した各ステータス上限（初期7→最大15）
+      this._lbCache = [];
+      this._lbCacheTime = -1;
       this.diamondRate = 1500 + Math.floor(Math.random() * 501); // 1分ごとに1500〜2000で変動！
       this.diamondRateTimer = 60;
       this.savedProgress = null;
@@ -510,6 +529,7 @@
         purchasedShopTanks: this.purchasedShopTanks.slice(),
         unlockedSpinTanks: this.unlockedSpinTanks.slice(),
         unlockedChestTanks: this.unlockedChestTanks.slice(),
+        statMaxCaps: { ...(this.statMaxCaps || {}) },
         onlineConfig: { ...this.onlineConfig },
         bestXp: this.bestXp,
         bestLevel: this.bestLevel,
@@ -547,6 +567,7 @@
         };
         if (this.online) this.online.setConfig(this.onlineConfig);
       }
+      if (d.statMaxCaps && typeof d.statMaxCaps === 'object') this.statMaxCaps = { ...d.statMaxCaps };
       this.bestXp = Math.max(0, Math.floor(Number(d.bestXp) || 0));
       this.bestLevel = Math.max(1, Math.floor(Number(d.bestLevel) || 1));
       this.totalKills = Math.max(0, Math.floor(Number(d.totalKills) || 0));
@@ -593,6 +614,7 @@
             playerName: String(d.onlineConfig.playerName || 'Player')
           };
         }
+        if (d.statMaxCaps && typeof d.statMaxCaps === 'object') this.statMaxCaps = { ...d.statMaxCaps };
         this.bestXp = Number(d.bestXp) || 0;
         this.bestLevel = Math.max(1, Number(d.bestLevel) || 1);
         this.totalKills = Number(d.totalKills) || 0;
@@ -664,6 +686,14 @@
           this.diamonds += 10;
           note = '解放済みのため💎10ダイヤに変換！';
         }
+      } else if (picked.type === 'unlock_shop') {
+        if (!this.purchasedShopTanks.includes(picked.tankId)) {
+          this.purchasedShopTanks.push(picked.tankId);
+          note = 'All Spiker [永久] を解放しました！';
+        } else {
+          this.coins += 2500;
+          note = '所持済みのため🪙2,500コインに変換！';
+        }
       } else if (picked.type === 'diamonds') {
         this.diamonds += picked.amount;
         note = `💎 +${picked.amount} 獲得！`;
@@ -675,10 +705,39 @@
         note = `⭐ +${picked.amount.toLocaleString()} XP 獲得！`;
       }
 
+      const pickedIndex = pool.indexOf(picked);
       this.saveNow();
-      if (this.cb.onSound) this.cb.onSound(picked.type === 'unlock_tank' ? 'evolve' : 'levelup');
       if (this.cb.onHudUpdate) this.cb.onHudUpdate();
-      return { ok: true, reward: picked, note, remainingSpins: this.getAvailableSpins() };
+      return { ok: true, reward: picked, pickedIndex: Math.max(0, pickedIndex), note, remainingSpins: this.getAvailableSpins() };
+    }
+
+    // 📊 アップグレードショップ（各ステータスの最大上限を7→15へ拡張！コインまたはダイヤで購入、買うごとに価格UP）
+    getStatMax(statId) {
+      const base = TG.INITIAL_STAT_MAX || 7;
+      const abs = TG.ABS_STAT_MAX || 15;
+      const cur = (this.statMaxCaps && this.statMaxCaps[statId]) || base;
+      return clamp(cur, base, abs);
+    }
+
+    buyStatCapUpgrade(statId, currency) {
+      const def = (TG.STAT_DEFS || []).find((s) => s.id === statId);
+      if (!def) return { ok: false, msg: 'ステータスが見つかりません。' };
+      const curMax = this.getStatMax(statId);
+      const absMax = TG.ABS_STAT_MAX || 15;
+      if (curMax >= absMax) return { ok: false, msg: `${def.name} はすでに最大上限 (${absMax}) です！` };
+      const cost = TG.upgradeCapCost(curMax);
+      if (currency === 'diamonds') {
+        if (this.diamonds < cost.diamonds) return { ok: false, msg: `ダイヤモンドが足りません（必要: 💎${cost.diamonds}）` };
+        this.diamonds -= cost.diamonds;
+      } else {
+        if (this.coins < cost.coins) return { ok: false, msg: `コインが足りません（必要: ${cost.coins.toLocaleString()}🪙）` };
+        this.coins -= cost.coins;
+      }
+      this.statMaxCaps[statId] = curMax + 1;
+      this.saveNow();
+      if (this.cb.onSound) this.cb.onSound('coin');
+      if (this.cb.onHudUpdate) this.cb.onHudUpdate();
+      return { ok: true, msg: `📊 ${def.name} の最大上限が ${curMax} → ${curMax + 1} にアップ！` };
     }
 
     // ⇄ トレード（コイン⇔ダイヤ変換・ダイヤ相場は1分ごとに1500〜2000で変動！）
@@ -740,6 +799,7 @@
       this.purchasedShopTanks = Array.from(new Set([...this.purchasedShopTanks, 'side_storm', 'hyper_storm', 'mega_freezer', 'mega_flame', 'mega_birdshot', 'mega_buckshot', 'hybrid', 'all_spiker']));
       this.unlockedSpinTanks = Array.from(new Set([...this.unlockedSpinTanks, 'ultra']));
       this.unlockedChestTanks = Array.from(new Set([...this.unlockedChestTanks, 'prime']));
+      (TG.STAT_DEFS || []).forEach((s) => { this.statMaxCaps[s.id] = TG.ABS_STAT_MAX || 15; });
       this.coins = Math.max(this.coins, 10000);
       this.diamonds = Math.max(this.diamonds, 30);
       this.spinTickets = Math.max(this.spinTickets, 5);
@@ -791,6 +851,7 @@
       this.purchasedShopTanks = [];
       this.unlockedSpinTanks = [];
       this.unlockedChestTanks = [];
+      this.statMaxCaps = {};
       this.ownedSkins = [];
       this.ownedChests = 0;
       this.diamonds = 0;
@@ -1399,7 +1460,7 @@
       if (this.scene !== 'arena' || !this.player || this.isDead) return false;
       const def = TG.STAT_DEFS.find((s) => s.id === statId);
       if (!def) return false;
-      if (this.player.stats[statId] >= def.max) return false;
+      if (this.player.stats[statId] >= this.getStatMax(statId)) return false;
       if (this.player.statPoints <= 0) {
         if (this.cb.onUpgradeDenied) this.cb.onUpgradeDenied('アップグレードポイントが足りません！');
         return false;
@@ -1555,7 +1616,7 @@
       const cls = TG.TANK_CLASSES[t.classId] || TG.TANK_CLASSES.basic;
       if (!cls.barrels || cls.barrels.length === 0) return;
       if (t.isPlayer && this.resetTimer > 0) this._cancelReset('❌ 攻撃によりリセット中止！');
-      const botReloadMul = t.isPlayer ? 1.0 : 1.3;
+      const botReloadMul = t.isPlayer ? 1.0 : 1.12;
       const usesEnergy = !!(cls.hasHeat || cls.hasFrost);
       const m = this._getTankAttackMetrics(t);
       // 攻撃力が高いほど発射速度は遅くなる！
@@ -1566,11 +1627,11 @@
       t.reloadTimer = baseCooldown;
       t.recoilKick = Math.min(7, (t.recoilKick || 0) + 5.0);
 
-      // フリーズ防止＆超軽量化：弾数上限ガード（180発 / ボット140発）
-      if (!t.isPlayer && this.bullets.length >= 140) return;
-      if (this.bullets.length >= 180) return;
+      // フリーズ防止＆さらに軽量化：弾数上限ガード（150発 / ボット115発）
+      if (!t.isPlayer && this.bullets.length >= 115) return;
+      if (this.bullets.length >= 150) return;
 
-      const botDmgMul = t.isPlayer ? 1.0 : 0.65;
+      const botDmgMul = t.isPlayer ? 1.0 : 0.82;
       const shooterNerf = cls.category === '射撃' ? 0.80 : 1.0;
       // 熱量/霜量は発射だけでは減らず、敵攻撃・ブロック攻撃・敵弾ブロック時のみ減少！
       const energyEmpty = usesEnergy && ((t.energy ?? this.getMaxEnergy(t)) <= 0);
@@ -1597,8 +1658,15 @@
           const rangeMul = usesEnergy ? (1 + t.stats.bulletSpeed * 0.065) : 1.0;
           const maxLife = energyEmpty ? 0.22 : (b.isTrapBlock ? 10.0 : (b.isFlame ? rand(0.54, 0.70) * rangeMul : (b.isCluster ? 1.45 : 2.1)));
 
-          const bulletDmg = cls.fixedBulletDmg ? cls.fixedBulletDmg : (baseDmg * (b.dmgMul || 1.0));
-          const bulletHp = cls.fixedBulletDmg ? 4 : (b.isTrapBlock ? (baseBhp * 2.2) : (baseBhp * (b.dmgMul || 1.0) * (b.isFlame ? 1.5 : 1.0)));
+          // Blaster / Harpy / Siren：重ね砲身の段数に合わせて小さい弾⇔大きい弾を交互・順次発射！
+          let seqMul = 1.0;
+          if (Array.isArray(b.seqSizes) && b.seqSizes.length > 0) {
+            const idx = (t._seqShotIdx || 0) % b.seqSizes.length;
+            seqMul = b.seqSizes[idx];
+            t._seqShotIdx = idx + 1;
+          }
+          const bulletDmg = cls.fixedBulletDmg ? cls.fixedBulletDmg : (baseDmg * (b.dmgMul || 1.0) * seqMul);
+          const bulletHp = cls.fixedBulletDmg ? 4 : (b.isTrapBlock ? (baseBhp * 2.2) : (baseBhp * (b.dmgMul || 1.0) * seqMul * (b.isFlame ? 1.5 : 1.0)));
           this.bullets.push({
             ownerId: t.id,
             ownerIsPlayer: t.isPlayer,
@@ -1619,7 +1687,7 @@
             angle: ang,
             x: muzzleX, y: muzzleY,
             vx: cos * spd, vy: sin * spd,
-            radius: (b.isFlame ? 11.0 : 7.2) * (b.sizeMul || 1.0) * (0.75 + sc * 0.25),
+            radius: (b.isFlame ? 11.0 : 7.2) * (b.sizeMul || 1.0) * seqMul * (0.75 + sc * 0.25),
             dmg: bulletDmg,
             hp: bulletHp,
             maxHp: bulletHp,
@@ -1637,7 +1705,8 @@
       });
 
       if (t.isPlayer && this.cb.onSound) {
-        this.cb.onSound(cls.barrels[0]?.isFlame ? 'flame' : 'shoot');
+        const b0 = cls.barrels[0];
+        this.cb.onSound(b0?.isFlame ? 'flame' : (b0?.isTrapBlock ? 'trap' : 'shoot'));
       }
     }
 
@@ -2316,8 +2385,15 @@
           }
 
           if (target) {
-            const toTargetAng = Math.atan2(target.y - bot.y, target.x - bot.x);
             const dist = Math.sqrt(bestDSq);
+            // v2.1 NPC強化：移動する敵タンクには未来位置を予測した偏差射撃！
+            let aimX = target.x, aimY = target.y;
+            if (targetIsTank && !isGrinder && (target.vx || target.vy)) {
+              const leadT = clamp(dist / 520, 0, 0.55);
+              aimX += (target.vx || 0) * leadT;
+              aimY += (target.vy || 0) * leadT;
+            }
+            const toTargetAng = Math.atan2(aimY - bot.y, aimX - bot.x);
             let dir = 0;
             if (botCls.recoilBackwardsCharge && targetIsTank) {
               // アテナ/アレス/アポロNPC：発射口を後ろに向けて撃ちながら反動で突っ込んでくる！
@@ -3208,13 +3284,18 @@
       }
     }
 
-    // ロビーにいるときはランキングに表示されない！（戦場にいるボット・オンラインプレイヤー・戦場にいるプレイヤーのみ表示）
+    // ロビーにいるときはランキングに表示されない！（0.25秒キャッシュで軽量化！）
     getLeaderboard() {
+      if (this._lbCache && this._lbCacheTime >= 0 && (this.time - this._lbCacheTime) < 0.25) {
+        return this._lbCache;
+      }
       const remotes = (this.online && this.online.enabled) ? this.online.getRemoteList('arena') : [];
       const all = (this.scene === 'arena' && this.player && !this.isDead)
         ? [this.player, ...remotes, ...this.bots]
         : [...remotes, ...this.bots];
-      return all.filter(Boolean).sort((a, b) => (b.level - a.level) || ((b.totalXp || 0) - (a.totalXp || 0))).slice(0, MAX_PARTICIPANTS);
+      this._lbCache = all.filter(Boolean).sort((a, b) => (b.level - a.level) || ((b.totalXp || 0) - (a.totalXp || 0))).slice(0, MAX_PARTICIPANTS);
+      this._lbCacheTime = this.time;
+      return this._lbCache;
     }
   }
 
