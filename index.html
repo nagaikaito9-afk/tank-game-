@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🛡️ タンクゲーム! (Tank Game!) v2.0.5</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="game-wrap">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- 上部中央：左に進化ボタン / 中央に両側スターXPバー＆レベル / 右にアップグレードボタン（王冠&マップ.PNG準拠） -->
+    <div class="tg-top-center-row">
+      <button id="btnToggleEvolve" class="tg-chevron-btn tg-chev-evolve hidden" title="進化 [Q]">
+        <span class="tg-chev-ico">︾</span>
+        <span id="evolveBadge" class="tg-red-badge hidden">0</span>
+      </button>
+
+      <div class="tg-top-xp">
+        <div class="tg-xp-bar-wrap">
+          <span class="tg-star-icon">⭐</span>
+          <div class="tg-xp-track">
+            <div id="xpBarFill" class="tg-xp-fill"></div>
+            <span id="valXpText" class="tg-xp-text">0/36</span>
+          </div>
+          <span class="tg-star-icon">⭐</span>
+        </div>
+        <div id="valLevelText" class="tg-level-label">レベル1</div>
+      </div>
+
+      <button id="btnToggleStats" class="tg-chevron-btn tg-chev-upgrade hidden" title="アップグレード [E]">
+        <span class="tg-chev-ico">︽</span>
+        <span id="statPtsBadge" class="tg-red-badge hidden">0</span>
+      </button>
+    </div>
+
+    <!-- 右上：ダーク半透明4段リーダーボード -->
+    <div id="leaderboardBox" class="tg-leaderboard">
+      <div id="lbRows" class="tg-lb-rows"></div>
+    </div>
+
+    <!-- 左サイド：バッグ / インデックス / 設定 & リセット(R) -->
+    <div class="tg-left-dock">
+      <button id="btnOpenBag" class="tg-sq-btn tg-sq-blue" title="バッグ (スキン装備＆所持品)">
+        <span class="tg-sq-ico">📦</span>
+        <span class="tg-sq-lbl">バッグ</span>
+      </button>
+      <button id="btnOpenIndex" class="tg-sq-btn tg-sq-blue" title="インデックス">
+        <span class="tg-sq-ico">📘</span>
+        <span class="tg-sq-lbl">インデックス</span>
+      </button>
+      <div class="tg-left-mini-row">
+        <button id="btnOpenSettings" class="tg-mini-btn" title="設定 (テーマ・音量・セーブ/ロード)">⚙️</button>
+        <button id="btnOpenPatchNotes" class="tg-mini-btn" title="パッチノート (更新履歴)">📰</button>
+        <button id="btnResetLobby" class="tg-mini-btn tg-mini-reset" title="ホーム画面に戻る（リセット3秒 [R]）">🎯</button>
+      </div>
+    </div>
+
+    <!-- モバイル用 仮想移動ジョイスティック（タッチデバイス＆狭画面で表示） -->
+    <div id="mobileJoyZone" class="tg-mobile-joy">
+      <div id="mobileJoyKnob" class="tg-mobile-joy-knob"></div>
+    </div>
+
+    <!-- 右サイド：コイン＆ダイヤ表示 ＋ ランク / クエスト / ギフト -->
+    <div class="tg-right-dock">
+      <div class="tg-coin-pill">🪙 <strong id="valCoins">100</strong> &nbsp;|&nbsp; 💎 <strong id="valDiamonds">0</strong></div>
+      <button id="btnOpenRank" class="tg-pill-btn" title="ランク＆ランクタスク">
+        <span id="rankBadge" class="tg-red-badge hidden">0</span>
+        <span id="valRankLabel">ランク1</span>
+        <span class="tg-pill-ico">🛡️</span>
+      </button>
+      <button id="btnOpenQuests" class="tg-pill-btn" title="クエスト">
+        <span id="questBadge" class="tg-red-badge hidden">0</span>
+        <span>クエスト</span>
+        <span class="tg-pill-ico">📋</span>
+      </button>
+      <button id="btnOpenGifts" class="tg-pill-btn" title="プレイ時間ギフト">
+        <span id="giftBadge" class="tg-red-badge hidden">0</span>
+        <span>ギフト</span>
+        <span class="tg-pill-ico">🎁</span>
+      </button>
+    </div>
+
+    <!-- 戦場：アップグレード画面（2列×4段・邪魔にならない配置・1〜8キー対応） -->
+    <div id="statsPanel" class="tg-upgrade-grid-wrap hidden">
+      <div id="statRows" class="tg-upgrade-grid"></div>
+      <div class="tg-upgrade-foot">残りポイント: <strong id="valStatPts">0</strong> / 最大57pt（1〜8キー）</div>
+    </div>
+
+    <!-- 戦場：進化画面（初期7種＋未実装ロック2種） -->
+    <div id="evolvePanel" class="tg-evolve-grid-wrap hidden">
+      <div id="evolveCards" class="tg-evolve-grid"></div>
+    </div>
+
+    <!-- 画面下部メッセージ（リセット中カウントダウン / ポイント不足アラート） -->
+    <div id="centerBanner" class="tg-center-banner hidden"></div>
+
+    <!-- 下部中央：炎の熱量 / 氷の霜量ゲージ（Flame / Freezer装備時のみ表示） -->
+    <div id="energyGaugeWrap" class="tg-energy-wrap hidden">
+      <div class="tg-energy-head">
+        <span id="energyLabel">🔥 熱量</span>
+        <strong id="energyVal">100%</strong>
+      </div>
+      <div class="tg-energy-track">
+        <div id="energyFill" class="tg-energy-fill"></div>
+      </div>
+    </div>
+
+    <!-- 左下：戦闘モードタイマー表示（戦闘モード(左下).PNG準拠） -->
+    <div id="combatBadge" class="tg-combat-badge hidden">
+      <span class="tg-combat-ico">⚔️</span>
+      <span id="valCombatTime" class="tg-combat-sec">15s</span>
+    </div>
+
+    <!-- 右下：水色大型オート射撃ボタン＆180度反転・自動回転ボタン -->
+    <div class="tg-bottom-right">
+      <button id="btnFireToggle" class="tg-burst-btn" title="オート射撃 ON/OFF [C]">
+        <span class="tg-burst-star">💥</span>
+      </button>
+      <div class="tg-br-sub">
+        <button id="btnFlip180" class="tg-round-dark" title="180度反転照準 ON/OFF">180</button>
+        <button id="btnAutoSpin" class="tg-round-dark" title="自動回転 ON/OFF">↻</button>
+      </div>
+    </div>
+
+    <!-- ロビー未実装施設ガイド -->
+    <div id="lobbyZoneModal" class="zone-card hidden">
+      <h3 id="zoneTitle">🚧 未実装</h3>
+      <p id="zoneDesc"></p>
+    </div>
+
+    <!-- 📘 インデックスモーダル（スクロール＆ドラッグパン対応の進化ツリー＋詳細パネル！） -->
+    <div id="indexModal" class="death-overlay hidden">
+      <div class="tg-modal-window index-win">
+        <div class="tg-modal-top">
+          <div class="tg-modal-title-pill">📘 インデックス（ドラッグ＆スクロール可）</div>
+          <div id="idxFilterBar" class="tg-filter-bar">
+            <button class="tg-fbtn active" data-cat="all">🌳 全ツリー</button>
+            <button class="tg-fbtn" data-cat="flame">🔥 炎</button>
+            <button class="tg-fbtn" data-cat="freezer">❄️ 氷</button>
+            <button class="tg-fbtn" data-cat="double">🔫 ダブル</button>
+            <button class="tg-fbtn" data-cat="scout">🎯 スカウト</button>
+            <button class="tg-fbtn" data-cat="spammer">⚡ スパマー</button>
+            <button class="tg-fbtn" data-cat="side">↔️ サイド</button>
+            <button class="tg-fbtn" data-cat="grinder">🛡️ 近接</button>
+            <button class="tg-fbtn" data-cat="blast_lord">💥 ブラスト</button>
+            <button class="tg-fbtn" data-cat="special">✨ 特殊</button>
+            <input id="idxSearchInput" type="text" class="tg-idx-search" placeholder="🔍 検索...">
+          </div>
+          <button id="btnCloseIndex" class="tg-close-x">✕</button>
+        </div>
+        <div class="tg-idx-split">
+          <div id="idxScrollViewport" class="tg-idx-scroll-vp">
+            <div id="indexBody" class="tg-idx-tree-canvas"></div>
+          </div>
+          <div id="indexDetail" class="tg-idx-detail"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 🛡️ ランクモーダル（ランクポイント＆タスク＆報酬） -->
+    <div id="rankModal" class="death-overlay hidden">
+      <div class="tg-modal-window rank-win">
+        <div class="tg-modal-top">
+          <div class="tg-modal-title-pill">🛡️ ランク</div>
+          <div id="rankNextReward" class="tg-quest-sub">次ランク報酬: +115🪙</div>
+          <button id="btnCloseRank" class="tg-close-x">✕</button>
+        </div>
+        <div class="tg-rank-body">
+          <div class="tg-rank-hero">
+            <strong id="rankModalNum">ランク 1</strong>
+            <div class="tg-qbar" style="height:22px;">
+              <div id="rankRpFill" class="tg-qbar-fill" style="width:0%; background:#facc15;"></div>
+              <span id="rankRpText" class="tg-qbar-num">0 / 100 RP</span>
+            </div>
+          </div>
+          <div id="rankTaskList" class="tg-rank-tasks"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 📦 バッグモーダル（獲得スキンの確認＆装備） -->
+    <div id="bagModal" class="death-overlay hidden">
+      <div class="tg-modal-window index-win">
+        <div class="tg-modal-top">
+          <div class="tg-modal-title-pill">📦 バッグ</div>
+          <div id="bagCountLabel" class="tg-quest-sub">所持スキン: 1 / 25</div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <button id="btnBagToSkinShop" class="btn btn-play">🎨 スキンガチャへ</button>
+            <button id="btnCloseBag" class="tg-close-x">✕</button>
+          </div>
+        </div>
+        <div id="bagBody" class="tg-shop-body"></div>
+      </div>
+    </div>
+
+    <!-- 🎨 スキンショップ（コインガチャ：8段階レアリティ） -->
+    <div id="skinShopModal" class="death-overlay hidden">
+      <div class="tg-modal-window index-win">
+        <div class="tg-modal-top">
+          <div class="tg-modal-title-pill">🎨 スキンショップ（ガチャ）</div>
+          <div class="tg-quest-sub">所持 🪙 <strong id="skinShopCoins">100</strong></div>
+          <button id="btnCloseSkinShop" class="tg-close-x">✕</button>
+        </div>
+        <div class="tg-skin-shop-wrap">
+          <div id="skinRarityRates" class="tg-rarity-rates"></div>
+          <div class="tg-gacha-actions">
+            <button id="btnRoll1" class="btn btn-play" style="padding:11px 22px; font-size:0.95rem;">🎰 1回ガチャ (50🪙)</button>
+            <button id="btnRoll5" class="btn btn-play" style="padding:11px 22px; font-size:0.95rem; background:linear-gradient(180deg,#facc15,#d97706); color:#0f172a;">✨ 5連ガチャ (220🪙)</button>
+          </div>
+          <div id="gachaResultArea" class="tg-gacha-results">コインでガチャを回してレアスキンをゲットしよう！（バッグに保存されます）</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ⚙️ 設定モーダル（ライト/ダーク・音量・セーブ/ロード） -->
+    <div id="settingsModal" class="death-overlay hidden">
+      <div class="tg-modal-window respawn-win">
+        <div class="tg-modal-top">
+          <div class="tg-modal-title-pill">⚙️ 設定</div>
+          <button id="btnCloseSettings" class="tg-close-x">✕</button>
+        </div>
+        <div class="tg-respawn-body">
+          <div class="tg-rs-row">
+            <span>テーマカラー</span>
+            <button id="btnSettingsTheme" class="btn btn-play">🌙 ダークモード</button>
+          </div>
+          <div class="tg-rs-row">
+            <span>効果音 音量 (<strong id="valVolPct">60%</strong>)</span>
+            <input id="inputVolume" type="range" min="0" max="100" value="60" style="width:140px; cursor:pointer;">
+          </div>
+          <div class="tg-rs-row">
+            <span>🌐 オンライン (Firebase)</span>
+            <button id="btnToggleOnline" class="btn btn-sec">オフライン</button>
+          </div>
+          <div class="tg-rs-row" style="gap:6px;">
+            <input id="inputOnlineName" type="text" maxlength="16" placeholder="プレイヤー名" value="Player" style="flex:1; padding:5px 8px; border-radius:8px; border:2px solid #94a3b8; font-weight:800;">
+            <input id="inputOnlineRoom" type="text" maxlength="20" placeholder="ルーム名" value="main" style="width:105px; padding:5px 8px; border-radius:8px; border:2px solid #94a3b8; font-weight:800;">
+          </div>
+          <div id="valOnlineStatus" class="tg-rs-cap" style="background:#f0f9ff; border-color:#7dd3fc;">オフライン（オンラインONで他プレイヤーと同期！）</div>
+          <div id="saveStatus" class="tg-rs-cap">現在のデータをセーブ／ロードできます。</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <button id="btnQuickSave" class="btn btn-play">💾 ブラウザにセーブ</button>
+            <button id="btnQuickLoad" class="btn btn-sec">🔄 ブラウザからロード</button>
+            <button id="btnExportJson" class="btn btn-play">📁 書き出し (.json)</button>
+            <button id="btnImportJson" class="btn btn-sec">📂 読み込み (.json)</button>
+            <input id="fileImportInput" type="file" accept=".json,application/json" class="hidden">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 🛒 タンクショップモーダル（v1.8.5 開店！Mega Freezer / Mega Flame 販売中！） -->
+    <div id="tankShopModal" class="death-overlay hidden">
+      <div class="tg-modal-window index-win">
+        <div class="tg-modal-top">
+          <div class="tg-modal-title-pill">🛒 タンクショップ</div>
+          <div class="tg-quest-sub">所持 🪙 <strong id="tankShopCoins">100</strong>（購入で進化系へ解放！）</div>
+          <button id="btnCloseShop" class="tg-close-x">✕</button>
+        </div>
+        <div id="tankShopMsg" class="tg-rs-cap" style="margin:6px 0 10px;">Side Storm(500) / Mega炎・氷・散弾(1k) / Hyper Storm・Hybrid(1.5k) / All Spiker(5k) 販売中！</div>
+        <div id="tankShopBody" class="tg-shop-body"></div>
+      </div>
+    </div>
+
+    <!-- 🎡 スピンモーダル（1日1回無料＋ウィークリー報酬／0.1%でUltra当選！） -->
+    <div id="spinModal" class="death-overlay hidden">
+      <div class="tg-modal-window index-win">
+        <div class="tg-modal-top">
+          <div class="tg-modal-title-pill" style="background:linear-gradient(180deg,#4ade80,#16a34a);">🎡 スピンホイール</div>
+          <div id="spinCountLabel" class="tg-quest-sub">残りスピン: 1回</div>
+          <button id="btnCloseSpin" class="tg-close-x">✕</button>
+        </div>
+        <div class="tg-skin-shop-wrap">
+          <div id="spinRatesArea" class="tg-rarity-rates"></div>
+          <div class="tg-gacha-actions">
+            <button id="btnDoSpin" class="btn btn-play" style="padding:12px 28px; font-size:1rem; background:linear-gradient(180deg,#facc15,#d97706); color:#0f172a;">🎡 スピンを回す！</button>
+          </div>
+          <div id="spinResultArea" class="tg-gacha-results">1日1回無料（＋ウィークリークエストでも獲得可）！0.1%で伝説の「Ultra (Lv.110)」が当選！</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ⇄ トレードモーダル（コイン⇔ダイヤモンド相互変換・1分ごと1500〜2000相場変動！） -->
+    <div id="tradeModal" class="death-overlay hidden">
+      <div class="tg-modal-window respawn-win">
+        <div class="tg-modal-top">
+          <div class="tg-modal-title-pill" style="background:linear-gradient(180deg,#facc15,#d97706); color:#0f172a;">⇄ トレード</div>
+          <button id="btnCloseTrade" class="tg-close-x">✕</button>
+        </div>
+        <div class="tg-respawn-body">
+          <div class="tg-rs-row"><span>現在の所持</span><strong>🪙 <span id="tradeCoins">0</span> / 💎 <span id="tradeDiamonds">0</span></strong></div>
+          <div class="tg-rs-row"><span>現在のダイヤ相場 (1💎)</span><strong style="color:#0284c7;"><span id="tradeRateVal">1,750</span> 🪙</strong></div>
+          <div id="tradeRateCountdown" class="tg-rs-cap">次の相場変動（1,500〜2,000🪙）まで 60秒</div>
+          <div id="tradeMsg" class="tg-rs-cap" style="background:#f0f9ff; border-color:#7dd3fc;">コインとダイヤモンドを好きなだけ変換できます！</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <button id="btnCoinToDia1" class="btn btn-play">🪙→💎 1ダイヤ購入</button>
+            <button id="btnDiaToCoin1" class="btn btn-sec">💎→🪙 1ダイヤ売却</button>
+            <button id="btnCoinToDia5" class="btn btn-play">🪙→💎 5ダイヤ購入</button>
+            <button id="btnDiaToCoin5" class="btn btn-sec">💎→🪙 5ダイヤ売却</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 🧰 宝箱モーダル（10ダイヤで購入→バッグへ保存／開封は今後実装） -->
+    <div id="chestModal" class="death-overlay hidden">
+      <div class="tg-modal-window respawn-win">
+        <div class="tg-modal-top">
+          <div class="tg-modal-title-pill" style="background:linear-gradient(180deg,#c084fc,#9333ea);">🧰 宝箱ショップ</div>
+          <button id="btnCloseChest" class="tg-close-x">✕</button>
+        </div>
+        <div class="tg-respawn-body">
+          <div class="tg-rs-row"><span>所持ダイヤモンド</span><strong>💎 <span id="chestDiamonds">0</span></strong></div>
+          <div class="tg-rs-row"><span>バッグ内の宝箱</span><strong>🧰 <span id="chestOwned">0</span> 個</strong></div>
+          <div id="chestMsg" class="tg-rs-cap">10💎で宝箱を1個購入できます！（購入した宝箱はバッグに保存されます／開封機能は今後実装）</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <button id="btnBuyChest1" class="btn btn-play">🧰 1個購入 (10💎)</button>
+            <button id="btnBuyChest5" class="btn btn-play" style="background:linear-gradient(180deg,#a855f7,#7e22ce);">🧰 5個購入 (50💎)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 🎁 ギフトモーダル（プレイ時間報酬3×3グリッド） -->
+    <div id="giftModal" class="death-overlay hidden">
+      <div class="tg-modal-window gift-win">
+        <div class="tg-modal-top">
+          <div class="tg-modal-title-pill">🎁 ギフト</div>
+          <div id="giftPlayTime" class="tg-quest-sub">プレイ時間: 0:00</div>
+          <button id="btnCloseGifts" class="tg-close-x">✕</button>
+        </div>
+        <div id="giftBody" class="tg-gift-grid"></div>
+      </div>
+    </div>
+
+    <!-- 📋 クエストモーダル（クエスト.PNG完全準拠：デイリー / 毎週 + 未実装タブ2種） -->
+    <div id="questModal" class="death-overlay hidden">
+      <div class="tg-quest-shell">
+        <div class="tg-modal-window quest-win">
+          <div class="tg-modal-top">
+            <div class="tg-modal-title-pill">📋 クエスト</div>
+            <div class="tg-quest-sub">デイリー＆毎週ミッション</div>
+            <button id="btnCloseQuests" class="tg-close-x">✕</button>
+          </div>
+          <div id="questBody" class="tg-quest-body"></div>
+        </div>
+        <div class="tg-quest-tabs">
+          <button id="tabQuestDaily" class="tg-qtab active" data-cat="daily">🕒<br>デイリー</button>
+          <button id="tabQuestWeekly" class="tg-qtab" data-cat="weekly">📅<br>毎週</button>
+          <button id="tabQuestUnique" class="tg-qtab" data-cat="unique">🔮<br>ユニーク</button>
+          <button class="tg-qtab tg-unimpl" disabled title="未実装">🎃<br>イベント</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 📰 パッチノートモーダル（更新履歴） -->
+    <div id="patchNotesModal" class="death-overlay hidden">
+      <div class="tg-modal-window patch-win">
+        <div class="tg-modal-top">
+          <div class="tg-modal-title-pill">📰 パッチノート</div>
+          <div class="tg-quest-sub">アップデート更新履歴</div>
+          <button id="btnClosePatchNotes" class="tg-close-x">✕</button>
+        </div>
+        <div id="patchNotesBody" class="tg-patch-body"></div>
+      </div>
+    </div>
+
+    <!-- 💀 リスポーン後画面（タンクゲーム準拠リザルトカード） -->
+    <div id="deathModal" class="death-overlay hidden">
+      <div class="tg-modal-window respawn-win">
+        <div class="tg-modal-top">
+          <div class="tg-modal-title-pill" style="background:linear-gradient(180deg,#f87171,#dc2626); border-color:#7f1d1d;">💥 撃破されました！</div>
+        </div>
+        <div id="deathStats" class="tg-respawn-body"></div>
+        <div class="tg-respawn-actions">
+          <button id="btnRespawn" class="btn btn-play" style="flex:1; padding:11px;">▶ リスポーン</button>
+          <button id="btnDeathLobby" class="btn btn-sec" style="flex:1; padding:11px;">🏠 ロビーへ戻る</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/tank_defs.js"></script>
+  <script src="js/online.js"></script>
+  <script src="js/game_engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
