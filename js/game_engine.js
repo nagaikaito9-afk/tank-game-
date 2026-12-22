@@ -21,7 +21,8 @@
   const LOBBY_R = 540;
   const ARENA_W = 5600;
   const ARENA_H = 5600;
-  const TARGET_SHAPES = 125; // v2.1 さらに軽量化：図形数を最適化！
+  const TARGET_SHAPES = 110; // v2.1.5 超軽量化：図形数を最適化！
+  const MAX_TRAP_BLOCKS = 36; // v2.1.5 トラップブロック上限（滞留フリーズ完全防止）
   const MAX_PARTICIPANTS = 20; // NPC・プレイヤー含め戦場は最大20人まで！
   const SKIN_MAP = Object.fromEntries((TG.SKIN_DEFS || []).map((s) => [s.id, s]));
 
@@ -1667,9 +1668,9 @@
       t.reloadTimer = baseCooldown;
       t.recoilKick = Math.min(7, (t.recoilKick || 0) + 5.0);
 
-      // フリーズ防止＆さらに軽量化：弾数上限ガード（150発 / ボット115発）
-      if (!t.isPlayer && this.bullets.length >= 115) return;
-      if (this.bullets.length >= 150) return;
+      // v2.1.5 フリーズ完全防止＆超軽量化：弾数上限ガード（110発 / ボット80発）
+      if (!t.isPlayer && this.bullets.length >= 80) return;
+      if (this.bullets.length >= 110) return;
 
       const botDmgMul = t.isPlayer ? 1.0 : 0.82;
       const shooterNerf = cls.category === '射撃' ? 0.80 : 1.0;
@@ -1683,9 +1684,33 @@
       const inBarrier = t.isPlayer ? this.isPlayerInBarrier() : (t.barrierTimer > 0);
       const sc = t.scale || 1.0;
 
+      // v2.1.5 射撃クラスで後ろにブロック発射口がついているタンクは、後ろのブロックだけ発射速度を1/4にする！
+      const hasNormalBarrel = cls.barrels.some((x) => !x.isTrapBlock);
+      if (hasNormalBarrel) {
+        t._rearTrapCycle = (t._rearTrapCycle || 0) + 1;
+      }
+      const allowRearTrap = !hasNormalBarrel || (((t._rearTrapCycle - 1) % 4) === 0);
+
       cls.barrels.forEach((b) => {
+        if (hasNormalBarrel && b.isTrapBlock && Math.abs(b.angleDeg) >= 110 && !allowRearTrap) {
+          return;
+        }
         const pellets = b.pellets || 1;
         for (let pi = 0; pi < pellets; pi++) {
+          if (b.isTrapBlock) {
+            // トラップブロック上限ガード：上限超過時は最も古いトラップを削除してフリーズ防止
+            let trapCount = 0;
+            let oldestIdx = -1;
+            for (let k = 0; k < this.bullets.length; k++) {
+              if (this.bullets[k] && this.bullets[k].isTrapBlock) {
+                if (oldestIdx === -1) oldestIdx = k;
+                trapCount++;
+              }
+            }
+            if (trapCount >= MAX_TRAP_BLOCKS && oldestIdx !== -1) {
+              this.bullets.splice(oldestIdx, 1);
+            }
+          }
           const spreadRad = ((b.spread || 0) * (Math.random() - 0.5) * Math.PI) / 180;
           const ang = t.angle + (b.angleDeg * Math.PI) / 180 + spreadRad;
           const cos = Math.cos(ang), sin = Math.sin(ang);
@@ -1696,7 +1721,8 @@
 
           const spd = baseSpd * (b.spdMul || 1.0) * (b.isFlame ? rand(0.86, 1.16) : (pellets > 1 ? rand(0.92, 1.08) : 1.0));
           const rangeMul = usesEnergy ? (1 + t.stats.bulletSpeed * 0.065) : 1.0;
-          const maxLife = energyEmpty ? 0.22 : (b.isTrapBlock ? 10.0 : (b.isFlame ? rand(0.54, 0.70) * rangeMul : (b.isCluster ? 1.45 : 2.1)));
+          const trapLife = b.trapLife || cls.trapLife || 10.0;
+          const maxLife = energyEmpty ? 0.22 : (b.isTrapBlock ? trapLife : (b.isFlame ? rand(0.54, 0.70) * rangeMul : (b.isCluster ? 1.45 : 2.1)));
 
           // Blaster / Harpy / Siren：重ね砲身の段数に合わせて小さい弾⇔大きい弾を交互・順次発射！
           let seqMul = 1.0;
@@ -1766,8 +1792,8 @@
     }
 
     _spawnBurst(x, y, color, count) {
-      if (this.particles.length >= 60) return;
-      const n = Math.min(count, 65 - this.particles.length);
+      if (this.particles.length >= 40) return;
+      const n = Math.min(count, 42 - this.particles.length);
       for (let i = 0; i < n; i++) {
         const a = rand(0, Math.PI * 2);
         const s = rand(40, 200);
@@ -1779,7 +1805,7 @@
     }
 
     _addFloat(x, y, text, color) {
-      if (this.floatTexts.length >= 18) this.floatTexts.shift();
+      if (this.floatTexts.length >= 14) this.floatTexts.shift();
       this.floatTexts.push({ x, y, text, color: color || '#ffffff', life: 1.0 });
     }
 
@@ -1869,10 +1895,12 @@
         t.vy += (iy / len) * moveSpd * 7.2 * dt;
       }
       const drag = Math.pow(0.0025, dt);
-      t.vx *= drag;
-      t.vy *= drag;
-      t.x = clamp(t.x + t.vx * dt, t.radius + 14, maxW - t.radius - 14);
-      t.y = clamp(t.y + t.vy * dt, t.radius + 14, maxH - t.radius - 14);
+      t.vx = Number.isFinite(t.vx) ? t.vx * drag : 0;
+      t.vy = Number.isFinite(t.vy) ? t.vy * drag : 0;
+      const nx = (Number.isFinite(t.x) ? t.x : maxW * 0.5) + t.vx * dt;
+      const ny = (Number.isFinite(t.y) ? t.y : maxH * 0.5) + t.vy * dt;
+      t.x = clamp(Number.isFinite(nx) ? nx : maxW * 0.5, t.radius + 14, maxW - t.radius - 14);
+      t.y = clamp(Number.isFinite(ny) ? ny : maxH * 0.5, t.radius + 14, maxH - t.radius - 14);
 
       if (this.scene === 'lobby' && t.isPlayer) {
         const dx = t.x - LOBBY_CX, dy = t.y - LOBBY_CY;
@@ -2229,7 +2257,13 @@
           }
         }
       }
-      this.bullets = this.bullets.filter((b) => b && !b._dead);
+      // ゼロGCインプレース圧縮（毎フレームの新規配列生成を廃止！）
+      let bw = 0;
+      for (let bi = 0; bi < this.bullets.length; bi++) {
+        const b = this.bullets[bi];
+        if (b && !b._dead) this.bullets[bw++] = b;
+      }
+      this.bullets.length = bw;
 
       // 弾 vs ブロック＆弾 vs タンク
       for (let i = this.bullets.length - 1; i >= 0; i--) {

@@ -345,6 +345,7 @@
       trait: '🧱 10秒持続トラップブロック',
       ratings: { dmg: 68, rate: 22, spd: 46, hp: 58, recoil: 54 },
       next: ['double_spiker', 'mega_spiker', 'triple_spiker', 'side_spiker'],
+      trapLife: 10.0,
       reloadMul: 2.88, spdMul: 0.87,
       barrels: [{ angleDeg: 0, offsetY: 0, len: 40, width: 22, shape: 'trap', isTrapBlock: true, dmgMul: 0.975, spdMul: 0.72, sizeMul: 1.38 }]
     },
@@ -354,6 +355,7 @@
       trait: '🧱🧱 2門トラップブロック同時展開',
       ratings: { dmg: 74, rate: 22, spd: 44, hp: 62, recoil: 58 },
       next: ['powerhouse'],
+      trapLife: 9.0,
       reloadMul: 2.88, spdMul: 0.85,
       barrels: [
         { angleDeg: 0, offsetY: -11, len: 40, width: 18, shape: 'trap', isTrapBlock: true, dmgMul: 0.65, spdMul: 0.72, sizeMul: 1.24 },
@@ -366,6 +368,7 @@
       trait: '🔫🧱 前2門シューター＋後1門スパイカー',
       ratings: { dmg: 84, rate: 56, spd: 45, hp: 70, recoil: 62 },
       next: ['tundra', 'gladiator'],
+      trapLife: 8.0,
       maxHpMul: 1.18,
       reloadMul: 1.18, spdMul: 0.85,
       barrels: [
@@ -380,6 +383,7 @@
       trait: '❄️🔫🧱 前2門長砲＋後3門スパイカー',
       ratings: { dmg: 92, rate: 60, spd: 44, hp: 78, recoil: 66 },
       next: ['hi_tundra', 'whiplash'],
+      trapLife: 7.5,
       maxHpMul: 1.28,
       reloadMul: 1.08, spdMul: 0.84,
       barrels: [
@@ -396,6 +400,7 @@
       trait: '⚔️🧱 重装前2門カラー砲＋後3門スパイカー',
       ratings: { dmg: 94, rate: 56, spd: 43, hp: 84, recoil: 70 },
       next: ['emperor'],
+      trapLife: 8.0,
       maxHpMul: 1.36,
       reloadMul: 1.14, spdMul: 0.83,
       barrels: [
@@ -413,6 +418,7 @@
       trait: '❄️👑 クエスト解放・重装ハイツンドラ',
       ratings: { dmg: 98, rate: 64, spd: 44, hp: 90, recoil: 72 },
       next: [],
+      trapLife: 7.0,
       maxHpMul: 1.44,
       reloadMul: 0.98, spdMul: 0.84,
       barrels: [
@@ -431,6 +437,7 @@
       trait: '🧰⚡ 宝箱限定・超連射ウィップラッシュ',
       ratings: { dmg: 98, rate: 78, spd: 48, hp: 88, recoil: 76 },
       next: [],
+      trapLife: 6.5,
       maxHpMul: 1.42,
       reloadMul: 0.82, spdMul: 0.88,
       barrels: [
@@ -449,6 +456,7 @@
       trait: '👑⚔️ クエスト解放・皇帝エンペラー',
       ratings: { dmg: 100, rate: 60, spd: 42, hp: 96, recoil: 74 },
       next: [],
+      trapLife: 7.5,
       maxHpMul: 1.56,
       reloadMul: 1.04, spdMul: 0.82,
       barrels: [
@@ -466,6 +474,7 @@
       trait: '🏰 巨大トラップブロック（攻撃力1.5倍）',
       ratings: { dmg: 94, rate: 12, spd: 42, hp: 70, recoil: 74 },
       next: [],
+      trapLife: 14.0,
       maxHpMul: 1.18,
       reloadMul: 5.76, spdMul: 0.83,
       barrels: [
@@ -478,6 +487,7 @@
       trait: '🔺 3方向（前・右下・左下）トラップ展開',
       ratings: { dmg: 70, rate: 22, spd: 45, hp: 64, recoil: 20 },
       next: ['all_spiker', 'hybrid'],
+      trapLife: 8.5,
       reloadMul: 2.88, spdMul: 0.85,
       barrels: [
         { angleDeg:   0, offsetY: 0, len: 38, width: 19, shape: 'trap', isTrapBlock: true, dmgMul: 0.49, spdMul: 0.72, sizeMul: 1.24 },
@@ -492,6 +502,7 @@
       trait: '✳️ 8方向全周囲トラップ要塞（ショップ解放）',
       ratings: { dmg: 88, rate: 20, spd: 42, hp: 74, recoil: 0 },
       next: [],
+      trapLife: 7.0,
       maxHpMul: 1.24,
       reloadMul: 3.10, spdMul: 0.82,
       barrels: [0, 45, 90, 135, 180, 225, 270, 315].map((a) => ({
@@ -505,6 +516,7 @@
       trait: '⚔️🧱 シューター×スパイカー 8方向ハイブリッド',
       ratings: { dmg: 86, rate: 48, spd: 44, hp: 74, recoil: 0 },
       next: [],
+      trapLife: 7.5,
       maxHpMul: 1.22,
       reloadMul: 1.68, spdMul: 0.84,
       barrels: [
@@ -524,6 +536,7 @@
       trait: '↔️ 前後2方向トラップ展開',
       ratings: { dmg: 64, rate: 22, spd: 46, hp: 62, recoil: 10 },
       next: [],
+      trapLife: 9.0,
       reloadMul: 2.88, spdMul: 0.86,
       barrels: [
         { angleDeg:   0, offsetY: 0, len: 40, width: 20, shape: 'trap', isTrapBlock: true, dmgMul: 0.56, spdMul: 0.72, sizeMul: 1.30 },
@@ -653,6 +666,7 @@
       trait: '🌪️🧱 前ストーム＋左右スパイカー（ショップ500🪙）',
       ratings: { dmg: 80, rate: 92, spd: 40, hp: 66, recoil: 64 },
       next: ['hyper_storm'],
+      trapLife: 6.0,
       maxHpMul: 1.14,
       reloadMul: 0.56, spdMul: 0.82,
       barrels: [
@@ -668,6 +682,7 @@
       trait: '⚡🌪️🧱 ストーム＋前通常＋左右＆後スパイカー',
       ratings: { dmg: 88, rate: 92, spd: 39, hp: 74, recoil: 66 },
       next: ['hydra_storm'],
+      trapLife: 5.5,
       maxHpMul: 1.24,
       reloadMul: 0.58, spdMul: 0.80,
       barrels: [
@@ -685,6 +700,7 @@
       trait: '🐉🌪️ 8門ヒドラストーム（3連クエスト解放）',
       ratings: { dmg: 96, rate: 96, spd: 38, hp: 86, recoil: 70 },
       next: [],
+      trapLife: 5.0,
       maxHpMul: 1.38,
       reloadMul: 0.54, spdMul: 0.79,
       barrels: [
@@ -1430,6 +1446,16 @@
 
   // 📰 パッチノート履歴
   const PATCH_NOTES = [
+    {
+      ver: 'v2.1.5',
+      date: '最新アップデート',
+      title: '後方ブロック1/4発射＆タンク別ブロック持続時間＆さらなる超軽量化！',
+      items: [
+        '🧱 射撃＋後方ブロック砲タンク（Powerhouse / Tundra / Gladiator / Hi-Tundra / Whiplash / Emperor / Hyper Storm / Hydra Storm / Hybrid 等）は、後方ブロックのみ発射速度が1/4になるよう調整！',
+        '⏱️ トラップブロックが消えるまでの時間をタンク別に設定（Mega Spiker 14秒 / Spiker 10秒 / Powerhouse 8秒 / All Spiker 7秒 / Storm系 5〜6秒 等）！',
+        '⚡ さらに徹底軽量化＆フリーズ完全解消：ランキングのタンク画像を1回キャッシュ再利用（毎秒20回のCanvas再生成を廃止）、弾配列のインプレース圧縮（GC負荷ゼロ化）、トラップ上限管理、NaN完全ガードを実装！'
+      ]
+    },
     {
       ver: 'v2.1.4',
       date: '最新アップデート',

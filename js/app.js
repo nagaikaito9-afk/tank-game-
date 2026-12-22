@@ -1325,9 +1325,38 @@
       }
     }
 
+    // v2.1.5 ランキング用ミニタンク画像キャッシュ＆差分スキップ（毎秒のDOM/Canvas大量生成によるフリーズを完全解消！）
+    const lbTankIconCache = {};
+    let lastLbSig = '';
+    function getLbTankIconUrl(cls) {
+      if (!cls || !cls.id) return '';
+      if (lbTankIconCache[cls.id] !== undefined) return lbTankIconCache[cls.id];
+      try {
+        const cv = document.createElement('canvas');
+        cv.width = 34; cv.height = 34;
+        drawTankPreview(cv, cls);
+        const url = (typeof cv.toDataURL === 'function') ? cv.toDataURL() : '';
+        lbTankIconCache[cls.id] = url;
+        return url;
+      } catch (e) {
+        lbTankIconCache[cls.id] = '';
+        return '';
+      }
+    }
+
     function renderLeaderboard() {
       if (!engine || !dom.lbRows) return;
       const top = engine.getLeaderboard();
+      let sig = '';
+      for (let i = 0; i < top.length; i++) {
+        const t = top[i];
+        const needXp = Math.max(1, TG.xpForNextLevel(t.level || 1));
+        const pctInt = Math.round(Math.max(0, Math.min(100, ((t.xp || 0) / needXp) * 100)));
+        sig += `${t.id}:${t.classId}:${t.level}:${pctInt}:${t.isPlayer ? 1 : 0}|`;
+      }
+      if (sig === lastLbSig) return;
+      lastLbSig = sig;
+
       dom.lbRows.innerHTML = '';
       top.forEach((t, i) => {
         const cls = TG.TANK_CLASSES[t.classId] || TG.TANK_CLASSES.basic;
@@ -1342,15 +1371,25 @@
         const rankSpan = document.createElement('span');
         rankSpan.className = 'tg-lb-rank';
         rankSpan.textContent = String(i + 1);
-        const cv = document.createElement('canvas');
-        cv.className = 'tg-lb-tank-cv';
-        cv.width = 34; cv.height = 34;
-        drawTankPreview(cv, cls);
+        const iconUrl = getLbTankIconUrl(cls);
+        let iconEl;
+        if (iconUrl) {
+          iconEl = document.createElement('img');
+          iconEl.className = 'tg-lb-tank-cv';
+          iconEl.width = 34; iconEl.height = 34;
+          iconEl.src = iconUrl;
+          iconEl.alt = cls.name || '';
+        } else {
+          iconEl = document.createElement('canvas');
+          iconEl.className = 'tg-lb-tank-cv';
+          iconEl.width = 34; iconEl.height = 34;
+          drawTankPreview(iconEl, cls);
+        }
         const nameSpan = document.createElement('span');
         nameSpan.className = 'tg-lb-name';
         nameSpan.textContent = t.name;
         left.appendChild(rankSpan);
-        left.appendChild(cv);
+        left.appendChild(iconEl);
         left.appendChild(nameSpan);
 
         const lvBox = document.createElement('div');
@@ -1639,13 +1678,13 @@
     let lastTime = performance.now();
     let lbAccum = 0;
     function loop(now) {
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      const dt = Math.min(0.04, Math.max(0, (now - lastTime) / 1000));
       lastTime = now;
       engine.update(dt);
       engine.render();
       renderLiveOverlays(dt);
       lbAccum += dt;
-      if (lbAccum >= 0.4) {
+      if (lbAccum >= 0.85) {
         lbAccum = 0;
         renderLeaderboard();
         const gc = engine.getClaimableGiftCount();
