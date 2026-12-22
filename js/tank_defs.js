@@ -169,15 +169,33 @@
     mega_flame: {
       id: 'mega_flame', name: 'Mega Flame', tier: 4, reqLv: 90, category: '炎・氷', color: '#ef4444',
       shopUnlock: 'mega_flame',
-      desc: '【タンクショップ解放】超巨大な1門ノズルから圧倒的な業火を噴射する究極の炎タンク！',
+      desc: '【タンクショップ解放】超巨大な1門ノズルから圧倒的な業火を噴射する究極の炎タンク！Lv.110で宝箱限定Flarebackへ進化！',
       trait: '🌋 タンクショップ解放・超巨大1門メガ火炎',
       ratings: { dmg: 98, rate: 98, spd: 36, hp: 78, recoil: 30 },
-      next: [],
+      next: ['flareback'],
       hasHeat: true,
       maxHpMul: 1.28,
       reloadMul: 0.22, spdMul: 0.80,
       barrels: [
         { angleDeg: 0, offsetY: 0, len: 48, width: 32, shape: 'flame', spread: 24, dmgMul: 0.62, spdMul: 1.02, sizeMul: 1.48, isFlame: true }
+      ]
+    },
+    flareback: {
+      id: 'flareback', name: 'Flareback', tier: 5, reqLv: 110, category: '炎・氷', color: '#f97316',
+      chestUnlock: 'flareback',
+      desc: '【宝箱限定 15%】Mega Flame進化！Rocketの全5門が火炎ノズルになった爆速炎タンク！通常速度は遅いが強烈な後方噴射反動で全タンク最速を誇る！',
+      trait: '🧰🔥🚀 宝箱限定・後方4門爆炎ブースター（反動全タンク最速！）',
+      ratings: { dmg: 96, rate: 98, spd: 100, hp: 82, recoil: 100 },
+      next: [],
+      hasHeat: true,
+      maxHpMul: 1.38,
+      reloadMul: 0.22, spdMul: 0.62,
+      barrels: [
+        { angleDeg:    0, offsetY:  0, len: 44, width: 22, shape: 'flame', spread: 20, dmgMul: 0.48, spdMul: 1.02, sizeMul: 1.18, isFlame: true, recoilMul: 1.5 },
+        { angleDeg:  132, offsetY: -4, len: 34, width: 17, shape: 'flame', spread: 16, dmgMul: 0.34, spdMul: 0.94, sizeMul: 1.02, isFlame: true, recoilMul: 26.0 },
+        { angleDeg:  154, offsetY:  4, len: 36, width: 17, shape: 'flame', spread: 16, dmgMul: 0.34, spdMul: 0.94, sizeMul: 1.02, isFlame: true, recoilMul: 26.0 },
+        { angleDeg: -132, offsetY:  4, len: 34, width: 17, shape: 'flame', spread: 16, dmgMul: 0.34, spdMul: 0.94, sizeMul: 1.02, isFlame: true, recoilMul: 26.0 },
+        { angleDeg: -154, offsetY: -4, len: 36, width: 17, shape: 'flame', spread: 16, dmgMul: 0.34, spdMul: 0.94, sizeMul: 1.02, isFlame: true, recoilMul: 26.0 }
       ]
     },
     double_freezer: {
@@ -211,15 +229,31 @@
     mega_freezer: {
       id: 'mega_freezer', name: 'Mega Freezer', tier: 4, reqLv: 90, category: '炎・氷', color: '#ef4444',
       shopUnlock: 'mega_freezer',
-      desc: '【タンクショップ解放】超巨大な1門冷却ノズルで戦場を凍てつかせる究極の氷タンク！',
+      desc: '【タンクショップ解放】超巨大な1門冷却ノズルで戦場を凍てつかせる究極の氷タンク！Lv.110で宝箱限定Blizzardへ進化！',
       trait: '🧊 タンクショップ解放・超巨大1門メガ冷気',
       ratings: { dmg: 90, rate: 96, spd: 36, hp: 82, recoil: 30 },
-      next: [],
+      next: ['blizzard'],
       hasFrost: true,
       maxHpMul: 1.32,
       reloadMul: 0.23, spdMul: 0.80,
       barrels: [
         { angleDeg: 0, offsetY: 0, len: 48, width: 32, shape: 'white', spread: 24, dmgMul: 0.58, spdMul: 1.02, sizeMul: 1.46, isFlame: true, isIce: true }
+      ]
+    },
+    blizzard: {
+      id: 'blizzard', name: 'Blizzard', tier: 5, reqLv: 110, category: '炎・氷', color: '#38bdf8',
+      chestUnlock: 'blizzard',
+      desc: '【宝箱限定 50%】Mega Freezer進化！前・右下・左下の3方向冷却ノズルから極寒の吹雪を全方位へ吹き荒らす！',
+      trait: '🧰❄️ 宝箱限定・3方向（前/右下/左下）ブリザード冷気',
+      ratings: { dmg: 94, rate: 96, spd: 42, hp: 88, recoil: 18 },
+      next: [],
+      hasFrost: true,
+      maxHpMul: 1.42,
+      reloadMul: 0.23, spdMul: 0.78,
+      barrels: [
+        { angleDeg:    0, offsetY: 0, len: 44, width: 24, shape: 'white', spread: 22, dmgMul: 0.46, spdMul: 1.02, sizeMul: 1.24, isFlame: true, isIce: true },
+        { angleDeg:  130, offsetY: 0, len: 38, width: 20, shape: 'white', spread: 20, dmgMul: 0.40, spdMul: 0.96, sizeMul: 1.14, isFlame: true, isIce: true },
+        { angleDeg: -130, offsetY: 0, len: 38, width: 20, shape: 'white', spread: 20, dmgMul: 0.40, spdMul: 0.96, sizeMul: 1.14, isFlame: true, isIce: true }
       ]
     },
     shredder: {
@@ -433,8 +467,8 @@
       id: 'whiplash', name: 'Whiplash', tier: 6, reqLv: 130, category: 'ユニーク', color: '#c084fc',
       chestUnlock: 'whiplash',
       armorStyle: 'twinblast',
-      desc: '【宝箱限定解放】宝箱からのみ出現する伝説のTundra進化！超高連射2連重砲＋後方3門スパイカー！',
-      trait: '🧰⚡ 宝箱限定・超連射ウィップラッシュ',
+      desc: '【宝箱限定 35%】Tundra進化！前方2連重砲＋後方トラップ＋右下/左下から横を回り込んで消滅直前に1度だけ中央で交差する鞭カーブ弾！',
+      trait: '🧰⚡ 宝箱限定・回り込み1回交差ウィップラッシュ弾',
       ratings: { dmg: 98, rate: 78, spd: 48, hp: 88, recoil: 76 },
       next: [],
       trapLife: 6.5,
@@ -443,9 +477,9 @@
       barrels: [
         { angleDeg:    0, offsetY: -11, len: 50, width: 17, shape: 'collar', dmgMul: 0.96, spdMul: 1.22, sizeMul: 1.00 },
         { angleDeg:    0, offsetY:  11, len: 50, width: 17, shape: 'collar', dmgMul: 0.96, spdMul: 1.22, sizeMul: 1.00 },
-        { angleDeg:  150, offsetY:   0, len: 37, width: 18, shape: 'trap', isTrapBlock: true, dmgMul: 0.74, spdMul: 0.74, sizeMul: 1.22 },
+        { angleDeg:  140, offsetY:   0, len: 36, width: 14, dmgMul: 0.78, spdMul: 1.18, sizeMul: 0.94, isWhiplashCurve: true, curveSign:  1 },
         { angleDeg:  180, offsetY:   0, len: 40, width: 20, shape: 'trap', isTrapBlock: true, dmgMul: 0.80, spdMul: 0.74, sizeMul: 1.26 },
-        { angleDeg: -150, offsetY:   0, len: 37, width: 18, shape: 'trap', isTrapBlock: true, dmgMul: 0.74, spdMul: 0.74, sizeMul: 1.22 }
+        { angleDeg: -140, offsetY:   0, len: 36, width: 14, dmgMul: 0.78, spdMul: 1.18, sizeMul: 0.94, isWhiplashCurve: true, curveSign: -1 }
       ]
     },
     emperor: {
@@ -1444,8 +1478,27 @@
     };
   }
 
+  // 🧰 宝箱排出テーブル（v2.1.7：Blizzard 50% / Whiplash 35% / Flareback 15%・重複報酬なし）
+  const CHEST_REWARDS = [
+    { tankId: 'blizzard',  name: 'Blizzard',  weight: 50, icon: '❄️', parentName: 'Mega Freezer', reqLv: 110, color: '#38bdf8' },
+    { tankId: 'whiplash',  name: 'Whiplash',  weight: 35, icon: '⚡', parentName: 'Tundra',       reqLv: 130, color: '#c084fc' },
+    { tankId: 'flareback', name: 'Flareback', weight: 15, icon: '🔥', parentName: 'Mega Flame',   reqLv: 110, color: '#f97316' }
+  ];
+
   // 📰 パッチノート履歴
   const PATCH_NOTES = [
+    {
+      ver: 'v2.1.7',
+      date: '最新アップデート',
+      title: 'フリーズ原因(isFlame)完全修正・宝箱新タンク(Blizzard/Flareback)＆Whiplash回り込み弾！',
+      items: [
+        '🐛 敵撃破時の弾配列変更により発生していた致命的フリーズ（TypeError: reading \'isFlame\'）を完全に修正！',
+        '❄️ 宝箱限定タンク「Blizzard (Lv.110・50%)」を追加（Mega Freezer進化・前/右下/左下の3方向冷却ノズル）！',
+        '🔥 宝箱限定タンク「Flareback (Lv.110・15%)」を追加（Mega Flame進化・Rocket型全5門火炎ノズル＆強烈反動で全タンク最速）！',
+        '🧰 宝箱の確率を Blizzard 50% / Whiplash 35% / Flareback 15% に更新し、重複時のコイン・ダイヤ獲得を廃止！',
+        '⚡ Whiplashの右下・左下砲身を回り込み弾へ刷新（横から回り込んで前に出て、弾が消えるちょうど手前で1回だけ中央と交差）！'
+      ]
+    },
     {
       ver: 'v2.1.6',
       date: '最新アップデート',
@@ -1663,6 +1716,7 @@
   global.TG.TANK_CLASSES = TANK_CLASSES;
   global.TG.TANK_SHOP_ITEMS = TANK_SHOP_ITEMS;
   global.TG.SPIN_REWARDS = SPIN_REWARDS;
+  global.TG.CHEST_REWARDS = CHEST_REWARDS;
   global.TG.TANK_SHOP_SHOWCASE = TANK_SHOP_SHOWCASE;
   global.TG.GIFT_DEFS = GIFT_DEFS;
   global.TG.SKIN_RARITIES = SKIN_RARITIES;

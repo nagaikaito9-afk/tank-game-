@@ -796,32 +796,42 @@
       return { ok: true, msg: `🧰 宝箱を${n}個購入しました！（バッグから開封できます）` };
     }
 
-    // 🔓 宝箱開封（v2.1.4：現在は Whiplash のみ排出！）
+    // 🔓 宝箱開封（v2.1.7：Blizzard 50% / Whiplash 35% / Flareback 15%・重複時のコイン/ダイヤ獲得を廃止！）
     openChest() {
       if ((this.ownedChests || 0) <= 0) {
         return { ok: false, msg: '開けられる宝箱がありません！' };
       }
       this.ownedChests--;
-      const tankId = 'whiplash';
+      const pool = TG.CHEST_REWARDS || [
+        { tankId: 'blizzard',  name: 'Blizzard',  weight: 50, icon: '❄️', parentName: 'Mega Freezer', reqLv: 110 },
+        { tankId: 'whiplash',  name: 'Whiplash',  weight: 35, icon: '⚡', parentName: 'Tundra',       reqLv: 130 },
+        { tankId: 'flareback', name: 'Flareback', weight: 15, icon: '🔥', parentName: 'Mega Flame',   reqLv: 110 }
+      ];
+      const totalW = pool.reduce((acc, r) => acc + r.weight, 0);
+      let roll = Math.random() * totalW;
+      let picked = pool[0];
+      for (let i = 0; i < pool.length; i++) {
+        roll -= pool[i].weight;
+        if (roll <= 0) { picked = pool[i]; break; }
+      }
+      const tankId = picked.tankId;
       const isNew = !this.unlockedChestTanks.includes(tankId);
       if (isNew) {
         this.unlockedChestTanks.push(tankId);
-      } else {
-        this.diamonds += 5;
-        this.coins += 2000;
       }
+      // 重複時のコイン・ダイヤ獲得は廃止！
       this.saveNow();
-      if (this.cb.onSound) this.cb.onSound('spin_win');
+      if (this.cb.onSound) this.cb.onSound(isNew ? 'spin_win' : 'upgrade');
       if (this.cb.onHudUpdate) this.cb.onHudUpdate();
       return {
         ok: true,
         isNew,
         tankId,
-        tankName: 'Whiplash',
+        tankName: picked.name,
         remainingChests: this.ownedChests,
         msg: isNew
-          ? '🎉 宝箱から【Whiplash (Lv.130)】が出ました！（Tundraから進化解放！）'
-          : '✨ 【Whiplash】は解放済みのため 💎+5 & 🪙+2,000 に変換されました！'
+          ? `🎉 宝箱から【${picked.icon || '🧰'} ${picked.name} (Lv.${picked.reqLv})】が出ました！（${picked.parentName}から進化解放！）`
+          : `✨ 【${picked.icon || '🧰'} ${picked.name}】が出ましたが、すでに解放済みです！`
       };
     }
 
@@ -845,7 +855,7 @@
       this.unlockedUniqueTanks = Array.from(new Set([...this.unlockedUniqueTanks, ...allUnique, 'hydra_storm', 'ares', 'apollo', 'blunderbuss', 'hi_tundra', 'emperor']));
       this.purchasedShopTanks = Array.from(new Set([...this.purchasedShopTanks, 'side_storm', 'hyper_storm', 'mega_freezer', 'mega_flame', 'mega_birdshot', 'mega_buckshot', 'hybrid', 'all_spiker']));
       this.unlockedSpinTanks = Array.from(new Set([...this.unlockedSpinTanks, 'ultra']));
-      this.unlockedChestTanks = Array.from(new Set([...this.unlockedChestTanks, 'prime', 'whiplash']));
+      this.unlockedChestTanks = Array.from(new Set([...this.unlockedChestTanks, 'prime', 'whiplash', 'blizzard', 'flareback']));
       this.ownedChests = Math.max(this.ownedChests, 3);
       (TG.STAT_DEFS || []).forEach((s) => { this.statMaxCaps[s.id] = TG.ABS_STAT_MAX || 15; });
       this.coins = Math.max(this.coins, 10000);
@@ -1949,6 +1959,13 @@
             isCrossOrbit: !!b.isCrossOrbit,
             crossSign: b.crossSign || 0,
             crossAge: 0,
+            isWhiplashCurve: !!b.isWhiplashCurve,
+            curveSign: b.curveSign || 0,
+            curveAge: 0,
+            curveOriginX: t.x,
+            curveOriginY: t.y,
+            curveScale: sc,
+            curveRange: spd * maxLife,
             orbitOriginX: t.x + Math.cos(t.angle) * (b.len * sc + 6),
             orbitOriginY: t.y + Math.sin(t.angle) * (b.len * sc + 6),
             orbitBaseAngle: t.angle,
@@ -2364,6 +2381,22 @@
           b.vy = (ny - b.y) / Math.max(0.001, dt);
           b.x = nx; b.y = ny;
         }
+        if (b.isWhiplashCurve && b.curveSign) {
+          // v2.1.7 Whiplash右下/左下弾：横から回り込んで前に出て、弾が消えるちょうど最後で中央と1回だけ交差！
+          b.curveAge = (b.curveAge || 0) + dt;
+          const u = clamp(b.curveAge / Math.max(0.05, b.maxLife || 2.1), 0, 1);
+          const ba = b.orbitBaseAngle || 0;
+          const bCos = Math.cos(ba), bSin = Math.sin(ba);
+          const sc0 = b.curveScale || 1.0;
+          const range = b.curveRange || 820;
+          const fwd = -26 * sc0 + (range + 26 * sc0) * Math.pow(u, 1.35);
+          const lat = b.curveSign * (20 * sc0 * (1 - u) + 135 * Math.sin(Math.PI * u));
+          const nx = (b.curveOriginX ?? b.x) + bCos * fwd - bSin * lat;
+          const ny = (b.curveOriginY ?? b.y) + bSin * fwd + bCos * lat;
+          b.vx = (nx - b.x) / Math.max(0.001, dt);
+          b.vy = (ny - b.y) / Math.max(0.001, dt);
+          b.x = nx; b.y = ny;
+        }
         if (b.isHoming) {
           // Seeker用：弱体化調整＆O(1)角度正規化（無限ループ完全排除！）
           const pool = b.ownerIsPlayer ? this.bots : (this.scene === 'arena' && this.player && !this.isDead ? [this.player, ...this.bots] : this.bots);
@@ -2471,14 +2504,17 @@
       }
       this.bullets.length = bw;
 
-      // 弾 vs ブロック＆弾 vs タンク
-      for (let i = this.bullets.length - 1; i >= 0; i--) {
+      // 弾 vs ブロック＆弾 vs タンク（v2.1.7 撃破時の配列破壊による isFlame TypeError フリーズを完全修正！）
+      const hitLoopLen = this.bullets.length;
+      for (let i = hitLoopLen - 1; i >= 0; i--) {
         const b = this.bullets[i];
+        if (!b || b._dead) continue;
         let alive = true;
         const isElem = !!(b.isFlame || b.isIce);
         // 弾 vs ブロック（AABB高速枝刈り＋二乗距離で超軽量化！）
         for (let s = this.shapes.length - 1; s >= 0; s--) {
           const sh = this.shapes[s];
+          if (!sh) continue;
           const rSum = b.radius + sh.def.radius;
           const dx = b.x - sh.x;
           if (dx >= rSum || dx <= -rSum) continue;
@@ -2510,14 +2546,14 @@
             }
           }
         }
-        if (!alive) { this.bullets.splice(i, 1); continue; }
+        if (!alive) { b._dead = true; continue; }
 
         // 弾 vs タンク（ロビー中はプレイヤーを除外してボット同士が戦う！）
         if (!b.ownerHasBarrier) {
           const targets = (this.scene === 'arena' && !this.isDead) ? [this.player, ...this.bots] : this.bots;
           for (let ti = 0; ti < targets.length; ti++) {
             const tg = targets[ti];
-            if (!tg || tg.id === b.ownerId) continue;
+            if (!tg || tg._dead || tg.id === b.ownerId) continue;
             const tgProtected = tg.isPlayer ? this.isPlayerInBarrier() : (tg.barrierTimer > 0);
             if (tgProtected) continue;
             const trSum = b.radius + tg.radius;
@@ -2558,8 +2594,15 @@
             }
           }
         }
-        if (!alive) { this.bullets.splice(i, 1); continue; }
+        if (!alive) { b._dead = true; continue; }
       }
+      // 衝突＆撃破で消滅した弾を一括インプレース圧縮（ループ中の配列破壊をゼロに！）
+      let bw2 = 0;
+      for (let bi = 0; bi < this.bullets.length; bi++) {
+        const b = this.bullets[bi];
+        if (b && !b._dead) this.bullets[bw2++] = b;
+      }
+      this.bullets.length = bw2;
 
       // 戦場ワールドの図形＆ボットはロビー中もリアルタイム稼働（生ランキング＆戦場観覧！）
       for (let i = 0; i < this.shapes.length; i++) {
@@ -2819,7 +2862,11 @@
       if (!victim || victim._dead) return;
       victim._dead = true;
       this._spawnBurst(victim.x, victim.y, victim.color, 20);
-      this.bullets = this.bullets.filter((b) => b.ownerId !== victim.id);
+      // 配列長を途中で変えず _dead フラグでマーク（update中の反復エラーを完全防止！）
+      for (let bi = 0; bi < this.bullets.length; bi++) {
+        const bl = this.bullets[bi];
+        if (bl && bl.ownerId === victim.id) bl._dead = true;
+      }
       if (victim.isPlayer) {
         this.isDead = true;
         this.resetTimer = 0;

@@ -555,8 +555,8 @@
         chestCard.innerHTML = `
           <div style="font-size:2.4rem; line-height:1.1;">🧰</div>
           <strong>宝箱 × ${engine.ownedChests}</strong>
-          <span class="tg-shop-rar" style="background:#a855f7; color:#fff; border-color:#0f172a;">中身: Whiplash</span>
-          <p>開けると限定タンク「Whiplash (Lv.130)」が解放されます！</p>`;
+          <span class="tg-shop-rar" style="background:#a855f7; color:#fff; border-color:#0f172a;">❄️50% / ⚡35% / 🔥15%</span>
+          <p>Blizzard(50%) / Whiplash(35%) / Flareback(15%) が出現！</p>`;
         const openBtn = document.createElement('button');
         openBtn.className = 'btn btn-play';
         openBtn.style.background = 'linear-gradient(180deg,#c084fc,#9333ea)';
@@ -1817,24 +1817,28 @@
     function loop(now) {
       const dt = Math.min(0.04, Math.max(0, (now - lastTime) / 1000));
       lastTime = now;
-      engine.update(dt);
-      if (engine.lowPowerMode) {
-        lowPowerSkip = !lowPowerSkip;
-        if (!lowPowerSkip) engine.render();
-      } else {
-        engine.render();
-      }
-      renderLiveOverlays(dt);
-      lbAccum += dt;
-      const lbInterval = engine.lowPowerMode ? 1.5 : 0.85;
-      if (lbAccum >= lbInterval) {
-        lbAccum = 0;
-        renderLeaderboard();
-        const gc = engine.getClaimableGiftCount();
-        dom.giftBadge.textContent = String(gc);
-        dom.giftBadge.classList.toggle('hidden', gc <= 0);
-        if (!dom.giftModal.classList.contains('hidden')) renderGifts();
-        if (dom.tradeModal && !dom.tradeModal.classList.contains('hidden')) renderTradeModal();
+      try {
+        engine.update(dt);
+        if (engine.lowPowerMode) {
+          lowPowerSkip = !lowPowerSkip;
+          if (!lowPowerSkip) engine.render();
+        } else {
+          engine.render();
+        }
+        renderLiveOverlays(dt);
+        lbAccum += dt;
+        const lbInterval = engine.lowPowerMode ? 1.5 : 0.85;
+        if (lbAccum >= lbInterval) {
+          lbAccum = 0;
+          renderLeaderboard();
+          const gc = engine.getClaimableGiftCount();
+          dom.giftBadge.textContent = String(gc);
+          dom.giftBadge.classList.toggle('hidden', gc <= 0);
+          if (!dom.giftModal.classList.contains('hidden')) renderGifts();
+          if (dom.tradeModal && !dom.tradeModal.classList.contains('hidden')) renderTradeModal();
+        }
+      } catch (err) {
+        if (typeof console !== 'undefined' && console.error) console.error('[TankGame loop recovered]', err);
       }
       requestAnimationFrame(loop);
     }
