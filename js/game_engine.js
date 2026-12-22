@@ -69,7 +69,7 @@
     { id: 'skin_shop',   kind: 'cyan_ring', x: 225, y: 420, r: 52, color: '#38bdf8', icon: '🎨', label: 'スキンショップ', sub: 'コインガチャ！', unimplemented: false },
     { id: 'upgrade_pad', kind: 'cyan_ring', x: 190, y: 565, r: 52, color: '#facc15', icon: '📊', label: 'アップグレードショップ', sub: '上限を7→15へ！', unimplemented: false },
     { id: 'tank_shop',   kind: 'cyan_ring', x: 190, y: 715, r: 54, color: '#38bdf8', icon: '🛒', label: 'タンクショップ', sub: 'Mega系販売中！', unimplemented: false },
-    { id: 'server_hop',  kind: 'cyan_ring', x: 225, y: 860, r: 52, color: '#64748b', icon: '🖥️', label: 'サーバーホップ', sub: '未実装', unimplemented: true }
+    { id: 'server_hop',  kind: 'cyan_ring', x: 225, y: 860, r: 52, color: '#38bdf8', icon: '🖥️', label: 'サーバーホップ', sub: '全5サーバー選択！', unimplemented: false }
   ];
 
   const LOBBY_DECOR_SHAPES = Array.from({ length: 55 }, (_, i) => {
@@ -493,13 +493,15 @@
       this.time = 0;
       this._frameCount = 0;
       this._checkerCache = {};
+      this.lowPowerMode = false; // v2.1.6 低電力モード
+      this.serverNpcRosters = {}; // v2.1.6 全5サーバーのNPC名簿キャッシュ
 
       this.online = TG.OnlineManager ? new TG.OnlineManager({
         onStatusChange: (st, txt, cnt) => {
           if (this.cb.onOnlineStatus) this.cb.onOnlineStatus(st, txt, cnt);
         }
       }) : null;
-      this.onlineConfig = { enabled: false, room: 'main', playerName: 'Player' };
+      this.onlineConfig = { enabled: false, room: 'sv1', playerName: 'Player' };
 
       this._loadSave();
       this._ensureArenaWorld();
@@ -511,7 +513,9 @@
     }
 
     _targetBotCount() {
-      return (this.scene === 'arena' && !this.isDead) ? (MAX_PARTICIPANTS - 1) : MAX_PARTICIPANTS;
+      const remoteArena = (this.online && this.online.enabled) ? this.online.getRemoteList('arena').length : 0;
+      const selfInArena = (this.scene === 'arena' && !this.isDead) ? 1 : 0;
+      return Math.max(0, MAX_PARTICIPANTS - selfInArena - remoteArena);
     }
 
     _ensureArenaWorld() {
@@ -542,6 +546,7 @@
         bestLevel: this.bestLevel,
         totalKills: this.totalKills,
         bgTheme: this.bgTheme,
+        lowPowerMode: !!this.lowPowerMode,
         volume: this.volume,
         playTime: Math.floor(this.playTime),
         claimedGifts: this.claimedGifts.slice(),
@@ -567,10 +572,12 @@
       if (Array.isArray(d.unlockedSpinTanks)) this.unlockedSpinTanks = Array.from(new Set(d.unlockedSpinTanks));
       if (Array.isArray(d.unlockedChestTanks)) this.unlockedChestTanks = Array.from(new Set(d.unlockedChestTanks));
       if (d.onlineConfig && typeof d.onlineConfig === 'object') {
+        const validRooms = (TG.SERVER_LIST || []).map((s) => s.id);
+        const r = validRooms.includes(d.onlineConfig.room) ? d.onlineConfig.room : 'sv1';
         this.onlineConfig = {
           enabled: !!d.onlineConfig.enabled,
-          room: String(d.onlineConfig.room || 'main'),
-          playerName: String(d.onlineConfig.playerName || 'Player')
+          room: r,
+          playerName: String(d.onlineConfig.playerName || 'Player').trim().slice(0, 16) || 'Player'
         };
         if (this.online) this.online.setConfig(this.onlineConfig);
       }
@@ -579,6 +586,7 @@
       this.bestLevel = Math.max(1, Math.floor(Number(d.bestLevel) || 1));
       this.totalKills = Math.max(0, Math.floor(Number(d.totalKills) || 0));
       if (d.bgTheme === 'dark' || d.bgTheme === 'light') this.bgTheme = d.bgTheme;
+      if (typeof d.lowPowerMode === 'boolean') this.lowPowerMode = d.lowPowerMode;
       if (typeof d.volume === 'number' && !isNaN(d.volume)) this.volume = clamp(d.volume, 0, 1);
       this.playTime = Math.max(0, Number(d.playTime) || 0);
       if (Array.isArray(d.claimedGifts)) this.claimedGifts = d.claimedGifts.slice();
@@ -615,10 +623,12 @@
         if (Array.isArray(d.unlockedSpinTanks)) this.unlockedSpinTanks = Array.from(new Set(d.unlockedSpinTanks));
         if (Array.isArray(d.unlockedChestTanks)) this.unlockedChestTanks = Array.from(new Set(d.unlockedChestTanks));
         if (d.onlineConfig && typeof d.onlineConfig === 'object') {
+          const validRooms = (TG.SERVER_LIST || []).map((s) => s.id);
+          const r = validRooms.includes(d.onlineConfig.room) ? d.onlineConfig.room : 'sv1';
           this.onlineConfig = {
             enabled: !!d.onlineConfig.enabled,
-            room: String(d.onlineConfig.room || 'main'),
-            playerName: String(d.onlineConfig.playerName || 'Player')
+            room: r,
+            playerName: String(d.onlineConfig.playerName || 'Player').trim().slice(0, 16) || 'Player'
           };
         }
         if (d.statMaxCaps && typeof d.statMaxCaps === 'object') this.statMaxCaps = { ...d.statMaxCaps };
@@ -626,6 +636,7 @@
         this.bestLevel = Math.max(1, Number(d.bestLevel) || 1);
         this.totalKills = Number(d.totalKills) || 0;
         if (d.bgTheme === 'dark' || d.bgTheme === 'light') this.bgTheme = d.bgTheme;
+        if (typeof d.lowPowerMode === 'boolean') this.lowPowerMode = d.lowPowerMode;
         if (typeof d.volume === 'number') this.volume = clamp(d.volume, 0, 1);
         this.playTime = Math.max(0, Number(d.playTime) || 0);
         if (Array.isArray(d.claimedGifts)) this.claimedGifts = d.claimedGifts;
@@ -925,15 +936,196 @@
     }
 
     setOnlineConfig(cfg) {
+      const validRooms = (TG.SERVER_LIST || []).map((s) => s.id);
+      const nextRoom = validRooms.includes(cfg.room) ? cfg.room : (this.onlineConfig.room || 'sv1');
       this.onlineConfig = {
-        enabled: !!cfg.enabled,
-        room: String(cfg.room || 'main').trim() || 'main',
-        playerName: String(cfg.playerName || 'Player').trim().slice(0, 16) || 'Player'
+        enabled: typeof cfg.enabled === 'boolean' ? cfg.enabled : !!this.onlineConfig.enabled,
+        room: nextRoom,
+        playerName: String(cfg.playerName ?? this.onlineConfig.playerName ?? 'Player').trim().slice(0, 16) || 'Player'
       };
       if (this.player) this.player.name = this.onlineConfig.playerName;
       if (this.online) this.online.setConfig(this.onlineConfig);
       this.saveNow();
       if (this.cb.onHudUpdate) this.cb.onHudUpdate();
+    }
+
+    // ✏️ 設定の名前変更を即座に反映！
+    setPlayerName(name) {
+      const clean = String(name || '').trim().slice(0, 16) || 'Player';
+      this.onlineConfig.playerName = clean;
+      if (this.player) this.player.name = clean;
+      if (this.online) {
+        this.online.playerName = clean;
+        if (this.online.enabled && this.player) {
+          this.online._lastPushAt = 0;
+          this.online.pushState({
+            x: this.player.x, y: this.player.y, vx: this.player.vx, vy: this.player.vy,
+            angle: this.player.angle, classId: this.player.classId,
+            level: this.player.level, totalXp: this.player.totalXp,
+            hp: this.player.hp, maxHp: this.player.maxHp,
+            skinId: this.equippedSkin, scene: this.scene, shooting: false
+          });
+        }
+      }
+      this.save();
+      if (this.cb.onHudUpdate) this.cb.onHudUpdate();
+    }
+
+    // 🔋 低電力モード切替
+    setLowPowerMode(on) {
+      this.lowPowerMode = !!on;
+      if (this.lowPowerMode) {
+        this.particles.length = 0;
+        if (this.floatTexts.length > 4) this.floatTexts.length = 4;
+      }
+      this.saveNow();
+      if (this.cb.onLowPowerChange) this.cb.onLowPowerChange(this.lowPowerMode);
+    }
+
+    toggleLowPowerMode() {
+      this.setLowPowerMode(!this.lowPowerMode);
+      return this.lowPowerMode;
+    }
+
+    // 🖥️ 全5サーバーの参加者一覧を生成（オンライン実プレイヤー＋NPC名簿）
+    _ensureServerRoster(serverId, seedIdx) {
+      if (this.serverNpcRosters[serverId]) return this.serverNpcRosters[serverId];
+      const counts = [14, 16, 12, 18, 15];
+      const n = counts[seedIdx % counts.length] || 14;
+      const poolClasses = ['basic', 'flame', 'double', 'scout', 'spammer', 'side', 'grinder', 'freezer', 'double_flame', 'shredder', 'triway', 'hitman', 'spiker', 'buckshot', 'thunder', 'storm', 'gunner', 'blaster', 'powerhouse', 'tundra'];
+      const arr = [];
+      for (let i = 0; i < n; i++) {
+        const lv = Math.max(5, Math.min(180, Math.floor(12 + ((seedIdx * 37 + i * 29) % 145))));
+        arr.push({
+          id: `${serverId}_npc_${i}`,
+          name: BOT_NAMES[(seedIdx * 5 + i * 3) % BOT_NAMES.length] + ((seedIdx * 17 + i * 11) % 100),
+          level: lv,
+          classId: poolClasses[(seedIdx * 7 + i * 5) % poolClasses.length],
+          isNpc: true,
+          isPlayer: false
+        });
+      }
+      arr.sort((a, b) => b.level - a.level);
+      this.serverNpcRosters[serverId] = arr;
+      return arr;
+    }
+
+    buildServerListView(remoteServersMap) {
+      const servers = TG.SERVER_LIST || [
+        { id: 'sv1', code: 'd1c4', flag: '🇸🇬', name: 'Server 1' },
+        { id: 'sv2', code: 'a8f2', flag: '🇸🇬', name: 'Server 2' },
+        { id: 'sv3', code: 'c5e9', flag: '🇸🇬', name: 'Server 3' },
+        { id: 'sv4', code: 'b3d7', flag: '🇸🇬', name: 'Server 4' },
+        { id: 'sv5', code: 'e9a1', flag: '🇸🇬', name: 'Server 5' }
+      ];
+      const curRoom = this.onlineConfig.room || 'sv1';
+      return servers.map((sv, idx) => {
+        const isCurrent = sv.id === curRoom;
+        const realList = (remoteServersMap && Array.isArray(remoteServersMap[sv.id])) ? remoteServersMap[sv.id] : [];
+        let members = [];
+        let realCount = 0;
+        let npcCount = 0;
+
+        if (isCurrent) {
+          const lb = this.getLeaderboard();
+          members = lb.map((t) => ({
+            id: t.id,
+            name: t.name,
+            level: t.level || 1,
+            classId: t.classId || 'basic',
+            isNpc: !t.isPlayer && !t.isRemotePlayer,
+            isPlayer: !!t.isPlayer,
+            isRemotePlayer: !!t.isRemotePlayer
+          }));
+          realCount = members.filter((m) => !m.isNpc).length;
+          npcCount = members.filter((m) => m.isNpc).length;
+        } else {
+          const reals = realList.map((r) => ({
+            id: r.id,
+            name: r.name,
+            level: r.level || 1,
+            classId: r.classId || 'basic',
+            isNpc: false,
+            isPlayer: false,
+            isRemotePlayer: true
+          }));
+          realCount = reals.length;
+          const npcBase = this._ensureServerRoster(sv.id, idx);
+          const npcAvail = Math.max(0, MAX_PARTICIPANTS - realCount);
+          const npcs = npcBase.slice(0, npcAvail);
+          npcCount = npcs.length;
+          members = [...reals, ...npcs].slice(0, MAX_PARTICIPANTS);
+          members.sort((a, b) => b.level - a.level);
+        }
+
+        const totalLevel = members.reduce((acc, m) => acc + (m.level || 1), 0);
+        const topLevel = members.length > 0 ? members[0].level : 1;
+        const isFullBlocked = realCount >= MAX_PARTICIPANTS;
+        return {
+          ...sv,
+          isCurrent,
+          members,
+          totalCount: members.length,
+          maxCount: MAX_PARTICIPANTS,
+          realCount,
+          npcCount,
+          totalLevel,
+          topLevel,
+          isFullBlocked
+        };
+      });
+    }
+
+    // 🖥️ サーバーホップ実行（実プレイヤー20人で満員なら入室不可、NPCがいる場合はNPCを1人消して入室！）
+    hopToServer(serverId, serverInfo) {
+      const validRooms = (TG.SERVER_LIST || []).map((s) => s.id);
+      if (!validRooms.includes(serverId)) return { ok: false, msg: '無効なサーバーです。' };
+      if ((this.onlineConfig.room || 'sv1') === serverId) {
+        return { ok: false, msg: 'すでにこのサーバーに接続中です！' };
+      }
+      const realCount = serverInfo ? (serverInfo.realCount || 0) : 0;
+      const npcCount = serverInfo ? (serverInfo.npcCount || 0) : 0;
+      if (realCount >= MAX_PARTICIPANTS) {
+        return { ok: false, msg: '🚫 サーバーが満員 (20/20) のため参加できません！' };
+      }
+
+      const replacedNpc = (realCount + npcCount >= MAX_PARTICIPANTS) && npcCount > 0;
+      this.onlineConfig.room = serverId;
+      if (this.online) {
+        this.online.setConfig({
+          enabled: this.onlineConfig.enabled,
+          room: serverId,
+          playerName: this.onlineConfig.playerName
+        });
+      }
+
+      // 移動先サーバーの戦場へ切替（NPCがいる場合は1人消して枠を空けて入室！）
+      this.bots = [];
+      this.bullets = [];
+      const targetNpc = Math.max(0, Math.min(MAX_PARTICIPANTS - 1 - realCount, (npcCount > 0 ? (replacedNpc ? npcCount - 1 : npcCount) : MAX_PARTICIPANTS - 1)));
+      const roster = this._ensureServerRoster(serverId, validRooms.indexOf(serverId));
+      for (let i = 0; i < targetNpc; i++) {
+        this._spawnBot(i);
+        const bt = this.bots[this.bots.length - 1];
+        if (bt && roster[i]) {
+          bt.name = roster[i].name;
+          bt.classId = TG.TANK_CLASSES[roster[i].classId] ? roster[i].classId : 'basic';
+          bt.level = roster[i].level;
+          bt.totalXp = TG.totalXpForLevel(bt.level);
+          this._recalcTankStats(bt, true);
+        }
+      }
+      this.saveNow();
+      if (this.cb.onSound) this.cb.onSound('evolve');
+      if (this.cb.onHudUpdate) this.cb.onHudUpdate();
+      const svCode = (serverInfo && serverInfo.code) || serverId;
+      return {
+        ok: true,
+        replacedNpc,
+        msg: replacedNpc
+          ? `🖥️ サーバー [${svCode}] へ移動しました！（NPCを1人削除して入室）`
+          : `🖥️ サーバー [${svCode}] へ移動しました！`
+      };
     }
 
     setVolume(v) {
@@ -1684,15 +1876,26 @@
       const inBarrier = t.isPlayer ? this.isPlayerInBarrier() : (t.barrierTimer > 0);
       const sc = t.scale || 1.0;
 
-      // v2.1.5 射撃クラスで後ろにブロック発射口がついているタンクは、後ろのブロックだけ発射速度を1/4にする！
+      // v2.1.6 射撃クラスで後ろ（または横）にブロック発射口がついているタンクは、後ろのブロックだけ確実に発射速度1/4！
       const hasNormalBarrel = cls.barrels.some((x) => !x.isTrapBlock);
-      if (hasNormalBarrel) {
+      const isRearTrapBarrel = (b) => {
+        if (!hasNormalBarrel || !b.isTrapBlock) return false;
+        const normDeg = (((b.angleDeg || 0) % 360) + 540) % 360 - 180;
+        return Math.abs(normDeg) >= 85;
+      };
+      const hasRearTrap = cls.barrels.some(isRearTrapBarrel);
+      let allowRearTrap = true;
+      if (hasRearTrap) {
         t._rearTrapCycle = (t._rearTrapCycle || 0) + 1;
+        // 主砲4回につき1回（4, 8, 12回目...）かつ独立4倍クールダウン経過後のみ発射！
+        allowRearTrap = (t._rearTrapCycle % 4 === 0) && ((t.rearTrapTimer || 0) <= 0);
+        if (allowRearTrap) {
+          t.rearTrapTimer = baseCooldown * 3.85;
+        }
       }
-      const allowRearTrap = !hasNormalBarrel || (((t._rearTrapCycle - 1) % 4) === 0);
 
       cls.barrels.forEach((b) => {
-        if (hasNormalBarrel && b.isTrapBlock && Math.abs(b.angleDeg) >= 110 && !allowRearTrap) {
+        if (isRearTrapBarrel(b) && !allowRearTrap) {
           return;
         }
         const pellets = b.pellets || 1;
@@ -1792,6 +1995,7 @@
     }
 
     _spawnBurst(x, y, color, count) {
+      if (this.lowPowerMode) return;
       if (this.particles.length >= 40) return;
       const n = Math.min(count, 42 - this.particles.length);
       for (let i = 0; i < n; i++) {
@@ -1805,7 +2009,8 @@
     }
 
     _addFloat(x, y, text, color) {
-      if (this.floatTexts.length >= 14) this.floatTexts.shift();
+      const cap = this.lowPowerMode ? 4 : 14;
+      if (this.floatTexts.length >= cap) this.floatTexts.shift();
       this.floatTexts.push({ x, y, text, color: color || '#ffffff', life: 1.0 });
     }
 
@@ -1918,6 +2123,7 @@
       if (t.combatTimer > 0) t.combatTimer = Math.max(0, t.combatTimer - dt);
       if (t.slowTimer > 0) t.slowTimer = Math.max(0, t.slowTimer - dt);
       if (t.reloadTimer > 0) t.reloadTimer -= dt;
+      if (t.rearTrapTimer > 0) t.rearTrapTimer = Math.max(0, t.rearTrapTimer - dt);
       if (t.recoilKick > 0) t.recoilKick = Math.max(0, t.recoilKick - dt * 28);
       if (t.hitFlash > 0) t.hitFlash -= dt;
 
@@ -2904,8 +3110,8 @@
       ctx.fillStyle = isDark ? '#181a20' : '#cbd5e1';
       ctx.fillRect(0, 0, w, h);
 
-      // ===== 空中ガラスロビー：まず下に広がるリアルタイム戦場の中央を透かして描画！ =====
-      if (!showArenaWorld) {
+      // ===== 空中ガラスロビー：まず下に広がるリアルタイム戦場の中央を透かして描画！（低電力モード時は省エネ省略） =====
+      if (!showArenaWorld && !this.lowPowerMode) {
         const bgZoom = 0.38;
         const bgCamX = ARENA_W * 0.5 + (this.cam.x - LOBBY_CX) * 0.65;
         const bgCamY = ARENA_H * 0.5 + (this.cam.y - LOBBY_CY) * 0.65;

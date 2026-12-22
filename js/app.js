@@ -142,12 +142,18 @@
       btnCloseSkinShop: document.getElementById('btnCloseSkinShop'),
       settingsModal: document.getElementById('settingsModal'),
       btnSettingsTheme: document.getElementById('btnSettingsTheme'),
+      btnSettingsLowPower: document.getElementById('btnSettingsLowPower'),
       valVolPct: document.getElementById('valVolPct'),
       inputVolume: document.getElementById('inputVolume'),
       btnToggleOnline: document.getElementById('btnToggleOnline'),
+      btnSettingsServerHop: document.getElementById('btnSettingsServerHop'),
       inputOnlineName: document.getElementById('inputOnlineName'),
-      inputOnlineRoom: document.getElementById('inputOnlineRoom'),
       valOnlineStatus: document.getElementById('valOnlineStatus'),
+      serverHopModal: document.getElementById('serverHopModal'),
+      serverHopMsg: document.getElementById('serverHopMsg'),
+      serverHopList: document.getElementById('serverHopList'),
+      btnRefreshServers: document.getElementById('btnRefreshServers'),
+      btnCloseServerHop: document.getElementById('btnCloseServerHop'),
       saveStatus: document.getElementById('saveStatus'),
       btnQuickSave: document.getElementById('btnQuickSave'),
       btnQuickLoad: document.getElementById('btnQuickLoad'),
@@ -248,6 +254,12 @@
       if (dom.btnSettingsTheme) {
         dom.btnSettingsTheme.textContent = isLight ? '☀️ ライトモード' : '🌙 ダークモード';
       }
+    }
+
+    function updateLowPowerBtn(on) {
+      if (!dom.btnSettingsLowPower) return;
+      dom.btnSettingsLowPower.textContent = on ? '🔋 ON (省エネ)' : 'OFF';
+      dom.btnSettingsLowPower.className = 'btn ' + (on ? 'btn-play' : 'btn-sec');
     }
 
     function updateVolumeUI(vol) {
@@ -1125,6 +1137,7 @@
     engine = new TG.TankGameEngine(document.getElementById('gameCanvas'), {
       onSound: (k) => sfx.play(k),
       onThemeChange: (th) => updateThemeBtn(th),
+      onLowPowerChange: (on) => updateLowPowerBtn(on),
       onVolumeChange: (v) => updateVolumeUI(v),
       onOnlineStatus: (st, txt) => {
         if (dom.valOnlineStatus) dom.valOnlineStatus.textContent = txt || 'オフライン';
@@ -1190,6 +1203,12 @@
           sfx.play('click');
           renderUpgradeShop();
           if (dom.upgradeShopModal) dom.upgradeShopModal.classList.remove('hidden');
+          return;
+        }
+        if (zoneId === 'server_hop') {
+          dom.lobbyZoneModal.classList.add('hidden');
+          sfx.play('click');
+          openServerHopModal();
           return;
         }
         const z = (TG.LOBBY_ZONES || []).find((x) => x.id === zoneId);
@@ -1449,13 +1468,131 @@
     dom.btnRoll1.addEventListener('click', () => renderSkinShopModal(engine.rollSkinGacha(1)));
     dom.btnRoll5.addEventListener('click', () => renderSkinShopModal(engine.rollSkinGacha(5)));
 
+    // 🖥️ サーバーホップ画面描画（全5サーバー・スクロール対応・画像準拠！）
+    function renderServerHopCards(remoteMap, msg) {
+      if (!engine || !dom.serverHopList) return;
+      if (dom.serverHopMsg && msg) dom.serverHopMsg.textContent = msg;
+      const list = engine.buildServerListView(remoteMap);
+      dom.serverHopList.innerHTML = '';
+
+      list.forEach((sv) => {
+        const card = document.createElement('div');
+        card.className = 'tg-sv-card' + (sv.isCurrent ? ' current' : '');
+
+        const head = document.createElement('div');
+        head.className = 'tg-sv-head';
+
+        const pills = document.createElement('div');
+        pills.className = 'tg-sv-pills';
+        pills.innerHTML = `
+          <span class="tg-sv-pill">👥 ${sv.totalCount}/${sv.maxCount}</span>
+          <span class="tg-sv-pill">${sv.flag}</span>
+          <span class="tg-sv-pill">🎯 ${fmtShort(sv.topLevel)}</span>
+          <span class="tg-sv-pill">⭐ ${fmtShort(sv.totalLevel)}</span>
+          <span class="tg-sv-pill">ℹ️ ${sv.code}</span>`;
+
+        const joinBtn = document.createElement('button');
+        joinBtn.className = 'tg-sv-join-btn' + (sv.isCurrent ? ' current' : (sv.isFullBlocked ? ' full' : ''));
+        if (sv.isCurrent) {
+          joinBtn.disabled = true;
+          joinBtn.textContent = '✅ 接続中';
+        } else if (sv.isFullBlocked) {
+          joinBtn.disabled = true;
+          joinBtn.textContent = '🚫 満員 (20/20)';
+        } else {
+          joinBtn.textContent = '▶ 参加する';
+          joinBtn.addEventListener('click', () => {
+            sfx.play('click');
+            const res = engine.hopToServer(sv.id, sv);
+            if (dom.serverHopMsg) dom.serverHopMsg.textContent = res.msg;
+            if (res.ok) {
+              lastLbSig = '';
+              renderLeaderboard();
+              renderHud();
+              renderServerHopCards(remoteMap, res.msg);
+            }
+          });
+        }
+        head.appendChild(pills);
+        head.appendChild(joinBtn);
+        card.appendChild(head);
+
+        const grid = document.createElement('div');
+        grid.className = 'tg-sv-grid';
+        sv.members.forEach((m) => {
+          const pEl = document.createElement('div');
+          pEl.className = 'tg-sv-player' + (m.isPlayer ? ' me' : '');
+          const info = document.createElement('div');
+          info.className = 'tg-sv-pinfo';
+          const tagHtml = m.isPlayer
+            ? '<span class="tg-sv-ptag online">YOU</span>'
+            : (m.isRemotePlayer ? '<span class="tg-sv-ptag online">ONLINE</span>' : '<span class="tg-sv-ptag">NPC</span>');
+          info.innerHTML = `<div class="tg-sv-pname">${m.name}</div><div class="tg-sv-plv">⭐ ${m.level} ${tagHtml}</div>`;
+          pEl.appendChild(info);
+
+          const cls = TG.TANK_CLASSES[m.classId] || TG.TANK_CLASSES.basic;
+          const iconUrl = getLbTankIconUrl(cls);
+          if (iconUrl) {
+            const img = document.createElement('img');
+            img.className = 'tg-sv-ptank';
+            img.src = iconUrl;
+            img.alt = cls.name || '';
+            pEl.appendChild(img);
+          } else {
+            const cv = document.createElement('canvas');
+            cv.className = 'tg-sv-ptank';
+            cv.width = 34; cv.height = 34;
+            drawTankPreview(cv, cls);
+            pEl.appendChild(cv);
+          }
+          grid.appendChild(pEl);
+        });
+        card.appendChild(grid);
+        dom.serverHopList.appendChild(card);
+      });
+    }
+
+    function openServerHopModal() {
+      if (!engine || !dom.serverHopModal) return;
+      dom.serverHopModal.classList.remove('hidden');
+      renderServerHopCards(null, '全5サーバー一覧を読み込み中...');
+      if (engine.online && engine.online.enabled && engine.online.fetchAllServers) {
+        engine.online.fetchAllServers().then((remoteMap) => {
+          renderServerHopCards(remoteMap, '参加したいサーバーを選んで「▶ 参加する」を押してください（実プレイヤー20人で満員／NPC枠がある場合はNPCを1人消して入室）。');
+        });
+      } else {
+        renderServerHopCards(null, '参加したいサーバーを選んで「▶ 参加する」を押してください（オンラインONで他プレイヤーもリアルタイム表示！）。');
+      }
+    }
+
     dom.btnOpenSettings.addEventListener('click', () => {
       updateThemeBtn(engine.bgTheme);
+      updateLowPowerBtn(engine.lowPowerMode);
       updateVolumeUI(engine.volume);
+      if (dom.inputOnlineName) dom.inputOnlineName.value = (engine.onlineConfig && engine.onlineConfig.playerName) || 'Player';
       dom.settingsModal.classList.remove('hidden');
     });
     dom.btnCloseSettings.addEventListener('click', () => dom.settingsModal.classList.add('hidden'));
     dom.btnSettingsTheme.addEventListener('click', () => engine.toggleBgTheme());
+    if (dom.btnSettingsLowPower) {
+      dom.btnSettingsLowPower.addEventListener('click', () => {
+        sfx.play('click');
+        engine.toggleLowPowerMode();
+      });
+    }
+    if (dom.btnSettingsServerHop) {
+      dom.btnSettingsServerHop.addEventListener('click', () => {
+        sfx.play('click');
+        dom.settingsModal.classList.add('hidden');
+        openServerHopModal();
+      });
+    }
+    if (dom.btnCloseServerHop) {
+      dom.btnCloseServerHop.addEventListener('click', () => dom.serverHopModal.classList.add('hidden'));
+    }
+    if (dom.btnRefreshServers) {
+      dom.btnRefreshServers.addEventListener('click', () => { sfx.play('click'); openServerHopModal(); });
+    }
     dom.inputVolume.addEventListener('input', (e) => engine.setVolume(Number(e.target.value) / 100));
     if (dom.btnToggleOnline) {
       dom.btnToggleOnline.addEventListener('click', () => {
@@ -1463,23 +1600,22 @@
         engine.setOnlineConfig({
           enabled: nextOn,
           playerName: dom.inputOnlineName ? dom.inputOnlineName.value : 'Player',
-          room: dom.inputOnlineRoom ? dom.inputOnlineRoom.value : 'main'
+          room: (engine.onlineConfig && engine.onlineConfig.room) || 'sv1'
         });
         dom.btnToggleOnline.textContent = nextOn ? '🌐 オンライン ON' : 'オフライン';
         dom.btnToggleOnline.className = 'btn ' + (nextOn ? 'btn-play' : 'btn-sec');
       });
     }
-    const syncOnlineInputs = () => {
-      if (engine.onlineConfig && engine.onlineConfig.enabled) {
-        engine.setOnlineConfig({
-          enabled: true,
-          playerName: dom.inputOnlineName ? dom.inputOnlineName.value : 'Player',
-          room: dom.inputOnlineRoom ? dom.inputOnlineRoom.value : 'main'
-        });
-      }
-    };
-    if (dom.inputOnlineName) dom.inputOnlineName.addEventListener('change', syncOnlineInputs);
-    if (dom.inputOnlineRoom) dom.inputOnlineRoom.addEventListener('change', syncOnlineInputs);
+    // ✏️ プレイヤー名は入力と同時に即座に反映！
+    if (dom.inputOnlineName) {
+      const applyNameNow = () => {
+        engine.setPlayerName(dom.inputOnlineName.value);
+        lastLbSig = '';
+        renderLeaderboard();
+      };
+      dom.inputOnlineName.addEventListener('input', applyNameNow);
+      dom.inputOnlineName.addEventListener('change', applyNameNow);
+    }
 
     dom.btnQuickSave.addEventListener('click', () => {
       engine.saveNow();
@@ -1677,14 +1813,21 @@
 
     let lastTime = performance.now();
     let lbAccum = 0;
+    let lowPowerSkip = false;
     function loop(now) {
       const dt = Math.min(0.04, Math.max(0, (now - lastTime) / 1000));
       lastTime = now;
       engine.update(dt);
-      engine.render();
+      if (engine.lowPowerMode) {
+        lowPowerSkip = !lowPowerSkip;
+        if (!lowPowerSkip) engine.render();
+      } else {
+        engine.render();
+      }
       renderLiveOverlays(dt);
       lbAccum += dt;
-      if (lbAccum >= 0.85) {
+      const lbInterval = engine.lowPowerMode ? 1.5 : 0.85;
+      if (lbAccum >= lbInterval) {
         lbAccum = 0;
         renderLeaderboard();
         const gc = engine.getClaimableGiftCount();

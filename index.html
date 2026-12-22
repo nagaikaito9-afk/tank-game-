@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>🛡️ タンクゲーム! (Tank Game!) v2.1.5</title>
+  <title>🛡️ タンクゲーム! (Tank Game!) v2.1.6</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -227,16 +227,23 @@
             <button id="btnSettingsTheme" class="btn btn-play">🌙 ダークモード</button>
           </div>
           <div class="tg-rs-row">
+            <span>🔋 低電力モード</span>
+            <button id="btnSettingsLowPower" class="btn btn-sec">OFF</button>
+          </div>
+          <div class="tg-rs-row">
             <span>効果音 音量 (<strong id="valVolPct">60%</strong>)</span>
             <input id="inputVolume" type="range" min="0" max="100" value="60" style="width:140px; cursor:pointer;">
           </div>
           <div class="tg-rs-row">
-            <span>🌐 オンライン (Firebase)</span>
-            <button id="btnToggleOnline" class="btn btn-sec">オフライン</button>
+            <span>🌐 オンライン (匿名認証)</span>
+            <div style="display:flex; gap:6px;">
+              <button id="btnToggleOnline" class="btn btn-sec">オフライン</button>
+              <button id="btnSettingsServerHop" class="btn btn-play" style="background:linear-gradient(180deg,#38bdf8,#0284c7);">🖥️ サーバー</button>
+            </div>
           </div>
-          <div class="tg-rs-row" style="gap:6px;">
-            <input id="inputOnlineName" type="text" maxlength="16" placeholder="プレイヤー名" value="Player" style="flex:1; padding:5px 8px; border-radius:8px; border:2px solid #94a3b8; font-weight:800;">
-            <input id="inputOnlineRoom" type="text" maxlength="20" placeholder="ルーム名" value="main" style="width:105px; padding:5px 8px; border-radius:8px; border:2px solid #94a3b8; font-weight:800;">
+          <div class="tg-rs-row" style="gap:8px;">
+            <span style="white-space:nowrap;">名前</span>
+            <input id="inputOnlineName" type="text" maxlength="16" placeholder="プレイヤー名（即座に反映）" value="Player" style="flex:1; padding:6px 10px; border-radius:8px; border:2px solid #94a3b8; font-weight:800;">
           </div>
           <div id="valOnlineStatus" class="tg-rs-cap" style="background:#f0f9ff; border-color:#7dd3fc;">オフライン（オンラインONで他プレイヤーと同期！）</div>
           <div id="saveStatus" class="tg-rs-cap">現在のデータをセーブ／ロードできます。</div>
@@ -248,6 +255,19 @@
             <input id="fileImportInput" type="file" accept=".json,application/json" class="hidden">
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- 🖥️ サーバーホップモーダル（v2.1.6 画像準拠・全5サーバー・スクロール対応・満員制御＋NPC枠置換） -->
+    <div id="serverHopModal" class="death-overlay hidden">
+      <div class="tg-modal-window index-win" style="max-width:860px;">
+        <div class="tg-modal-top">
+          <div class="tg-modal-title-pill" style="background:linear-gradient(180deg,#38bdf8,#0284c7);">🖥️ サーバーホップ (全5サーバー)</div>
+          <button id="btnRefreshServers" class="btn btn-play" style="padding:5px 12px; font-size:0.8rem;">🔄 更新</button>
+          <button id="btnCloseServerHop" class="tg-close-x">✕</button>
+        </div>
+        <div id="serverHopMsg" class="tg-rs-cap" style="margin:6px 0 8px;">参加したいサーバーを選んで「▶ 参加する」を押してください（実プレイヤー20人で満員／NPC枠がある場合はNPCを1人消して入室）。</div>
+        <div id="serverHopList" class="tg-sv-list"></div>
       </div>
     </div>
 
