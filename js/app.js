@@ -436,7 +436,7 @@
       drawTankPreview(dc, det);
       head.appendChild(dc);
       const hi = document.createElement('div');
-      const unlockTxt = det.shopUnlock ? ' / 🛒 タンクショップ解放' : (det.questUnlock ? ' / 📋 クエスト解放' : (det.spinUnlock ? ' / 🎡 スピン0.1%' : (det.chestUnlock ? ' / 🧰 宝箱限定' : (det.rankUnlock ? ` / 🛡️ ランク${det.rankUnlock}解放` : ''))));
+      const unlockTxt = det.shopUnlock ? ' / 🛒 タンクショップ解放' : (det.questUnlock ? ' / 📋 クエスト解放' : (det.spinUnlock ? ' / 🎡 スピン0.1%' : (det.chestUnlock ? ' / 🧰 宝箱 [エキゾチック]' : (det.rankUnlock ? ` / 🛡️ ランク${det.rankUnlock}解放` : ''))));
       hi.innerHTML = `<h3 style="font-size:1.1rem;">${det.name}</h3><small style="color:#0284c7; font-weight:900;">カテゴリ: ${det.category} / 必要Lv.${det.reqLv}${unlockTxt}</small>`;
       head.appendChild(hi);
       dom.indexDetail.appendChild(head);
@@ -558,8 +558,8 @@
         chestCard.innerHTML = `
           <div style="font-size:2.4rem; line-height:1.1;">🧰</div>
           <strong>宝箱 × ${engine.ownedChests}</strong>
-          <span class="tg-shop-rar" style="background:#a855f7; color:#fff; border-color:#0f172a;">❄️40% / ⚡28% / ⚡20% / 🔥12%</span>
-          <p>Blizzard(40%) / Whiplash(28%) / Volt(20%) / Flareback(12%) が出現！</p>`;
+          <span class="tg-shop-rar" style="background:#a855f7; color:#fff; border-color:#0f172a;">✨ 全8種 エキゾチック</span>
+          <p>Blizzard / Whiplash / Volt / Hover / Bomber / Flareback / Turtle / Leopard が出現！</p>`;
         const openBtn = document.createElement('button');
         openBtn.className = 'btn btn-play';
         openBtn.style.background = 'linear-gradient(180deg,#c084fc,#9333ea)';

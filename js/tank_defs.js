@@ -253,8 +253,8 @@
       reloadMul: 0.23, spdMul: 0.78,
       barrels: [
         { angleDeg:    0, offsetY: 0, len: 44, width: 24, shape: 'white', spread: 28, dmgMul: 0.44, spdMul: 1.24, sizeMul: 1.38, isFlame: true, isIce: true },
-        { angleDeg:  130, offsetY: 0, len: 44, width: 24, shape: 'white', spread: 28, dmgMul: 0.44, spdMul: 1.24, sizeMul: 1.38, isFlame: true, isIce: true },
-        { angleDeg: -130, offsetY: 0, len: 44, width: 24, shape: 'white', spread: 28, dmgMul: 0.44, spdMul: 1.24, sizeMul: 1.38, isFlame: true, isIce: true }
+        { angleDeg:  120, offsetY: 0, len: 44, width: 24, shape: 'white', spread: 28, dmgMul: 0.44, spdMul: 1.24, sizeMul: 1.38, isFlame: true, isIce: true },
+        { angleDeg: -120, offsetY: 0, len: 44, width: 24, shape: 'white', spread: 28, dmgMul: 0.44, spdMul: 1.24, sizeMul: 1.38, isFlame: true, isIce: true }
       ]
     },
     shredder: {
@@ -1223,10 +1223,11 @@
     },
     plower: {
       id: 'plower', name: 'Plower', tier: 5, reqLv: 80, category: '近接', color: '#ef4444',
-      desc: '前面の巨大鉄製ブルドーザーブレード＋後方ブースター突撃！（弾ダメ1固定・速4/体3.5/体当3.5）',
-      trait: '🚜 前面重プラウ装甲＆後方反動加速（弾ダメ1固定）',
+      shopUnlock: 'plower',
+      desc: '【タンクショップ1💎解放】前面の巨大鉄製ブルドーザーブレード＋後方ブースター突撃！（弾ダメ1固定・速4/体3.5/体当3.5）Lv.130でDozer / Cometへ進化！',
+      trait: '🚜 ショップ1💎解放・前面重プラウ＆後方反動加速',
       ratings: { dmg: 20, rate: 64, spd: 80, hp: 70, recoil: 92 },
-      next: [],
+      next: ['dozer', 'comet'],
       isGrinder: true,
       grinderStyle: 'plower',
       fixedBulletDmg: 1,
@@ -1236,6 +1237,26 @@
       barrels: [
         { angleDeg:  150, offsetY: 0, len: 30, width: 14, dmgMul: 1.0, spdMul: 0.96, sizeMul: 0.84, recoilMul: 6.4 },
         { angleDeg: -150, offsetY: 0, len: 30, width: 14, dmgMul: 1.0, spdMul: 0.96, sizeMul: 0.84, recoilMul: 6.4 }
+      ]
+    },
+    dozer: {
+      id: 'dozer', name: 'Dozer', tier: 6, reqLv: 130, category: 'ユニーク', color: '#ef4444',
+      questUnlock: 'dozer',
+      desc: '【クエスト解放】Plowerで200体撃破で解放！超極厚の重ブルドーザー装甲＋4門ブースターで敵を粉砕する究極重戦車！',
+      trait: '🚜👑 クエスト解放・究極重ブルドーザー（弾ダメ1固定）',
+      ratings: { dmg: 20, rate: 72, spd: 96, hp: 96, recoil: 98 },
+      next: [],
+      isGrinder: true,
+      grinderStyle: 'plower',
+      fixedBulletDmg: 1,
+      bodyDmgMul: 3.30,
+      maxHpMul: 3.25,
+      reloadMul: 0.72, spdMul: 1.02,
+      barrels: [
+        { angleDeg:  135, offsetY: -4, len: 32, width: 14, dmgMul: 1.0, spdMul: 0.98, sizeMul: 0.84, recoilMul: 5.2 },
+        { angleDeg:  158, offsetY:  4, len: 34, width: 14, dmgMul: 1.0, spdMul: 0.98, sizeMul: 0.84, recoilMul: 5.2 },
+        { angleDeg: -135, offsetY:  4, len: 32, width: 14, dmgMul: 1.0, spdMul: 0.98, sizeMul: 0.84, recoilMul: 5.2 },
+        { angleDeg: -158, offsetY: -4, len: 34, width: 14, dmgMul: 1.0, spdMul: 0.98, sizeMul: 0.84, recoilMul: 5.2 }
       ]
     },
     turbine: {
@@ -1301,7 +1322,7 @@
       desc: 'Guardianの超推進進化！前方1門＋右下2門＋左下2門の計4門ロケット噴射で戦場を音速疾走！Lv.80でPhoenixへ進化！',
       trait: '🚀 前1門＋後方4門ロケットブースター',
       ratings: { dmg: 84, rate: 72, spd: 96, hp: 70, recoil: 100 },
-      next: ['phoenix'],
+      next: ['phoenix', 'bomber'],
       maxHpMul: 1.18,
       reloadMul: 0.88, spdMul: 1.12,
       barrels: [
@@ -1310,6 +1331,45 @@
         { angleDeg:  154, offsetY:  4, len: 34, width: 13, dmgMul: 0.46, spdMul: 0.98, sizeMul: 0.82, recoilMul: 5.5 },
         { angleDeg: -132, offsetY:  4, len: 32, width: 13, dmgMul: 0.44, spdMul: 0.98, sizeMul: 0.82, recoilMul: 5.5 },
         { angleDeg: -154, offsetY: -4, len: 34, width: 13, dmgMul: 0.46, spdMul: 0.98, sizeMul: 0.82, recoilMul: 5.5 }
+      ]
+    },
+    bomber: {
+      id: 'bomber', name: 'Bomber', tier: 5, reqLv: 110, category: 'ユニーク', color: '#c084fc',
+      chestUnlock: 'bomber',
+      rarity: 'エキゾチック',
+      armorStyle: 'blast',
+      desc: '【宝箱・エキゾチック】Rocket進化！前方重砲＋後方4門スパイカー推進でブロックを撒きながら突撃！Lv.130でCometへ進化！',
+      trait: '🧰💥 エキゾチック・ロケット×後方4門スパイカー',
+      ratings: { dmg: 92, rate: 74, spd: 94, hp: 82, recoil: 96 },
+      next: ['comet'],
+      trapLife: 7.0,
+      maxHpMul: 1.32,
+      reloadMul: 0.84, spdMul: 1.10,
+      barrels: [
+        { angleDeg:    0, offsetY:  0, len: 48, width: 19, shape: 'collar', dmgMul: 1.24, spdMul: 1.18, sizeMul: 1.06, recoilMul: 2.0 },
+        { angleDeg:  134, offsetY:  0, len: 34, width: 16, shape: 'trap', isTrapBlock: true, dmgMul: 0.62, spdMul: 0.74, sizeMul: 1.14, recoilMul: 4.5 },
+        { angleDeg:  158, offsetY:  0, len: 36, width: 16, shape: 'trap', isTrapBlock: true, dmgMul: 0.66, spdMul: 0.74, sizeMul: 1.16, recoilMul: 4.5 },
+        { angleDeg: -134, offsetY:  0, len: 34, width: 16, shape: 'trap', isTrapBlock: true, dmgMul: 0.62, spdMul: 0.74, sizeMul: 1.14, recoilMul: 4.5 },
+        { angleDeg: -158, offsetY:  0, len: 36, width: 16, shape: 'trap', isTrapBlock: true, dmgMul: 0.66, spdMul: 0.74, sizeMul: 1.16, recoilMul: 4.5 }
+      ]
+    },
+    comet: {
+      id: 'comet', name: 'Comet', tier: 6, reqLv: 130, category: 'ユニーク', color: '#38bdf8',
+      questUnlock: 'comet',
+      armorStyle: 'blast',
+      desc: '【クエスト解放】ロケットでロケットまたはCometを75体撃破で解放！前方2連重砲＋後方4門爆速ブースターの彗星戦車！',
+      trait: '☄️🚀 クエスト解放・2連砲＆4門彗星ブースター',
+      ratings: { dmg: 96, rate: 78, spd: 100, hp: 88, recoil: 100 },
+      next: [],
+      maxHpMul: 1.40,
+      reloadMul: 0.78, spdMul: 1.18,
+      barrels: [
+        { angleDeg:    0, offsetY: -8, len: 50, width: 16, shape: 'collar', dmgMul: 0.94, spdMul: 1.24, sizeMul: 1.00, recoilMul: 1.6 },
+        { angleDeg:    0, offsetY:  8, len: 44, width: 14, shape: 'collar', dmgMul: 0.84, spdMul: 1.22, sizeMul: 0.94, recoilMul: 1.4 },
+        { angleDeg:  132, offsetY: -4, len: 34, width: 14, dmgMul: 0.48, spdMul: 1.02, sizeMul: 0.84, recoilMul: 6.2 },
+        { angleDeg:  156, offsetY:  4, len: 36, width: 14, dmgMul: 0.50, spdMul: 1.02, sizeMul: 0.84, recoilMul: 6.2 },
+        { angleDeg: -132, offsetY:  4, len: 34, width: 14, dmgMul: 0.48, spdMul: 1.02, sizeMul: 0.84, recoilMul: 6.2 },
+        { angleDeg: -156, offsetY: -4, len: 36, width: 14, dmgMul: 0.50, spdMul: 1.02, sizeMul: 0.84, recoilMul: 6.2 }
       ]
     },
     phoenix: {
@@ -1369,15 +1429,31 @@
     },
     side_orbitron: {
       id: 'side_orbitron', name: 'Orbitron', tier: 5, reqLv: 80, category: '射撃', color: '#ef4444',
-      desc: 'Orbitron Jrの上位！右上・左上の2門カラー砲身から、DNA二重螺旋のように内側へ交差しながら進むオービット弾を発射！',
-      trait: '🧬🪐 DNA内側交差オービット弾（2門）',
+      shopUnlock: 'side_orbitron',
+      desc: '【タンクショップ2💎解放】Orbitron Jrの上位！右上・左上の2門カラー砲身から、DNA二重螺旋のように内側へ交差しながら進むオービット弾を発射！',
+      trait: '💎🧬 ショップ2💎解放・DNA内側交差オービット弾',
       ratings: { dmg: 94, rate: 60, spd: 84, hp: 76, recoil: 88 },
-      next: ['tri_orbitron'],
+      next: ['tri_orbitron', 'hover'],
       maxHpMul: 1.28,
       reloadMul: 0.94, spdMul: 1.06,
       barrels: [
         { angleDeg: -28, offsetY: -6, len: 44, width: 17, shape: 'collar', dmgMul: 1.12, spdMul: 1.22, sizeMul: 1.08, recoilMul: 3.0, isCrossOrbit: true, crossSign: -1 },
         { angleDeg:  28, offsetY:  6, len: 44, width: 17, shape: 'collar', dmgMul: 1.12, spdMul: 1.22, sizeMul: 1.08, recoilMul: 3.0, isCrossOrbit: true, crossSign:  1 }
+      ]
+    },
+    hover: {
+      id: 'hover', name: 'Hover', tier: 6, reqLv: 110, category: 'ユニーク', color: '#c084fc',
+      chestUnlock: 'hover',
+      rarity: 'エキゾチック',
+      desc: '【宝箱・エキゾチック】Orbitron進化！漆黒＆蛍光ライム装甲の2門ホバーキャノンから超高速DNA交差弾を連射！',
+      trait: '🧰🛸 エキゾチック・蛍光ライム2門ホバー交差砲',
+      ratings: { dmg: 98, rate: 70, spd: 94, hp: 84, recoil: 84 },
+      next: [],
+      maxHpMul: 1.38,
+      reloadMul: 0.82, spdMul: 1.16,
+      barrels: [
+        { angleDeg: -24, offsetY: -12, len: 48, width: 18, shape: 'rail', dmgMul: 1.26, spdMul: 1.32, sizeMul: 1.12, recoilMul: 2.6, isCrossOrbit: true, crossSign: -1 },
+        { angleDeg:  24, offsetY:  12, len: 48, width: 18, shape: 'rail', dmgMul: 1.26, spdMul: 1.32, sizeMul: 1.12, recoilMul: 2.6, isCrossOrbit: true, crossSign:  1 }
       ]
     },
     tri_orbitron: {
@@ -1476,15 +1552,104 @@
     },
     triple: {
       id: 'triple', name: 'Triple', tier: 3, reqLv: 42, category: '射撃', color: '#ef4444',
-      desc: 'Triwayの集中火力型！前方へ平行に並ぶ3門砲身から高密度の3連弾を一点集中発射！',
+      desc: 'Triwayの集中火力型！前方へ平行に並ぶ3門砲身から高密度の3連弾を一点集中発射！Lv.80でQuadへ進化！',
       trait: '🔫 前方平行3連・一点集中火力',
       ratings: { dmg: 84, rate: 62, spd: 44, hp: 58, recoil: 66 },
-      next: [],
+      next: ['quad'],
       reloadMul: 1.04, spdMul: 0.85,
       barrels: [
         { angleDeg: 0, offsetY: -13, len: 35, width: 12, dmgMul: 0.56, spdMul: 1.02, sizeMul: 0.84 },
         { angleDeg: 0, offsetY:   0, len: 41, width: 13, dmgMul: 0.62, spdMul: 1.04, sizeMul: 0.88 },
         { angleDeg: 0, offsetY:  13, len: 35, width: 12, dmgMul: 0.56, spdMul: 1.02, sizeMul: 0.84 }
+      ]
+    },
+    quad: {
+      id: 'quad', name: 'Quad', tier: 4, reqLv: 80, category: '射撃', color: '#ef4444',
+      shopUnlock: 'quad',
+      desc: '【タンクショップ2💎解放】Triple進化！前方平行4門から圧倒的な面火力4連弾を放つ！Lv.130でOrchestra / Dionへ進化！',
+      trait: '💎🔫 ショップ2💎解放・前方平行4連集中火力',
+      ratings: { dmg: 90, rate: 64, spd: 43, hp: 66, recoil: 72 },
+      next: ['orchestra', 'dion'],
+      maxHpMul: 1.16,
+      reloadMul: 1.02, spdMul: 0.84,
+      barrels: [
+        { angleDeg: 0, offsetY: -15, len: 34, width: 11, dmgMul: 0.52, spdMul: 1.02, sizeMul: 0.82 },
+        { angleDeg: 0, offsetY:  -5, len: 41, width: 12, dmgMul: 0.58, spdMul: 1.04, sizeMul: 0.86 },
+        { angleDeg: 0, offsetY:   5, len: 41, width: 12, dmgMul: 0.58, spdMul: 1.04, sizeMul: 0.86 },
+        { angleDeg: 0, offsetY:  15, len: 34, width: 11, dmgMul: 0.52, spdMul: 1.02, sizeMul: 0.82 }
+      ]
+    },
+    orchestra: {
+      id: 'orchestra', name: 'Orchestra', tier: 6, reqLv: 130, category: '射撃', color: '#ef4444',
+      shopUnlock: 'orchestra',
+      desc: '【タンクショップ4💎解放】Quad進化！前方平行5門のシンフォニー砲身から高密度5連弾幕を奏でる！',
+      trait: '💎🎵 ショップ4💎解放・5門平行オーケストラ弾幕',
+      ratings: { dmg: 96, rate: 68, spd: 42, hp: 76, recoil: 78 },
+      next: [],
+      maxHpMul: 1.28,
+      reloadMul: 0.96, spdMul: 0.82,
+      barrels: [
+        { angleDeg: 0, offsetY: -18, len: 32, width: 10, dmgMul: 0.48, spdMul: 1.02, sizeMul: 0.80 },
+        { angleDeg: 0, offsetY:  -9, len: 39, width: 11, dmgMul: 0.54, spdMul: 1.05, sizeMul: 0.84 },
+        { angleDeg: 0, offsetY:   0, len: 44, width: 12, dmgMul: 0.60, spdMul: 1.08, sizeMul: 0.88 },
+        { angleDeg: 0, offsetY:   9, len: 39, width: 11, dmgMul: 0.54, spdMul: 1.05, sizeMul: 0.84 },
+        { angleDeg: 0, offsetY:  18, len: 32, width: 10, dmgMul: 0.48, spdMul: 1.02, sizeMul: 0.80 }
+      ]
+    },
+    dion: {
+      id: 'dion', name: 'Dion', tier: 6, reqLv: 130, category: '射撃', color: '#ef4444',
+      isSpammer: true,
+      shopUnlock: 'dion',
+      desc: '【タンクショップ5💎解放】Quad進化！重装甲3連ディオン砲から超高火力＆高連射の弾幕を撃ち込む！Lv.150でTurtle / Leopardへ進化！',
+      trait: '💎⚔️ ショップ5💎解放・重装3連ディオン砲',
+      ratings: { dmg: 98, rate: 80, spd: 44, hp: 84, recoil: 82 },
+      next: ['turtle', 'leopard'],
+      maxHpMul: 1.36,
+      reloadMul: 0.78, spdMul: 0.83,
+      barrels: [
+        { angleDeg: 0, offsetY: -13, len: 42, width: 13, shape: 'collar', dmgMul: 0.74, spdMul: 1.12, sizeMul: 0.90 },
+        { angleDeg: 0, offsetY:   0, len: 50, width: 18, shape: 'collar', dmgMul: 0.96, spdMul: 1.16, sizeMul: 1.04 },
+        { angleDeg: 0, offsetY:  13, len: 42, width: 13, shape: 'collar', dmgMul: 0.74, spdMul: 1.12, sizeMul: 0.90 }
+      ]
+    },
+    turtle: {
+      id: 'turtle', name: 'Turtle', tier: 7, reqLv: 150, category: 'ユニーク', color: '#c084fc',
+      isSpammer: true,
+      chestUnlock: 'turtle',
+      rarity: 'エキゾチック',
+      armorStyle: 'blast',
+      desc: '【宝箱・エキゾチック】DionからLv.150進化！鉄壁の甲羅装甲と3連重砲＋後方トラップで要塞級の耐久力を誇るタートル！',
+      trait: '🧰🐢 エキゾチック・鉄壁甲羅3連砲＆超高耐久',
+      ratings: { dmg: 100, rate: 76, spd: 32, hp: 100, recoil: 70 },
+      next: [],
+      trapLife: 8.5,
+      maxHpMul: 1.85,
+      reloadMul: 0.82, spdMul: 0.72,
+      barrels: [
+        { angleDeg:    0, offsetY: -12, len: 44, width: 14, shape: 'collar', dmgMul: 0.82, spdMul: 1.14, sizeMul: 0.96 },
+        { angleDeg:    0, offsetY:   0, len: 52, width: 18, shape: 'collar', dmgMul: 1.02, spdMul: 1.18, sizeMul: 1.08 },
+        { angleDeg:    0, offsetY:  12, len: 44, width: 14, shape: 'collar', dmgMul: 0.82, spdMul: 1.14, sizeMul: 0.96 },
+        { angleDeg:  150, offsetY:   0, len: 34, width: 16, shape: 'trap', isTrapBlock: true, dmgMul: 0.72, spdMul: 0.72, sizeMul: 1.18 },
+        { angleDeg: -150, offsetY:   0, len: 34, width: 16, shape: 'trap', isTrapBlock: true, dmgMul: 0.72, spdMul: 0.72, sizeMul: 1.18 }
+      ]
+    },
+    leopard: {
+      id: 'leopard', name: 'Leopard', tier: 7, reqLv: 150, category: 'ユニーク', color: '#c084fc',
+      isSpammer: true,
+      chestUnlock: 'leopard',
+      rarity: 'エキゾチック',
+      armorStyle: 'twinblast',
+      desc: '【宝箱・エキゾチック】DionからLv.150進化！豹のような超高速機動と2連重砲＋側面スラスターで獲物を一瞬で仕留める！',
+      trait: '🧰🐆 エキゾチック・超高速2連重砲レオパード',
+      ratings: { dmg: 100, rate: 88, spd: 96, hp: 86, recoil: 86 },
+      next: [],
+      maxHpMul: 1.40,
+      reloadMul: 0.68, spdMul: 1.16,
+      barrels: [
+        { angleDeg:    0, offsetY: -10, len: 48, width: 17, shape: 'collar', dmgMul: 0.96, spdMul: 1.24, sizeMul: 1.04 },
+        { angleDeg:    0, offsetY:  10, len: 48, width: 17, shape: 'collar', dmgMul: 0.96, spdMul: 1.24, sizeMul: 1.04 },
+        { angleDeg:  145, offsetY:   0, len: 30, width: 12, dmgMul: 0.46, spdMul: 1.04, sizeMul: 0.82, recoilMul: 4.0 },
+        { angleDeg: -145, offsetY:   0, len: 30, width: 12, dmgMul: 0.46, spdMul: 1.04, sizeMul: 0.82, recoilMul: 4.0 }
       ]
     },
     fiveway: {
@@ -1674,7 +1839,12 @@
     { id: 'double_phoenix', name: 'Double Phoenix', rarity: 'ミシック',       color: '#f97316', priceDiamonds: 4, reqLv: 110, parentName: 'Phoenix',         desc: 'PhoenixからLv.110で進化！2連重砲＆超高速の双翼フェニックス！(ダメ3/連射3.5/速5)' },
     { id: 'twelveway',      name: 'Twelveway',      rarity: 'レジェンダリー', color: '#38bdf8', priceDiamonds: 2, reqLv: 60,  parentName: 'Eightway',        desc: 'EightwayからLv.60で進化！12方向全周囲連射！(ダメ3/連射4/速2)' },
     { id: 'scatter',        name: 'Scatter',        rarity: 'レジェンダリー', color: '#38bdf8', priceDiamonds: 2, reqLv: 60,  parentName: 'Fiveway',         desc: 'FivewayからLv.60で進化！7門広角スキャッター弾幕！' },
-    { id: 'grapeshot',      name: 'Grapeshot',      rarity: 'ミシック',       color: '#a855f7', priceDiamonds: 4, reqLv: 80,  parentName: 'Scatter',         desc: 'ScatterからLv.80で進化！9門半円グレープショット！' }
+    { id: 'grapeshot',      name: 'Grapeshot',      rarity: 'ミシック',       color: '#a855f7', priceDiamonds: 4, reqLv: 80,  parentName: 'Scatter',         desc: 'ScatterからLv.80で進化！9門半円グレープショット！' },
+    { id: 'plower',         name: 'Plower',         rarity: 'レア',           color: '#38bdf8', priceDiamonds: 1, reqLv: 80,  parentName: 'Fuse / Sharp',    desc: 'Fuse/SharpからLv.80で進化！前面ブルドーザー＋後方反動加速！' },
+    { id: 'side_orbitron',  name: 'Orbitron',       rarity: 'レジェンダリー', color: '#38bdf8', priceDiamonds: 2, reqLv: 80,  parentName: 'Orbitron Jr',     desc: 'Orbitron JrからLv.80で進化！DNA内側交差2門オービット砲！' },
+    { id: 'quad',           name: 'Quad',           rarity: 'レジェンダリー', color: '#38bdf8', priceDiamonds: 2, reqLv: 80,  parentName: 'Triple',          desc: 'TripleからLv.80で進化！前方平行4門の集中火力砲！' },
+    { id: 'orchestra',      name: 'Orchestra',      rarity: 'ミシック',       color: '#a855f7', priceDiamonds: 4, reqLv: 130, parentName: 'Quad',            desc: 'QuadからLv.130で進化！前方平行5門オーケストラ弾幕！' },
+    { id: 'dion',           name: 'Dion',           rarity: 'エキゾチック',   color: '#facc15', priceDiamonds: 5, reqLv: 130, parentName: 'Quad',            desc: 'QuadからLv.130で進化！重装3連ディオン砲！Turtle/Leopardへ進化！' }
   ];
 
   // 🎡 ルーレットホイール6マス報酬テーブル（画像準拠！Ultra 0.1% / Allspiker [永久] 0.9%）
@@ -1843,6 +2013,18 @@
         { type: 'kill_with_watcher', label: 'Watcherで撃破',          target: 75  }
       ],
       rewardXp: 170000, rewardCoins: 1900, unlockTank: 'agent', icon: '🕵️'
+    },
+    {
+      id: 'u_comet', cat: 'unique', title: 'Comet',
+      desc: 'ロケットでロケットまたはCometを75体倒す',
+      type: 'kill_rocket_or_comet_with_rocket', target: 75,
+      rewardXp: 210000, rewardCoins: 2300, unlockTank: 'comet', icon: '☄️'
+    },
+    {
+      id: 'u_dozer', cat: 'unique', title: 'Dozer',
+      desc: 'ブローワー(Plower)で200体のタンクを倒す',
+      type: 'kill_with_plower', target: 200,
+      rewardXp: 220000, rewardCoins: 2400, unlockTank: 'dozer', icon: '🚜'
     }
   ];
 
@@ -1972,16 +2154,31 @@
     };
   }
 
-  // 🧰 宝箱排出テーブル（v2.2：Blizzard 40% / Whiplash 28% / Volt 20% / Flareback 12%・重複報酬なし）
+  // 🧰 宝箱排出テーブル（v2.3：すべてエキゾチック！全8種）
   const CHEST_REWARDS = [
-    { tankId: 'blizzard',  name: 'Blizzard',  weight: 40, icon: '❄️', parentName: 'Mega Freezer',   reqLv: 110, color: '#38bdf8' },
-    { tankId: 'whiplash',  name: 'Whiplash',  weight: 28, icon: '⚡', parentName: 'Tundra',         reqLv: 130, color: '#c084fc' },
-    { tankId: 'volt',      name: 'Volt',      weight: 20, icon: '⚡', parentName: 'Double Phoenix', reqLv: 130, color: '#38bdf8' },
-    { tankId: 'flareback', name: 'Flareback', weight: 12, icon: '🔥', parentName: 'Mega Flame',     reqLv: 110, color: '#f97316' }
+    { tankId: 'blizzard',  name: 'Blizzard',  rarity: 'エキゾチック', weight: 18, icon: '❄️', parentName: 'Mega Freezer',   reqLv: 110, color: '#c084fc' },
+    { tankId: 'whiplash',  name: 'Whiplash',  rarity: 'エキゾチック', weight: 15, icon: '⚡', parentName: 'Tundra',         reqLv: 130, color: '#c084fc' },
+    { tankId: 'volt',      name: 'Volt',      rarity: 'エキゾチック', weight: 14, icon: '⚡', parentName: 'Double Phoenix', reqLv: 130, color: '#c084fc' },
+    { tankId: 'hover',     name: 'Hover',     rarity: 'エキゾチック', weight: 13, icon: '🛸', parentName: 'Orbitron',       reqLv: 110, color: '#c084fc' },
+    { tankId: 'bomber',    name: 'Bomber',    rarity: 'エキゾチック', weight: 12, icon: '💥', parentName: 'Rocket',         reqLv: 110, color: '#c084fc' },
+    { tankId: 'flareback', name: 'Flareback', rarity: 'エキゾチック', weight: 10, icon: '🔥', parentName: 'Mega Flame',     reqLv: 110, color: '#c084fc' },
+    { tankId: 'turtle',    name: 'Turtle',    rarity: 'エキゾチック', weight:  9, icon: '🐢', parentName: 'Dion',           reqLv: 150, color: '#c084fc' },
+    { tankId: 'leopard',   name: 'Leopard',   rarity: 'エキゾチック', weight:  9, icon: '🐆', parentName: 'Dion',           reqLv: 150, color: '#c084fc' }
   ];
 
   // 📰 パッチノート履歴
   const PATCH_NOTES = [
+    {
+      ver: 'v2.3',
+      date: '最新アップデート',
+      title: 'エキゾチック宝箱＆新タンク9種（全123クラス）・Comet/Dozerクエスト・ブリザード120°化！',
+      items: [
+        '🧰 宝箱排出タンクをすべて「エキゾチック」へ統一＆新4種追加：Hover (Lv.110) / Bomber (Lv.110) / Turtle (Lv.150) / Leopard (Lv.150)（計8種）！',
+        '📋 新ユニーククエスト2種追加：Comet（ロケットでロケットまたはCometを75体撃破）、Dozer（Plowerで200体撃破）！',
+        '🛒 タンクショップ拡充：Quad (2💎) / Orchestra (4💎) / Dion (5💎) / Orbitron (2💎) / Plower (1💎) をタンクショップ販売へ追加！',
+        '❄️ Blizzardの3門冷却ノズルを正確な120°間隔（0° / 120° / -120°）に調整！'
+      ]
+    },
     {
       ver: 'v2.2.5',
       date: '最新アップデート',

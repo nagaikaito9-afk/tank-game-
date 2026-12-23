@@ -910,10 +910,11 @@
         isNew,
         tankId,
         tankName: picked.name,
+        rarity: picked.rarity || 'エキゾチック',
         remainingChests: this.ownedChests,
         msg: isNew
-          ? `🎉 宝箱から【${picked.icon || '🧰'} ${picked.name} (Lv.${picked.reqLv})】が出ました！（${picked.parentName}から進化解放！）`
-          : `✨ 【${picked.icon || '🧰'} ${picked.name}】が出ましたが、すでに解放済みです！`
+          ? `🎉 宝箱から【✨エキゾチック ${picked.icon || '🧰'} ${picked.name} (Lv.${picked.reqLv})】が出ました！（${picked.parentName}から進化解放！）`
+          : `✨ 【エキゾチック ${picked.icon || '🧰'} ${picked.name}】が出ましたが、すでに解放済みです！`
       };
     }
 
@@ -939,10 +940,10 @@
     // 🧪 F12 コンソールコマンド: test() → 全クエストクリア＆レベル200！
     debugTestMode() {
       const allUnique = (TG.QUEST_DEFS || []).filter((q) => q.unlockTank).map((q) => q.unlockTank);
-      this.unlockedUniqueTanks = Array.from(new Set([...this.unlockedUniqueTanks, ...allUnique, 'hydra_storm', 'ares', 'apollo', 'blunderbuss', 'hi_tundra', 'emperor', 'gatler', 'minigun', 'rotary', 'chaingun', 'machinegun', 'hypershot', 'doomshot', 'agent']));
-      this.purchasedShopTanks = Array.from(new Set([...this.purchasedShopTanks, 'side_storm', 'hyper_storm', 'mega_freezer', 'mega_flame', 'mega_birdshot', 'mega_buckshot', 'hybrid', 'all_spiker', 'railgun', 'double_railgun', 'cyborg', 'phoenix', 'double_phoenix', 'twelveway', 'scatter', 'grapeshot']));
+      this.unlockedUniqueTanks = Array.from(new Set([...this.unlockedUniqueTanks, ...allUnique, 'hydra_storm', 'ares', 'apollo', 'blunderbuss', 'hi_tundra', 'emperor', 'gatler', 'minigun', 'rotary', 'chaingun', 'machinegun', 'hypershot', 'doomshot', 'agent', 'comet', 'dozer']));
+      this.purchasedShopTanks = Array.from(new Set([...this.purchasedShopTanks, 'side_storm', 'hyper_storm', 'mega_freezer', 'mega_flame', 'mega_birdshot', 'mega_buckshot', 'hybrid', 'all_spiker', 'railgun', 'double_railgun', 'cyborg', 'phoenix', 'double_phoenix', 'twelveway', 'scatter', 'grapeshot', 'plower', 'side_orbitron', 'quad', 'orchestra', 'dion']));
       this.unlockedSpinTanks = Array.from(new Set([...this.unlockedSpinTanks, 'ultra']));
-      this.unlockedChestTanks = Array.from(new Set([...this.unlockedChestTanks, 'prime', 'whiplash', 'blizzard', 'flareback', 'volt']));
+      this.unlockedChestTanks = Array.from(new Set([...this.unlockedChestTanks, 'prime', 'whiplash', 'blizzard', 'flareback', 'volt', 'hover', 'bomber', 'turtle', 'leopard']));
       this.rank = Math.max(this.rank, 20);
       this.ownedChests = Math.max(this.ownedChests, 3);
       (TG.STAT_DEFS || []).forEach((s) => { this.statMaxCaps[s.id] = TG.ABS_STAT_MAX || 15; });
@@ -3173,6 +3174,10 @@
           this._recordQuestEvent('kill_with_watcher', 1);
         } else if (this.player.classId === 'hypershot') {
           this._recordQuestEvent('kill_with_hypershot', 1);
+        } else if (this.player.classId === 'plower') {
+          this._recordQuestEvent('kill_with_plower', 1);
+        } else if (this.player.classId === 'rocket' && (victim.classId === 'rocket' || victim.classId === 'comet')) {
+          this._recordQuestEvent('kill_rocket_or_comet_with_rocket', 1);
         }
         if (this.player.classId === 'blast_lord') {
           this._recordQuestEvent('kill_with_blast_lord', 1);

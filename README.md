@@ -1,10 +1,16 @@
-# タンクゲーム!　v2.2.5
+# タンクゲーム!　v2.3
 
 Robloxの人気アリーナゲーム「Tank Game!」の実機詳細資料（`タンクゲーム詳細/`）を2Dへ忠実に落とし込んだタンクバトルゲームです（PC・スマホ/iPadモバイル・Firebase匿名認証オンライン完全対応）。  
 `index.html` をブラウザで開くだけでそのまま動作します（オフライン／Firebaseオンライン両対応）。
 
-## 主な機能（v2.2.5）
-- **⚔️ Eightway → Hybrid 進化対応**
+## 主な機能（v2.3）
+- **🧰 宝箱タンクをすべてエキゾチック化＆新タンク9種追加（全123クラス！）**
+  - **宝箱限定（すべてエキゾチック・全8種）**：新規追加 **Hover (Lv.110・Orbitron進化)** / **Bomber (Lv.110・Rocket進化)** / **Turtle (Lv.150・Dion進化)** / **Leopard (Lv.150・Dion進化)** ＋ Blizzard / Whiplash / Volt / Flareback！
+  - **新ユニーククエスト2種**：**Comet (Lv.130・Bomber/Plower進化)**（ロケットでロケットまたはCometを75体撃破）、**Dozer (Lv.130・Plower進化)**（Plowerで200体撃破）！
+  - **タンクショップ拡充**：**Quad (Lv.80・2💎)** / **Orchestra (Lv.130・4💎)** / **Dion (Lv.130・5💎)** / **Orbitron (2💎)** / **Plower (1💎)** をタンクショップへ追加！
+- **❄️ Blizzardノズル120°均等化**
+  - Blizzardの3門冷却ノズルを正確な **120°間隔（0° / 120° / -120°）** へ調整しました。
+- **⚔️ Eightway → Hybrid 進化対応＆スナイパー系統14種**
   - `Eightway (Lv.42)` から `Hybrid (Lv.60)` へも進化できるようになりました！
 - **🎯 スナイパー系統14種を一挙追加（全114クラス！）**
   - `Hitman (Lv.30)` → **Ace (Lv.42・双眼鏡広視界)** / **Shadow (Lv.42・Cloak潜伏)**
