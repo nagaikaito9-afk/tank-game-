@@ -3,7 +3,38 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>タンクゲーム!　v2.3</title>
+  <title>タンクゲーム!　v2.4</title>
+  <meta name="description" content="タンクゲーム! (Tank Game!) v2.4 — 無料で遊べる本格2Dオンライン・戦車バトルゲーム！123種類以上の進化タンク、マーケット売買、宝箱ボス、5サーバー対戦、PC・スマホ・iPad完全対応。ブラウザですぐプレイ可能！">
+  <meta name="keywords" content="タンクゲーム,Tank Game,戦車ゲーム,無料ブラウザゲーム,オンラインゲーム,ioゲーム,進化タンク,無料ゲーム,スマホゲーム,HTML5ゲーム">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#0f172a">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:site_name" content="タンクゲーム!">
+  <meta property="og:title" content="タンクゲーム! v2.4 — 無料オンライン戦車進化バトルゲーム">
+  <meta property="og:description" content="123種類以上のタンク進化・マーケット売買・宝箱ボス・5倍の広大な戦場で戦う無料2D戦車バトル！PC・スマホ・iPad対応。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="タンクゲーム! v2.4 — 無料オンライン戦車進化バトルゲーム">
+  <meta name="twitter:description" content="123種類以上の進化タンク・マーケット売買・宝箱ボス搭載の無料ブラウザ戦車バトル！">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoGame",
+    "name": "タンクゲーム! (Tank Game!)",
+    "alternateName": ["タンクゲーム", "Tank Game", "タンクゲーム! v2.4"],
+    "description": "123種類以上の進化タンク、マーケット売買、ランク1/2宝箱＆マップ宝箱ボス、5サーバーオンライン対戦を楽しめる無料2Dブラウザ戦車バトルゲーム。",
+    "genre": ["Action", "Shooter", "Multiplayer", "Browser Game"],
+    "playMode": ["SinglePlayer", "MultiPlayer"],
+    "applicationCategory": "Game",
+    "operatingSystem": "Web Browser (PC, iOS, Android, iPad)",
+    "inLanguage": "ja",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "JPY"
+    }
+  }
+  </script>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -342,7 +373,7 @@
       </div>
     </div>
 
-    <!-- 🧰 宝箱モーダル（10ダイヤで購入→バッグへ保存／開封は今後実装） -->
+    <!-- 🧰 宝箱モーダル（v2.4：ランク1＝20k🪙 / ランク2＝50k🪙！） -->
     <div id="chestModal" class="death-overlay hidden">
       <div class="tg-modal-window respawn-win">
         <div class="tg-modal-top">
@@ -350,14 +381,32 @@
           <button id="btnCloseChest" class="tg-close-x">✕</button>
         </div>
         <div class="tg-respawn-body">
-          <div class="tg-rs-row"><span>所持ダイヤモンド</span><strong>💎 <span id="chestDiamonds">0</span></strong></div>
-          <div class="tg-rs-row"><span>バッグ内の宝箱</span><strong>🧰 <span id="chestOwned">0</span> 個</strong></div>
-          <div id="chestMsg" class="tg-rs-cap">10💎で宝箱を1個購入できます！（バッグから開封：全8種すべて✨エキゾチック！Blizzard / Whiplash / Volt / Hover / Bomber / Flareback / Turtle / Leopard）</div>
+          <div class="tg-rs-row"><span>所持コイン</span><strong>🪙 <span id="chestCoins">0</span></strong></div>
+          <div class="tg-rs-row"><span>バッグ内の宝箱</span><strong>🧰 R1: <span id="chestOwned">0</span>個 / 👑 R2: <span id="chestOwnedR2">0</span>個</strong></div>
+          <div id="chestMsg" class="tg-rs-cap">ランク1宝箱(20k🪙)：Blizzard / Whiplash / Hover / Bomber<br>ランク2宝箱(50k🪙)：超レア Volt / Flareback / Turtle / Leopard / Prime（すべて✨エキゾチック！）</div>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-            <button id="btnBuyChest1" class="btn btn-play">🧰 1個購入 (10💎)</button>
-            <button id="btnBuyChest5" class="btn btn-play" style="background:linear-gradient(180deg,#a855f7,#7e22ce);">🧰 5個購入 (50💎)</button>
+            <button id="btnBuyChest1" class="btn btn-play">🧰 R1 1個 (20k🪙)</button>
+            <button id="btnBuyChest5" class="btn btn-play" style="background:linear-gradient(180deg,#a855f7,#7e22ce);">🧰 R1 5個 (100k🪙)</button>
+            <button id="btnBuyChestR2" class="btn btn-play" style="grid-column:1/-1; background:linear-gradient(180deg,#facc15,#d97706); color:#0f172a;">👑 ランク2宝箱 1個 (50k🪙)</button>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- 🏪 マーケットモーダル（v2.4：ダイヤでエキゾチックタンク＆スキンをNPC/プレイヤーと売買！） -->
+    <div id="marketModal" class="death-overlay hidden">
+      <div class="tg-modal-window index-win" style="max-width:780px;">
+        <div class="tg-modal-top">
+          <div class="tg-modal-title-pill" style="background:linear-gradient(180deg,#f59e0b,#d97706);">🏪 マーケット</div>
+          <div class="tg-quest-sub">所持 💎 <strong id="marketDiamonds">0</strong></div>
+          <button id="btnCloseMarket" class="tg-close-x">✕</button>
+        </div>
+        <div class="tg-market-tabs">
+          <button id="tabMarketBuy" class="btn btn-play">🛒 購入する</button>
+          <button id="tabMarketSell" class="btn btn-sec">💰 出品する</button>
+        </div>
+        <div id="marketMsg" class="tg-rs-cap" style="margin:6px 0 8px;">ダイヤでエキゾチックタンクやスキンを売買できます（安いほどNPCに買われやすく、高いほど売れにくい！）。</div>
+        <div id="marketBody" class="tg-market-grid"></div>
       </div>
     </div>
 
@@ -405,17 +454,16 @@
       </div>
     </div>
 
-    <!-- 💀 リスポーン後画面（タンクゲーム準拠リザルトカード） -->
-    <div id="deathModal" class="death-overlay hidden">
-      <div class="tg-modal-window respawn-win">
-        <div class="tg-modal-top">
-          <div class="tg-modal-title-pill" style="background:linear-gradient(180deg,#f87171,#dc2626); border-color:#7f1d1d;">💥 撃破されました！</div>
-        </div>
-        <div id="deathStats" class="tg-respawn-body"></div>
-        <div class="tg-respawn-actions">
-          <button id="btnRespawn" class="btn btn-play" style="flex:1; padding:11px;">▶ リスポーン</button>
-          <button id="btnDeathLobby" class="btn btn-sec" style="flex:1; padding:11px;">🏠 ロビーへ戻る</button>
-        </div>
+    <!-- 💀 v2.4 キラー追跡リスポーン画面（詳細が上・中央は倒された相手を追跡するライブ戦場・ボタンが下！） -->
+    <div id="deathModal" class="death-overlay killer-cam hidden">
+      <div class="tg-death-top-card">
+        <div class="tg-modal-title-pill" style="background:linear-gradient(180deg,#f87171,#dc2626); border-color:#7f1d1d; margin:0 auto 6px;">💥 撃破されました！</div>
+        <div id="deathStats" class="tg-death-stats-row"></div>
+      </div>
+      <div class="tg-death-cam-hint">🎥 倒された相手を追跡中...</div>
+      <div class="tg-death-bottom-bar">
+        <button id="btnRespawn" class="btn btn-play" style="min-width:170px; padding:12px 24px; font-size:1rem;">▶ リスポーン</button>
+        <button id="btnDeathLobby" class="btn btn-sec" style="min-width:170px; padding:12px 24px; font-size:1rem;">🏠 ロビーへ戻る</button>
       </div>
     </div>
   </div>

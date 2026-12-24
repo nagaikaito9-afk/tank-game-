@@ -193,12 +193,21 @@
       btnDiaToCoin5: document.getElementById('btnDiaToCoin5'),
       btnCloseTrade: document.getElementById('btnCloseTrade'),
       chestModal: document.getElementById('chestModal'),
-      chestDiamonds: document.getElementById('chestDiamonds'),
+      chestCoins: document.getElementById('chestCoins'),
       chestOwned: document.getElementById('chestOwned'),
+      chestOwnedR2: document.getElementById('chestOwnedR2'),
       chestMsg: document.getElementById('chestMsg'),
       btnBuyChest1: document.getElementById('btnBuyChest1'),
       btnBuyChest5: document.getElementById('btnBuyChest5'),
+      btnBuyChestR2: document.getElementById('btnBuyChestR2'),
       btnCloseChest: document.getElementById('btnCloseChest'),
+      marketModal: document.getElementById('marketModal'),
+      marketDiamonds: document.getElementById('marketDiamonds'),
+      marketMsg: document.getElementById('marketMsg'),
+      marketBody: document.getElementById('marketBody'),
+      tabMarketBuy: document.getElementById('tabMarketBuy'),
+      tabMarketSell: document.getElementById('tabMarketSell'),
+      btnCloseMarket: document.getElementById('btnCloseMarket'),
       giftModal: document.getElementById('giftModal'),
       giftPlayTime: document.getElementById('giftPlayTime'),
       giftBody: document.getElementById('giftBody'),
@@ -537,10 +546,12 @@
       });
     }
 
-    // 📦 バッグ描画（宝箱開封＆獲得スキン一覧＆装備切替）
+    // 📦 バッグ描画（v2.4：ランク1/2宝箱開封・宝箱限定エキゾチックタンク表示・かぶり撤廃スタック数表示！）
     function renderBagModal(chestMsg) {
       if (!engine || !dom.bagBody) return;
-      dom.bagCountLabel.textContent = `所持スキン: ${engine.ownedSkins.length} / ${TG.SKIN_DEFS.length} | 🧰 宝箱: ${engine.ownedChests || 0}個`;
+      const totalSkins = Object.values(engine.skinCounts || {}).reduce((a, b) => a + b, 0);
+      const totalTanks = Object.values(engine.chestTankCounts || {}).reduce((a, b) => a + b, 0);
+      dom.bagCountLabel.textContent = `🧰 R1:${engine.ownedChests || 0} / 👑 R2:${engine.ownedChestsR2 || 0} | ✨タンク:${totalTanks} | 🎨スキン:${totalSkins}`;
       dom.bagBody.innerHTML = '';
 
       if (chestMsg) {
@@ -556,16 +567,16 @@
         chestCard.className = 'tg-shop-card';
         chestCard.style.borderColor = '#a855f7';
         chestCard.innerHTML = `
-          <div style="font-size:2.4rem; line-height:1.1;">🧰</div>
-          <strong>宝箱 × ${engine.ownedChests}</strong>
-          <span class="tg-shop-rar" style="background:#a855f7; color:#fff; border-color:#0f172a;">✨ 全8種 エキゾチック</span>
-          <p>Blizzard / Whiplash / Volt / Hover / Bomber / Flareback / Turtle / Leopard が出現！</p>`;
+          <div style="font-size:2.2rem; line-height:1.1;">🧰</div>
+          <strong>ランク1宝箱 × ${engine.ownedChests}</strong>
+          <span class="tg-shop-rar" style="background:#a855f7; color:#fff; border-color:#0f172a;">✨ エキゾチック</span>
+          <p>Blizzard / Whiplash / Hover / Bomber が出現！</p>`;
         const openBtn = document.createElement('button');
         openBtn.className = 'btn btn-play';
         openBtn.style.background = 'linear-gradient(180deg,#c084fc,#9333ea)';
-        openBtn.textContent = '🔓 宝箱を開ける！';
+        openBtn.textContent = '🔓 R1宝箱を開ける！';
         openBtn.addEventListener('click', () => {
-          const r = engine.openChest();
+          const r = engine.openChest(1);
           renderBagModal(r.msg);
           renderHud();
         });
@@ -573,16 +584,61 @@
         dom.bagBody.appendChild(chestCard);
       }
 
-      if (engine.ownedSkins.length === 0 && (engine.ownedChests || 0) === 0) {
+      if ((engine.ownedChestsR2 || 0) > 0) {
+        const chestCard2 = document.createElement('div');
+        chestCard2.className = 'tg-shop-card';
+        chestCard2.style.borderColor = '#facc15';
+        chestCard2.innerHTML = `
+          <div style="font-size:2.2rem; line-height:1.1;">👑</div>
+          <strong>ランク2宝箱 × ${engine.ownedChestsR2}</strong>
+          <span class="tg-shop-rar" style="background:#facc15; color:#0f172a; border-color:#0f172a;">✨ 超レア エキゾチック</span>
+          <p>Volt / Flareback / Turtle / Leopard / Prime が出現！</p>`;
+        const openBtn2 = document.createElement('button');
+        openBtn2.className = 'btn btn-play';
+        openBtn2.style.background = 'linear-gradient(180deg,#facc15,#d97706); color:#0f172a;';
+        openBtn2.textContent = '👑 R2宝箱を開ける！';
+        openBtn2.addEventListener('click', () => {
+          const r = engine.openChest(2);
+          renderBagModal(r.msg);
+          renderHud();
+        });
+        chestCard2.appendChild(openBtn2);
+        dom.bagBody.appendChild(chestCard2);
+      }
+
+      // ✨ 宝箱限定エキゾチックタンク一覧（スタック数表示！）
+      const tankEntries = Object.entries(engine.chestTankCounts || {}).filter(([, cnt]) => cnt > 0);
+      tankEntries.forEach(([tid, cnt]) => {
+        const cls = TG.TANK_CLASSES[tid];
+        if (!cls) return;
+        const card = document.createElement('div');
+        card.className = 'tg-shop-card';
+        card.style.borderColor = '#c084fc';
+        const c = document.createElement('canvas');
+        c.width = 76; c.height = 76;
+        drawTankPreview(c, cls);
+        card.appendChild(c);
+        const nm = document.createElement('strong'); nm.textContent = `${cls.name} ×${cnt}`;
+        const rb = document.createElement('span');
+        rb.className = 'tg-shop-rar';
+        rb.style.cssText = 'background:#c084fc; color:#0f172a; border-color:#0f172a;';
+        rb.textContent = '✨ エキゾチック (宝箱)';
+        const p = document.createElement('p'); p.textContent = `必要Lv.${cls.reqLv} / マーケット出品可能！`;
+        card.appendChild(nm); card.appendChild(rb); card.appendChild(p);
+        dom.bagBody.appendChild(card);
+      });
+
+      const skinEntries = Object.entries(engine.skinCounts || {}).filter(([, cnt]) => cnt > 0);
+      if (skinEntries.length === 0 && tankEntries.length === 0 && (engine.ownedChests || 0) === 0 && (engine.ownedChestsR2 || 0) === 0) {
         const empty = document.createElement('div');
         empty.style.cssText = 'grid-column:1/-1; text-align:center; padding:24px; font-weight:800; color:#64748b;';
-        empty.textContent = 'バッグは空です。スキンショップのガチャや宝箱ショップでアイテムを手に入れよう！';
+        empty.textContent = 'バッグは空です。スキンショップ・宝箱ショップ・マーケットでアイテムを集めよう！';
         dom.bagBody.appendChild(empty);
         return;
       }
 
       const rarMap = Object.fromEntries((TG.SKIN_RARITIES || []).map((r) => [r.id, r]));
-      engine.ownedSkins.forEach((sid) => {
+      skinEntries.forEach(([sid, cnt]) => {
         const sk = (TG.SKIN_DEFS || []).find((s) => s.id === sid);
         if (!sk) return;
         const rar = rarMap[sk.rarity] || { name: 'コモン', color: '#94a3b8' };
@@ -599,7 +655,7 @@
           : sk.body;
         dot.innerHTML = `<div style="width:18px;height:18px;border-radius:50%;background:${sk.accent === 'rainbow' ? '#facc15' : sk.accent};"></div>`;
 
-        const nm = document.createElement('strong'); nm.textContent = sk.name;
+        const nm = document.createElement('strong'); nm.textContent = `${sk.name} ×${cnt}`;
         const rb = document.createElement('span');
         rb.className = 'tg-shop-rar';
         rb.style.background = rar.color; rb.style.color = '#0f172a'; rb.style.borderColor = '#0f172a';
@@ -866,14 +922,16 @@
       });
     }
 
-    // ⇄ トレードモーダル描画（1分ごと1500〜2000相場変動）
+    // ⇄ トレードモーダル描画（v2.4：株のように上限・下限なくランダム変動！）
     function renderTradeModal(msg) {
       if (!engine || !dom.tradeModal) return;
       if (dom.tradeCoins) dom.tradeCoins.textContent = engine.coins.toLocaleString();
       if (dom.tradeDiamonds) dom.tradeDiamonds.textContent = engine.diamonds.toLocaleString();
-      if (dom.tradeRateVal) dom.tradeRateVal.textContent = engine.diamondRate.toLocaleString();
+      const diff = (engine.diamondRate || 1750) - (engine.diamondRatePrev || engine.diamondRate || 1750);
+      const diffTxt = diff > 0 ? ` ▲+${diff}` : (diff < 0 ? ` ▼${diff}` : ' ━±0');
+      if (dom.tradeRateVal) dom.tradeRateVal.textContent = `${engine.diamondRate.toLocaleString()}${diffTxt}`;
       if (dom.tradeRateCountdown) {
-        dom.tradeRateCountdown.textContent = `次の相場変動（1,500〜2,000🪙）まで ${Math.max(0, Math.ceil(engine.diamondRateTimer || 0))}秒`;
+        dom.tradeRateCountdown.textContent = `📈 株価ランダム変動！次の値動きまで ${Math.max(0, Math.ceil(engine.diamondRateTimer || 0))}秒`;
       }
       if (msg && dom.tradeMsg) dom.tradeMsg.textContent = msg;
       if (dom.btnCoinToDia1) dom.btnCoinToDia1.disabled = engine.coins < engine.diamondRate;
@@ -882,14 +940,95 @@
       if (dom.btnDiaToCoin5) dom.btnDiaToCoin5.disabled = engine.diamonds < 5;
     }
 
-    // 🧰 宝箱モーダル描画（10ダイヤで購入→バッグ保存）
+    // 🧰 宝箱モーダル描画（v2.4：ランク1＝20,000🪙 / ランク2＝50,000🪙！）
     function renderChestModal(msg) {
       if (!engine || !dom.chestModal) return;
-      if (dom.chestDiamonds) dom.chestDiamonds.textContent = engine.diamonds.toLocaleString();
+      if (dom.chestCoins) dom.chestCoins.textContent = engine.coins.toLocaleString();
       if (dom.chestOwned) dom.chestOwned.textContent = String(engine.ownedChests || 0);
+      if (dom.chestOwnedR2) dom.chestOwnedR2.textContent = String(engine.ownedChestsR2 || 0);
       if (msg && dom.chestMsg) dom.chestMsg.textContent = msg;
-      if (dom.btnBuyChest1) dom.btnBuyChest1.disabled = engine.diamonds < 10;
-      if (dom.btnBuyChest5) dom.btnBuyChest5.disabled = engine.diamonds < 50;
+      if (dom.btnBuyChest1) dom.btnBuyChest1.disabled = engine.coins < 20000;
+      if (dom.btnBuyChest5) dom.btnBuyChest5.disabled = engine.coins < 100000;
+      if (dom.btnBuyChestR2) dom.btnBuyChestR2.disabled = engine.coins < 50000;
+    }
+
+    // 🏪 マーケットモーダル描画（v2.4：ダイヤでタンク＆スキンを売買！）
+    let activeMarketTab = 'buy';
+    function renderMarketModal(msg) {
+      if (!engine || !dom.marketBody) return;
+      if (dom.marketDiamonds) dom.marketDiamonds.textContent = engine.diamonds.toLocaleString();
+      if (msg && dom.marketMsg) dom.marketMsg.textContent = msg;
+      if (dom.tabMarketBuy) dom.tabMarketBuy.className = 'btn ' + (activeMarketTab === 'buy' ? 'btn-play' : 'btn-sec');
+      if (dom.tabMarketSell) dom.tabMarketSell.className = 'btn ' + (activeMarketTab === 'sell' ? 'btn-play' : 'btn-sec');
+      dom.marketBody.innerHTML = '';
+
+      if (activeMarketTab === 'buy') {
+        engine._seedMarketNpcListings();
+        engine.marketListings.forEach((it) => {
+          const card = document.createElement('div');
+          card.className = 'tg-shop-card';
+          card.style.borderColor = it.isPlayerSeller ? '#22c55e' : (it.kind === 'tank' ? '#c084fc' : '#38bdf8');
+          if (it.kind === 'tank' && TG.TANK_CLASSES[it.itemId]) {
+            const cv = document.createElement('canvas');
+            cv.width = 72; cv.height = 72;
+            drawTankPreview(cv, TG.TANK_CLASSES[it.itemId]);
+            card.appendChild(cv);
+          } else {
+            const sk = (TG.SKIN_DEFS || []).find((s) => s.id === it.itemId);
+            const dot = document.createElement('div');
+            dot.className = 'tg-skin-dot';
+            dot.style.background = (sk && sk.body === 'rainbow') ? 'linear-gradient(135deg,#ef4444,#facc15,#22c55e,#38bdf8,#a855f7)' : ((sk && sk.body) || '#94a3b8');
+            card.appendChild(dot);
+          }
+          const nm = document.createElement('strong'); nm.textContent = it.name;
+          const sub = document.createElement('p');
+          sub.textContent = `${it.sellerName} / 目安: 💎${it.fairDiamonds}`;
+          const btn = document.createElement('button');
+          btn.className = 'btn ' + (it.isPlayerSeller ? 'btn-sec' : 'btn-play');
+          btn.disabled = !it.isPlayerSeller && engine.diamonds < it.priceDiamonds;
+          btn.textContent = it.isPlayerSeller ? `↩️ 出品取消 (💎${it.priceDiamonds})` : `💎 ${it.priceDiamonds} で購入`;
+          btn.addEventListener('click', () => {
+            const res = it.isPlayerSeller ? engine.cancelMarketListing(it.id) : engine.buyMarketListing(it.id);
+            renderMarketModal(res.msg);
+            renderHud();
+          });
+          card.appendChild(nm); card.appendChild(sub); card.appendChild(btn);
+          dom.marketBody.appendChild(card);
+        });
+      } else {
+        const tankItems = Object.entries(engine.chestTankCounts || {}).filter(([, c]) => c > 0).map(([id, c]) => ({ kind: 'tank', id, count: c, name: TG.TANK_CLASSES[id]?.name || id }));
+        const skinItems = Object.entries(engine.skinCounts || {}).filter(([, c]) => c > 0).map(([id, c]) => ({ kind: 'skin', id, count: c, name: (TG.SKIN_DEFS || []).find((s) => s.id === id)?.name || id }));
+        const allOwned = [...tankItems, ...skinItems];
+        if (allOwned.length === 0) {
+          dom.marketBody.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:24px; font-weight:800; color:#64748b;">出品できる宝箱タンク・スキンがありません！宝箱やスキンガチャで手に入れよう！</div>';
+          return;
+        }
+        allOwned.forEach((o) => {
+          const fair = engine.getFairMarketPrice(o.kind, o.id);
+          const card = document.createElement('div');
+          card.className = 'tg-shop-card';
+          card.style.borderColor = o.kind === 'tank' ? '#c084fc' : '#38bdf8';
+          const nm = document.createElement('strong'); nm.textContent = `${o.name} (所持×${o.count})`;
+          const hint = document.createElement('p'); hint.textContent = `適正相場: 約💎${fair}（安いとすぐ売れる！）`;
+          const row = document.createElement('div');
+          row.className = 'tg-market-sell-row';
+          const inp = document.createElement('input');
+          inp.type = 'number'; inp.min = '1'; inp.max = '9999'; inp.value = String(fair);
+          inp.className = 'tg-market-price-in';
+          const btn = document.createElement('button');
+          btn.className = 'btn btn-play';
+          btn.style.flex = '1';
+          btn.textContent = '💰 出品';
+          btn.addEventListener('click', () => {
+            const res = engine.listItemOnMarket(o.kind, o.id, Number(inp.value) || fair);
+            renderMarketModal(res.msg);
+            renderHud();
+          });
+          row.appendChild(inp); row.appendChild(btn);
+          card.appendChild(nm); card.appendChild(hint); card.appendChild(row);
+          dom.marketBody.appendChild(card);
+        });
+      }
     }
 
     // 🎁 プレイ時間ギフト3×3描画
@@ -1222,6 +1361,14 @@
           openServerHopModal();
           return;
         }
+        if (zoneId === 'market') {
+          dom.lobbyZoneModal.classList.add('hidden');
+          sfx.play('click');
+          activeMarketTab = 'buy';
+          renderMarketModal();
+          if (dom.marketModal) dom.marketModal.classList.remove('hidden');
+          return;
+        }
         const z = (TG.LOBBY_ZONES || []).find((x) => x.id === zoneId);
         dom.zoneTitle.textContent = z ? `${z.icon} ${z.label}` : '🚧 未実装';
         dom.zoneDesc.textContent = 'この施設は現在未実装です。北の赤い「▶ スポーン」ゲートから戦場へ出撃しよう！';
@@ -1246,19 +1393,21 @@
       onToggleStats: () => toggleStatsPanel(),
       onToggleEvolve: () => toggleEvolvePanel(),
       onPlayerDeath: (info) => {
-        const capHtml = info.cappedAt60
-          ? '<div class="tg-rs-cap">⚠️ Lv.60超のためリスポーン時は <strong>レベル60</strong> になります！</div>'
-          : '';
+        const capTxt = info.cappedAt60 ? ' (Lv.60上限)' : '';
         dom.deathStats.innerHTML = `
-          <div class="tg-rs-row"><span>撃破された相手</span><strong>${info.killerName || '敵タンク'}</strong></div>
-          <div class="tg-rs-row"><span>到達レベル</span><strong>レベル${info.level}</strong></div>
-          <div class="tg-rs-row"><span>撃破数 / 生存時間</span><strong>${info.kills}台 / ${fmtTime(info.survivalSec)}</strong></div>
-          <div class="tg-rs-row"><span>次回リスポーン</span><strong>レベル${info.respawnLevel} (+${fmtShort(info.carryXp)} XP)</strong></div>
-          ${capHtml}`;
+          <span>⚔️ 撃破者: <strong style="color:#fca5a5;">${info.killerName || '敵タンク'}</strong></span>
+          <span>⭐ 到達: <strong>Lv.${info.level}</strong></span>
+          <span>💥 撃破: <strong>${info.kills}台</strong></span>
+          <span>⏱️ 生存: <strong>${fmtTime(info.survivalSec)}</strong></span>
+          <span>🔄 次回: <strong style="color:#4ade80;">Lv.${info.respawnLevel}${capTxt}</strong></span>`;
         dom.deathModal.classList.remove('hidden');
       },
       onHudUpdate: () => renderHud()
     });
+
+    if (engine.combatDisconnectNotice) {
+      showBannerWarn(engine.combatDisconnectNotice);
+    }
 
     updateThemeBtn(engine.bgTheme);
     updateVolumeUI(engine.volume);
@@ -1516,11 +1665,15 @@
           <span class="tg-sv-pill">⭐ ${fmtShort(sv.totalLevel)}</span>
           <span class="tg-sv-pill">ℹ️ ${sv.code}</span>`;
 
+        const playingLock = (engine.scene === 'arena' && !engine.isDead);
         const joinBtn = document.createElement('button');
-        joinBtn.className = 'tg-sv-join-btn' + (sv.isCurrent ? ' current' : (sv.isFullBlocked ? ' full' : ''));
+        joinBtn.className = 'tg-sv-join-btn' + (sv.isCurrent ? ' current' : ((sv.isFullBlocked || playingLock) ? ' full' : ''));
         if (sv.isCurrent) {
           joinBtn.disabled = true;
           joinBtn.textContent = '✅ 接続中';
+        } else if (playingLock) {
+          joinBtn.disabled = true;
+          joinBtn.textContent = '⚔️ プレイ中不可';
         } else if (sv.isFullBlocked) {
           joinBtn.disabled = true;
           joinBtn.textContent = '🚫 満員 (20/20)';
@@ -1704,8 +1857,12 @@
     if (dom.btnDiaToCoin1) dom.btnDiaToCoin1.addEventListener('click', () => { const r = engine.tradeDiamondsToCoins(1); renderTradeModal(r.msg); renderHud(); });
     if (dom.btnDiaToCoin5) dom.btnDiaToCoin5.addEventListener('click', () => { const r = engine.tradeDiamondsToCoins(5); renderTradeModal(r.msg); renderHud(); });
     if (dom.btnCloseChest) dom.btnCloseChest.addEventListener('click', () => dom.chestModal.classList.add('hidden'));
-    if (dom.btnBuyChest1) dom.btnBuyChest1.addEventListener('click', () => { const r = engine.buyChest(1); renderChestModal(r.msg); renderHud(); });
-    if (dom.btnBuyChest5) dom.btnBuyChest5.addEventListener('click', () => { const r = engine.buyChest(5); renderChestModal(r.msg); renderHud(); });
+    if (dom.btnBuyChest1) dom.btnBuyChest1.addEventListener('click', () => { const r = engine.buyChest(1, 1); renderChestModal(r.msg); renderHud(); });
+    if (dom.btnBuyChest5) dom.btnBuyChest5.addEventListener('click', () => { const r = engine.buyChest(5, 1); renderChestModal(r.msg); renderHud(); });
+    if (dom.btnBuyChestR2) dom.btnBuyChestR2.addEventListener('click', () => { const r = engine.buyChest(1, 2); renderChestModal(r.msg); renderHud(); });
+    if (dom.btnCloseMarket) dom.btnCloseMarket.addEventListener('click', () => dom.marketModal.classList.add('hidden'));
+    if (dom.tabMarketBuy) dom.tabMarketBuy.addEventListener('click', () => { activeMarketTab = 'buy'; renderMarketModal(); });
+    if (dom.tabMarketSell) dom.tabMarketSell.addEventListener('click', () => { activeMarketTab = 'sell'; renderMarketModal(); });
     dom.btnOpenGifts.addEventListener('click', () => { renderGifts(); dom.giftModal.classList.remove('hidden'); });
     dom.btnCloseGifts.addEventListener('click', () => dom.giftModal.classList.add('hidden'));
     if (dom.idxSearchInput) {
@@ -1868,6 +2025,13 @@
       requestAnimationFrame(loop);
     }
     requestAnimationFrame(loop);
+
+    // 🌐 v2.4 オンライン仕様：タブを操作していない／非表示の時もバックグラウンドで動き続ける！
+    setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden && engine) {
+        try { engine.update(0.04); } catch (e) {}
+      }
+    }, 200);
   }
 
   if (typeof document !== 'undefined') {

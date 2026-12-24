@@ -19,37 +19,38 @@
   const LOBBY_CX = 640;
   const LOBBY_CY = 640;
   const LOBBY_R = 540;
-  const ARENA_W = 5600;
-  const ARENA_H = 5600;
-  const TARGET_SHAPES = 110; // v2.1.5 超軽量化：図形数を最適化！
-  const MAX_TRAP_BLOCKS = 36; // v2.1.5 トラップブロック上限（滞留フリーズ完全防止）
-  const MAX_PARTICIPANTS = 20; // NPC・プレイヤー含め戦場は最大20人まで！
+  const ARENA_W = 12500; // v2.4 戦場面積5倍へ大幅拡張！(5600² × 5 ≈ 12500²)
+  const ARENA_H = 12500;
+  const TARGET_SHAPES = 180; // v2.4 5倍戦場向け最適図形数（画面外カリングで超軽量維持）
+  const MAX_TRAP_BLOCKS = 36;
+  const MAX_PARTICIPANTS = 20;
+  const COMBAT_FLAG_KEY = 'tank_game_combat_flag_v24';
   const SKIN_MAP = Object.fromEntries((TG.SKIN_DEFS || []).map((s) => [s.id, s]));
 
-  // 見やすいL字・矩形の障害物壁（中央ネストを避けて対称配置）
+  // 見やすいL字・矩形の障害物壁（12500×12500の5倍戦場に合わせて対称配置！）
   const ARENA_WALLS = [
     // 左上L字
-    { x: 1100, y: 1100, w: 420, h: 90 },
-    { x: 1100, y: 1190, w: 90,  h: 320 },
+    { x: 2400, y: 2400, w: 940, h: 180 },
+    { x: 2400, y: 2580, w: 180, h: 720 },
     // 右上L字
-    { x: 4080, y: 1100, w: 420, h: 90 },
-    { x: 4410, y: 1190, w: 90,  h: 320 },
+    { x: 9160, y: 2400, w: 940, h: 180 },
+    { x: 9920, y: 2580, w: 180, h: 720 },
     // 左下L字
-    { x: 1100, y: 4410, w: 420, h: 90 },
-    { x: 1100, y: 4090, w: 90,  h: 320 },
+    { x: 2400, y: 9920, w: 940, h: 180 },
+    { x: 2400, y: 9200, w: 180, h: 720 },
     // 右下L字
-    { x: 4080, y: 4410, w: 420, h: 90 },
-    { x: 4410, y: 4090, w: 90,  h: 320 },
+    { x: 9160, y: 9920, w: 940, h: 180 },
+    { x: 9920, y: 9200, w: 180, h: 720 },
     // 上下左右の柱壁
-    { x: 2660, y: 920,  w: 280, h: 95 },
-    { x: 2660, y: 4585, w: 280, h: 95 },
-    { x: 920,  y: 2660, w: 95,  h: 280 },
-    { x: 4585, y: 2660, w: 95,  h: 280 },
+    { x: 5920, y: 2050, w: 660, h: 190 },
+    { x: 5920, y: 10260, w: 660, h: 190 },
+    { x: 2050, y: 5920, w: 190, h: 660 },
+    { x: 10260, y: 5920, w: 190, h: 660 },
     // 中間カバーブロック
-    { x: 1850, y: 2050, w: 150, h: 150 },
-    { x: 3600, y: 2050, w: 150, h: 150 },
-    { x: 1850, y: 3400, w: 150, h: 150 },
-    { x: 3600, y: 3400, w: 150, h: 150 }
+    { x: 4150, y: 4550, w: 320, h: 320 },
+    { x: 8030, y: 4550, w: 320, h: 320 },
+    { x: 4150, y: 7630, w: 320, h: 320 },
+    { x: 8030, y: 7630, w: 320, h: 320 }
   ];
 
   // 円形ロビーの施設（北5ゲート / 東4黄金リング / 西4水色リング）
@@ -60,10 +61,10 @@
     { id: 'start_gate',  kind: 'gate', x: 640, y: 155, r: 70, color: '#f43f5e', color2: '#fda4af', icon: '▶', label: '▶ スポーン', sub: '戦場へ出撃！', entersArena: true, isMain: true },
     { id: 'gate_dm',     kind: 'gate', x: 795, y: 175, r: 58, color: '#ef4444', color2: '#22c55e', icon: '💥', label: 'デスマッチ', sub: '未実装', unimplemented: true },
     { id: 'gate_trade',  kind: 'gate', x: 930, y: 230, r: 58, color: '#facc15', color2: '#fde047', icon: '⇄', label: 'トレーディング', sub: '未実装', unimplemented: true },
-    // 東4黄金リング（トレード・宝箱・ホイール開店！）
-    { id: 'market',      kind: 'gold_ring', x: 1055, y: 420, r: 52, color: '#f59e0b', icon: '🏪', label: 'マーケット', sub: '未実装', unimplemented: true },
-    { id: 'trade_pad',   kind: 'gold_ring', x: 1090, y: 565, r: 52, color: '#f59e0b', icon: '⇄', label: 'トレード', sub: 'コイン⇔ダイヤ！', unimplemented: false },
-    { id: 'chest_pad',   kind: 'gold_ring', x: 1090, y: 715, r: 52, color: '#a855f7', icon: '🧰', label: '宝箱', sub: '10💎で購入！', unimplemented: false },
+    // 東4黄金リング（マーケット・トレード・宝箱・ホイール全開店！）
+    { id: 'market',      kind: 'gold_ring', x: 1055, y: 420, r: 52, color: '#f59e0b', icon: '🏪', label: 'マーケット', sub: 'ダイヤで売買！', unimplemented: false },
+    { id: 'trade_pad',   kind: 'gold_ring', x: 1090, y: 565, r: 52, color: '#f59e0b', icon: '⇄', label: 'トレード', sub: '株型ダイヤ相場！', unimplemented: false },
+    { id: 'chest_pad',   kind: 'gold_ring', x: 1090, y: 715, r: 52, color: '#a855f7', icon: '🧰', label: '宝箱', sub: '20k🪙〜で購入！', unimplemented: false },
     { id: 'wheel_pad',   kind: 'gold_ring', x: 1055, y: 860, r: 54, color: '#22c55e', icon: '🎡', label: 'スピン', sub: '1日1回！Ultra 0.1%', unimplemented: false },
     // 西4水色リング
     { id: 'skin_shop',   kind: 'cyan_ring', x: 225, y: 420, r: 52, color: '#38bdf8', icon: '🎨', label: 'スキンショップ', sub: 'コインガチャ！', unimplemented: false },
@@ -575,20 +576,41 @@
       this.time = 0;
       this._frameCount = 0;
       this._checkerCache = {};
-      this.lowPowerMode = false; // v2.1.6 低電力モード
-      this.serverNpcRosters = {}; // v2.1.6 全5サーバーのNPC名簿キャッシュ
+      this.lowPowerMode = false;
+      this.serverNpcRosters = {};
+      this.ownedChestsR2 = 0;         // v2.4 ランク2宝箱
+      this.skinCounts = {};           // v2.4 スキン所持数（かぶり撤廃・何個でも貯蔵可！）
+      this.chestTankCounts = {};      // v2.4 宝箱限定タンク所持数（バッグ表示＆マーケット出品可！）
+      this.diamondRatePrev = 1750;    // v2.4 株価型ダイヤ相場
+      this.diamondRateTimer = 20;
+      this.marketListings = [];       // v2.4 マーケット出品一覧（NPC＋プレイヤー）
+      this.marketTickTimer = 10;
+      this.chestBosses = [];          // v2.4 マップ出現宝箱ボス（R1/R2）
+      this.chestBossSpawnTimer = 38;
+      this.killerTrackId = null;      // v2.4 撃破後に倒された相手を追跡するカメラ対象ID
+      this.combatDisconnectNotice = '';
 
       this.online = TG.OnlineManager ? new TG.OnlineManager({
         onStatusChange: (st, txt, cnt) => {
           if (this.cb.onOnlineStatus) this.cb.onOnlineStatus(st, txt, cnt);
         }
       }) : null;
-      this.onlineConfig = { enabled: false, room: 'sv1', playerName: 'Player' };
+      // v2.4 デフォルトでオンラインON！
+      this.onlineConfig = { enabled: true, room: 'sv1', playerName: 'Player' };
 
       this._loadSave();
+      this._seedMarketNpcListings();
       this._ensureArenaWorld();
       this.enterLobby();
       this._bindEvents();
+      if (typeof window !== 'undefined' && window.addEventListener) {
+        window.addEventListener('beforeunload', () => {
+          if (this.scene === 'arena' && !this.isDead && this.player && this.player.combatTimer > 0) {
+            try { localStorage.setItem(COMBAT_FLAG_KEY, '1'); } catch (e) {}
+            this.saveNow();
+          }
+        });
+      }
       if (this.online && this.onlineConfig.enabled) {
         this.online.setConfig(this.onlineConfig);
       }
@@ -617,6 +639,10 @@
         coins: this.coins,
         diamonds: this.diamonds,
         ownedChests: this.ownedChests,
+        ownedChestsR2: this.ownedChestsR2 || 0,
+        skinCounts: { ...(this.skinCounts || {}) },
+        chestTankCounts: { ...(this.chestTankCounts || {}) },
+        diamondRate: this.diamondRate || 1750,
         spinTickets: this.spinTickets,
         lastFreeSpinDay: this.lastFreeSpinDay,
         purchasedShopTanks: this.purchasedShopTanks.slice(),
@@ -648,6 +674,10 @@
       this.coins = Math.max(0, Math.floor(Number(d.coins) || 0));
       this.diamonds = Math.max(0, Math.floor(Number(d.diamonds) || 0));
       this.ownedChests = Math.max(0, Math.floor(Number(d.ownedChests) || 0));
+      this.ownedChestsR2 = Math.max(0, Math.floor(Number(d.ownedChestsR2) || 0));
+      if (d.skinCounts && typeof d.skinCounts === 'object') this.skinCounts = { ...d.skinCounts };
+      if (d.chestTankCounts && typeof d.chestTankCounts === 'object') this.chestTankCounts = { ...d.chestTankCounts };
+      if (Number(d.diamondRate) >= 300) { this.diamondRate = Math.round(Number(d.diamondRate)); this.diamondRatePrev = this.diamondRate; }
       this.spinTickets = Math.max(0, Math.floor(Number(d.spinTickets) || 0));
       if (typeof d.lastFreeSpinDay === 'string') this.lastFreeSpinDay = d.lastFreeSpinDay;
       if (Array.isArray(d.purchasedShopTanks)) this.purchasedShopTanks = Array.from(new Set(d.purchasedShopTanks));
@@ -699,6 +729,10 @@
         this.coins = Number(d.coins) ?? 100;
         this.diamonds = Math.max(0, Math.floor(Number(d.diamonds) || 0));
         this.ownedChests = Math.max(0, Math.floor(Number(d.ownedChests) || 0));
+        this.ownedChestsR2 = Math.max(0, Math.floor(Number(d.ownedChestsR2) || 0));
+        if (d.skinCounts && typeof d.skinCounts === 'object') this.skinCounts = { ...d.skinCounts };
+        if (d.chestTankCounts && typeof d.chestTankCounts === 'object') this.chestTankCounts = { ...d.chestTankCounts };
+        if (Number(d.diamondRate) >= 300) { this.diamondRate = Math.round(Number(d.diamondRate)); this.diamondRatePrev = this.diamondRate; }
         this.spinTickets = Math.max(0, Math.floor(Number(d.spinTickets) || 0));
         if (typeof d.lastFreeSpinDay === 'string') this.lastFreeSpinDay = d.lastFreeSpinDay;
         if (Array.isArray(d.purchasedShopTanks)) this.purchasedShopTanks = Array.from(new Set(d.purchasedShopTanks));
@@ -731,6 +765,24 @@
         else this.equippedSkin = 'default';
         if (Array.isArray(d.unlockedUniqueTanks)) this.unlockedUniqueTanks = d.unlockedUniqueTanks;
         if (d.savedProgress && d.savedProgress.level) this.savedProgress = d.savedProgress;
+        // 旧セーブからの所持数同期
+        this.ownedSkins.forEach((sid) => { if (!this.skinCounts[sid]) this.skinCounts[sid] = 1; });
+        this.unlockedChestTanks.forEach((tid) => { if (!this.chestTankCounts[tid]) this.chestTankCounts[tid] = 1; });
+        // v2.4 戦闘モード中にサイト閉鎖/リロードしていた場合は撃破判定（レベル半減・Lv.60上限）！
+        if (localStorage.getItem(COMBAT_FLAG_KEY) === '1') {
+          localStorage.removeItem(COMBAT_FLAG_KEY);
+          const prevLv = Math.max(1, Number((this.savedProgress && this.savedProgress.level) || 1));
+          let halfLv = Math.max(1, Math.floor(prevLv / 2));
+          if (halfLv > 60) halfLv = 60;
+          const carryXp = TG.totalXpForLevel(halfLv);
+          this.savedProgress = {
+            level: halfLv, xp: 0, totalXp: carryXp,
+            statPoints: TG.statPointsForLevel(halfLv),
+            stats: freshStats(), classId: 'basic', kills: 0
+          };
+          this.combatDisconnectNotice = `⚠️ 前回戦闘モード中にサイトを閉じたため撃破扱いになりました (Lv.${prevLv} → Lv.${halfLv})`;
+          this.save();
+        }
       } catch (e) {}
     }
 
@@ -865,31 +917,34 @@
       return { ok: true, msg: `💎${n} → ${gain.toLocaleString()}🪙 に交換しました！` };
     }
 
-    // 🧰 宝箱購入（10ダイヤ／バッグに保存）
-    buyChest(count) {
+    // 🧰 宝箱購入（v2.4：ランク1＝20,000🪙 / ランク2＝50,000🪙！）
+    buyChest(count, rank) {
       const n = Math.max(1, Math.floor(Number(count) || 1));
-      const cost = n * 10;
-      if (this.diamonds < cost) return { ok: false, msg: `ダイヤモンドが足りません（必要: 💎${cost}）` };
-      this.diamonds -= cost;
-      this.ownedChests += n;
+      const r = rank === 2 ? 2 : 1;
+      const unitCost = r === 2 ? 50000 : 20000;
+      const cost = n * unitCost;
+      if (this.coins < cost) return { ok: false, msg: `コインが足りません（必要: ${cost.toLocaleString()}🪙）` };
+      this.coins -= cost;
+      if (r === 2) this.ownedChestsR2 = (this.ownedChestsR2 || 0) + n;
+      else this.ownedChests = (this.ownedChests || 0) + n;
       this.saveNow();
       if (this.cb.onSound) this.cb.onSound('evolve');
       if (this.cb.onHudUpdate) this.cb.onHudUpdate();
-      return { ok: true, msg: `🧰 宝箱を${n}個購入しました！（バッグから開封できます）` };
+      return { ok: true, msg: `🧰 ランク${r}宝箱を${n}個購入しました！（バッグから開封できます）` };
     }
 
-    // 🔓 宝箱開封（v2.1.7：Blizzard 50% / Whiplash 35% / Flareback 15%・重複時のコイン/ダイヤ獲得を廃止！）
-    openChest() {
-      if ((this.ownedChests || 0) <= 0) {
-        return { ok: false, msg: '開けられる宝箱がありません！' };
+    // 🔓 宝箱開封（v2.4：ランク1・ランク2別テーブル＆かぶり概念削除で何個でも所持＆マーケット出品可！）
+    openChest(rank) {
+      const r = rank === 2 ? 2 : 1;
+      if (r === 2) {
+        if ((this.ownedChestsR2 || 0) <= 0) return { ok: false, msg: '開けられるランク2宝箱がありません！' };
+        this.ownedChestsR2--;
+      } else {
+        if ((this.ownedChests || 0) <= 0) return { ok: false, msg: '開けられるランク1宝箱がありません！' };
+        this.ownedChests--;
       }
-      this.ownedChests--;
-      const pool = TG.CHEST_REWARDS || [
-        { tankId: 'blizzard',  name: 'Blizzard',  weight: 50, icon: '❄️', parentName: 'Mega Freezer', reqLv: 110 },
-        { tankId: 'whiplash',  name: 'Whiplash',  weight: 35, icon: '⚡', parentName: 'Tundra',       reqLv: 130 },
-        { tankId: 'flareback', name: 'Flareback', weight: 15, icon: '🔥', parentName: 'Mega Flame',   reqLv: 110 }
-      ];
-      const totalW = pool.reduce((acc, r) => acc + r.weight, 0);
+      const pool = (r === 2 ? TG.CHEST_REWARDS_R2 : TG.CHEST_REWARDS_R1) || TG.CHEST_REWARDS || [];
+      const totalW = pool.reduce((acc, item) => acc + item.weight, 0);
       let roll = Math.random() * totalW;
       let picked = pool[0];
       for (let i = 0; i < pool.length; i++) {
@@ -897,25 +952,193 @@
         if (roll <= 0) { picked = pool[i]; break; }
       }
       const tankId = picked.tankId;
-      const isNew = !this.unlockedChestTanks.includes(tankId);
-      if (isNew) {
+      this.chestTankCounts[tankId] = (this.chestTankCounts[tankId] || 0) + 1;
+      if (!this.unlockedChestTanks.includes(tankId)) {
         this.unlockedChestTanks.push(tankId);
       }
-      // 重複時のコイン・ダイヤ獲得は廃止！
+      const totalOwned = this.chestTankCounts[tankId];
       this.saveNow();
-      if (this.cb.onSound) this.cb.onSound(isNew ? 'spin_win' : 'upgrade');
+      if (this.cb.onSound) this.cb.onSound('spin_win');
       if (this.cb.onHudUpdate) this.cb.onHudUpdate();
       return {
         ok: true,
-        isNew,
+        rank: r,
         tankId,
         tankName: picked.name,
-        rarity: picked.rarity || 'エキゾチック',
-        remainingChests: this.ownedChests,
-        msg: isNew
-          ? `🎉 宝箱から【✨エキゾチック ${picked.icon || '🧰'} ${picked.name} (Lv.${picked.reqLv})】が出ました！（${picked.parentName}から進化解放！）`
-          : `✨ 【エキゾチック ${picked.icon || '🧰'} ${picked.name}】が出ましたが、すでに解放済みです！`
+        rarity: 'エキゾチック',
+        ownedCount: totalOwned,
+        remainingChests: r === 2 ? this.ownedChestsR2 : this.ownedChests,
+        msg: `🎉 ランク${r}宝箱から【✨エキゾチック ${picked.icon || '🧰'} ${picked.name}】を獲得！（所持数: ×${totalOwned}）`
       };
+    }
+
+    // 🏪 マーケット：基準適正価格（💎ダイヤ）
+    getFairMarketPrice(kind, itemId) {
+      if (kind === 'tank') {
+        const cr = (TG.CHEST_REWARDS || []).find((x) => x.tankId === itemId);
+        return cr ? (cr.fairDia || 18) : 20;
+      }
+      const sk = (TG.SKIN_DEFS || []).find((s) => s.id === itemId);
+      const map = { common: 2, uncommon: 4, rare: 7, epic: 12, legendary: 20, mythic: 32, exotic: 48, secret: 75 };
+      return sk ? (map[sk.rarity] || 5) : 5;
+    }
+
+    _seedMarketNpcListings() {
+      if (this.marketListings.length >= 6) return;
+      const chestPool = TG.CHEST_REWARDS || [];
+      const skinPool = (TG.SKIN_DEFS || []).filter((s) => s.id !== 'default');
+      let idSeq = Date.now();
+      while (this.marketListings.length < 10) {
+        const isTank = Math.random() < 0.55;
+        if (isTank && chestPool.length > 0) {
+          const item = chestPool[Math.floor(Math.random() * chestPool.length)];
+          const fair = item.fairDia || 18;
+          const price = Math.max(1, Math.round(fair * rand(0.65, 1.55)));
+          this.marketListings.push({
+            id: 'mk_' + (idSeq++),
+            kind: 'tank',
+            itemId: item.tankId,
+            name: item.name,
+            rarity: 'エキゾチック',
+            sellerName: genBotName() + ' (NPC)',
+            isPlayerSeller: false,
+            priceDiamonds: price,
+            fairDiamonds: fair
+          });
+        } else if (skinPool.length > 0) {
+          const sk = skinPool[Math.floor(Math.random() * skinPool.length)];
+          const fair = this.getFairMarketPrice('skin', sk.id);
+          const price = Math.max(1, Math.round(fair * rand(0.65, 1.55)));
+          this.marketListings.push({
+            id: 'mk_' + (idSeq++),
+            kind: 'skin',
+            itemId: sk.id,
+            name: sk.name,
+            rarity: sk.rarity,
+            sellerName: genBotName() + ' (NPC)',
+            isPlayerSeller: false,
+            priceDiamonds: price,
+            fairDiamonds: fair
+          });
+        } else break;
+      }
+    }
+
+    listItemOnMarket(kind, itemId, priceDiamonds) {
+      const price = Math.max(1, Math.floor(Number(priceDiamonds) || 1));
+      if (kind === 'tank') {
+        const cur = this.chestTankCounts[itemId] || 0;
+        if (cur <= 0) return { ok: false, msg: 'このタンクを所持していません！' };
+        this.chestTankCounts[itemId] = cur - 1;
+        if (this.chestTankCounts[itemId] <= 0) {
+          delete this.chestTankCounts[itemId];
+          this.unlockedChestTanks = this.unlockedChestTanks.filter((x) => x !== itemId);
+        }
+        const cls = TG.TANK_CLASSES[itemId];
+        this.marketListings.unshift({
+          id: 'mk_p_' + Date.now() + '_' + Math.floor(Math.random() * 999),
+          kind: 'tank', itemId,
+          name: cls ? cls.name : itemId,
+          rarity: 'エキゾチック',
+          sellerName: (this.onlineConfig && this.onlineConfig.playerName) || 'Player',
+          isPlayerSeller: true,
+          priceDiamonds: price,
+          fairDiamonds: this.getFairMarketPrice('tank', itemId)
+        });
+      } else {
+        const cur = this.skinCounts[itemId] || 0;
+        if (cur <= 0) return { ok: false, msg: 'このスキンを所持していません！' };
+        this.skinCounts[itemId] = cur - 1;
+        if (this.skinCounts[itemId] <= 0) {
+          delete this.skinCounts[itemId];
+          this.ownedSkins = this.ownedSkins.filter((x) => x !== itemId);
+          if (this.equippedSkin === itemId) this.equippedSkin = 'default';
+        }
+        const sk = (TG.SKIN_DEFS || []).find((s) => s.id === itemId);
+        this.marketListings.unshift({
+          id: 'mk_p_' + Date.now() + '_' + Math.floor(Math.random() * 999),
+          kind: 'skin', itemId,
+          name: sk ? sk.name : itemId,
+          rarity: sk ? sk.rarity : 'common',
+          sellerName: (this.onlineConfig && this.onlineConfig.playerName) || 'Player',
+          isPlayerSeller: true,
+          priceDiamonds: price,
+          fairDiamonds: this.getFairMarketPrice('skin', itemId)
+        });
+      }
+      this.saveNow();
+      if (this.cb.onSound) this.cb.onSound('upgrade');
+      if (this.cb.onHudUpdate) this.cb.onHudUpdate();
+      return { ok: true, msg: `🏪 💎${price} でマーケットに出品しました！（安いほどNPCに買われやすい！）` };
+    }
+
+    cancelMarketListing(listingId) {
+      const idx = this.marketListings.findIndex((x) => x.id === listingId && x.isPlayerSeller);
+      if (idx === -1) return { ok: false, msg: '出品が見つかりません。' };
+      const item = this.marketListings.splice(idx, 1)[0];
+      if (item.kind === 'tank') {
+        this.chestTankCounts[item.itemId] = (this.chestTankCounts[item.itemId] || 0) + 1;
+        if (!this.unlockedChestTanks.includes(item.itemId)) this.unlockedChestTanks.push(item.itemId);
+      } else {
+        this.skinCounts[item.itemId] = (this.skinCounts[item.itemId] || 0) + 1;
+        if (!this.ownedSkins.includes(item.itemId)) this.ownedSkins.push(item.itemId);
+      }
+      this.saveNow();
+      if (this.cb.onHudUpdate) this.cb.onHudUpdate();
+      return { ok: true, msg: `↩️ ${item.name} の出品を取り消してバッグへ戻しました。` };
+    }
+
+    buyMarketListing(listingId) {
+      const idx = this.marketListings.findIndex((x) => x.id === listingId);
+      if (idx === -1) return { ok: false, msg: 'この商品は売り切れました！' };
+      const item = this.marketListings[idx];
+      if (item.isPlayerSeller) return this.cancelMarketListing(listingId);
+      if (this.diamonds < item.priceDiamonds) return { ok: false, msg: `ダイヤモンドが足りません（必要: 💎${item.priceDiamonds}）` };
+      this.diamonds -= item.priceDiamonds;
+      this.marketListings.splice(idx, 1);
+      if (item.kind === 'tank') {
+        this.chestTankCounts[item.itemId] = (this.chestTankCounts[item.itemId] || 0) + 1;
+        if (!this.unlockedChestTanks.includes(item.itemId)) this.unlockedChestTanks.push(item.itemId);
+      } else {
+        this.skinCounts[item.itemId] = (this.skinCounts[item.itemId] || 0) + 1;
+        if (!this.ownedSkins.includes(item.itemId)) this.ownedSkins.push(item.itemId);
+      }
+      this.saveNow();
+      if (this.cb.onSound) this.cb.onSound('coin');
+      if (this.cb.onHudUpdate) this.cb.onHudUpdate();
+      return { ok: true, msg: `🛒 【${item.name}】を 💎${item.priceDiamonds} で購入しました！（バッグに追加）` };
+    }
+
+    _tickMarket(dt) {
+      this.marketTickTimer -= dt;
+      if (this.marketTickTimer > 0) return;
+      this.marketTickTimer = 11.0;
+
+      // NPCがプレイヤーの出品を価格に応じて購入判定！（安いほど高確率・高いほど低確率！）
+      for (let i = this.marketListings.length - 1; i >= 0; i--) {
+        const it = this.marketListings[i];
+        if (!it.isPlayerSeller) continue;
+        const ratio = (it.fairDiamonds || 10) / Math.max(1, it.priceDiamonds);
+        let chance = 0.04;
+        if (ratio >= 1.30) chance = 0.85;
+        else if (ratio >= 1.05) chance = 0.52;
+        else if (ratio >= 0.85) chance = 0.24;
+        else if (ratio >= 0.65) chance = 0.09;
+        if (Math.random() < chance) {
+          this.marketListings.splice(i, 1);
+          this.diamonds += it.priceDiamonds;
+          this.saveNow();
+          if (this.player) {
+            this._addFloat(this.player.x, this.player.y - 68, `🏪 売却成立！ ${it.name} (+💎${it.priceDiamonds})`, '#fde047');
+          }
+          if (this.cb.onSound) this.cb.onSound('coin');
+          if (this.cb.onHudUpdate) this.cb.onHudUpdate();
+        }
+      }
+      // NPC商品も少し入れ替えて活気を維持！
+      const npcIdx = this.marketListings.findIndex((x) => !x.isPlayerSeller);
+      if (npcIdx !== -1 && Math.random() < 0.35) this.marketListings.splice(npcIdx, 1);
+      this._seedMarketNpcListings();
     }
 
     // 🛒 タンクショップ購入（v2.2：コイン購入＆ダイヤ購入の両方に対応！）
@@ -944,8 +1167,10 @@
       this.purchasedShopTanks = Array.from(new Set([...this.purchasedShopTanks, 'side_storm', 'hyper_storm', 'mega_freezer', 'mega_flame', 'mega_birdshot', 'mega_buckshot', 'hybrid', 'all_spiker', 'railgun', 'double_railgun', 'cyborg', 'phoenix', 'double_phoenix', 'twelveway', 'scatter', 'grapeshot', 'plower', 'side_orbitron', 'quad', 'orchestra', 'dion']));
       this.unlockedSpinTanks = Array.from(new Set([...this.unlockedSpinTanks, 'ultra']));
       this.unlockedChestTanks = Array.from(new Set([...this.unlockedChestTanks, 'prime', 'whiplash', 'blizzard', 'flareback', 'volt', 'hover', 'bomber', 'turtle', 'leopard']));
+      this.unlockedChestTanks.forEach((tid) => { this.chestTankCounts[tid] = Math.max(this.chestTankCounts[tid] || 0, 2); });
       this.rank = Math.max(this.rank, 20);
       this.ownedChests = Math.max(this.ownedChests, 3);
+      this.ownedChestsR2 = Math.max(this.ownedChestsR2 || 0, 3);
       (TG.STAT_DEFS || []).forEach((s) => { this.statMaxCaps[s.id] = TG.ABS_STAT_MAX || 15; });
       this.coins = Math.max(this.coins, 10000);
       this.diamonds = Math.max(this.diamonds, 30);
@@ -1175,8 +1400,11 @@
       });
     }
 
-    // 🖥️ サーバーホップ実行（実プレイヤー20人で満員なら入室不可、NPCがいる場合はNPCを1人消して入室！）
+    // 🖥️ サーバーホップ実行（v2.4：プレイ中はサーバー変更不可！実プレイヤー20人で満員なら不可、NPC枠があればNPCを1人消して入室！）
     hopToServer(serverId, serverInfo) {
+      if (this.scene === 'arena' && !this.isDead) {
+        return { ok: false, msg: '⚠️ プレイ中（戦場）はサーバーを変更できません！ロビーに戻ってから変更してください。' };
+      }
       const validRooms = (TG.SERVER_LIST || []).map((s) => s.id);
       if (!validRooms.includes(serverId)) return { ok: false, msg: '無効なサーバーです。' };
       if ((this.onlineConfig.room || 'sv1') === serverId) {
@@ -1379,12 +1607,12 @@
         }
         const pool = (TG.SKIN_DEFS || []).filter((s) => s.id !== 'default' && s.rarity === rar.id);
         const skin = pool[Math.floor(Math.random() * pool.length)] || TG.SKIN_DEFS[1];
-        const isNew = !this.ownedSkins.includes(skin.id);
-        if (isNew) {
+        // v2.4 かぶり概念を削除！何個でも貯蔵でき、マーケット出品も可能！
+        this.skinCounts[skin.id] = (this.skinCounts[skin.id] || 0) + 1;
+        if (!this.ownedSkins.includes(skin.id)) {
           this.ownedSkins.push(skin.id);
         }
-        // 被りコイン廃止（重複時は所持済み表示のみ）
-        results.push({ skin, rarity: rar, isNew, refund: 0 });
+        results.push({ skin, rarity: rar, isNew: true, count: this.skinCounts[skin.id], refund: 0 });
       }
       this.save();
       if (this.cb.onSound) this.cb.onSound('evolve');
@@ -1775,6 +2003,8 @@
         totalXp: Math.max(40, approxXp + Math.floor(rand(10, 80))),
         barrierTimer: 30.0
       });
+      // v2.4 NPCのスポーンバリア範囲（外に出るとバリア即解除！）
+      bot.barrierZone = { x: pos.x, y: pos.y, radius: 195, timer: 30.0 };
       const pts = Math.min(TG.MAX_STAT_POINTS, Math.floor(lv * 0.6));
       for (let s = 0; s < pts; s++) {
         const k = TG.STAT_DEFS[Math.floor(Math.random() * TG.STAT_DEFS.length)].id;
@@ -1782,6 +2012,58 @@
       }
       this._recalcTankStats(bot, true);
       this.bots.push(bot);
+    }
+
+    // 👑 v2.4 各サーバーに1体常駐する超強力ボスNPC！
+    _ensureSuperBot() {
+      if (this.bots.some((b) => b && b.isSuperBot)) return;
+      const bossClasses = ['emperor', 'hydra_storm', 'corrupted', 'gamma', 'doomshot', 'double_railgun', 'turtle', 'leopard'];
+      const cid = bossClasses[Math.floor(Math.random() * bossClasses.length)];
+      const lv = Math.floor(rand(148, 185));
+      let approxXp = TG.totalXpForLevel(lv);
+      const pos = this._pickFreeArenaPos(120);
+      const bot = this._createTank({
+        id: 'super_boss_' + Math.floor(Math.random() * 99999),
+        name: '👑 Overlord_BOSS',
+        isPlayer: false,
+        x: pos.x, y: pos.y,
+        classId: TG.TANK_CLASSES[cid] ? cid : 'emperor',
+        color: '#a855f7',
+        skinId: 'cosmic_zero',
+        level: lv,
+        totalXp: approxXp,
+        barrierTimer: 30.0
+      });
+      bot.isSuperBot = true;
+      bot.barrierZone = { x: pos.x, y: pos.y, radius: 220, timer: 30.0 };
+      bot.stats = { damage: 12, bulletHp: 12, bulletSpeed: 10, reload: 12, maxHp: 12, regen: 10, speed: 9, bodyDamage: 10 };
+      this._recalcTankStats(bot, true);
+      bot.maxHp = Math.round(bot.maxHp * 1.55);
+      bot.hp = bot.maxHp;
+      this.bots.unshift(bot);
+    }
+
+    // 🧰 v2.4 マップに稀に出現する宝箱ボス（体力10 / ボディ5 / 8門 / ダメ5 / 弾体5 / 連射10）
+    _spawnChestBoss(forceRank) {
+      if (this.chestBosses.length >= 1) return;
+      const rank = forceRank || (Math.random() < 0.25 ? 2 : 1);
+      const pos = this._pickFreeArenaPos(120);
+      const maxHp = rank === 2 ? 5200 : 3200; // 体力10スケール（R2はさらに高耐久）
+      this.chestBosses.push({
+        id: 'cboss_' + Date.now(),
+        rank,
+        x: pos.x, y: pos.y,
+        radius: rank === 2 ? 48 : 42,
+        angle: 0,
+        hp: maxHp,
+        maxHp,
+        reloadTimer: 0.2,
+        hitFlash: 0,
+        bodyDmg: 95 // ボディダメージ5相当
+      });
+      if (this.player && this.scene === 'arena') {
+        this._addFloat(this.player.x, this.player.y - 76, rank === 2 ? '👑 超レア！ランク2宝箱がマップに出現！' : '🧰 ランク1宝箱がマップに出現！', rank === 2 ? '#facc15' : '#c084fc');
+      }
     }
 
     upgradeStat(statId) {
@@ -1948,7 +2230,7 @@
       if (t.isPlayer && this.scene !== 'arena') return;
       const cls = TG.TANK_CLASSES[t.classId] || TG.TANK_CLASSES.basic;
       if (!cls.barrels || cls.barrels.length === 0) return;
-      if (t.isPlayer && this.resetTimer > 0) this._cancelReset('❌ 攻撃によりリセット中止！');
+      // v2.4 リセット中の空撃ち・ブロック攻撃ではリセット中止にしない（敵タンク命中時のみ中止！）
       const botReloadMul = t.isPlayer ? 1.0 : 1.12;
       const usesEnergy = !!(cls.hasHeat || cls.hasFrost || cls.hasBeamEnergy);
       const m = this._getTankAttackMetrics(t);
@@ -2025,7 +2307,10 @@
               tg.hitFlash = 0.16;
               tg.outOfCombat = 0;
               if (tg.isPlayer) tg.combatTimer = Math.max(tg.combatTimer, 30);
-              if (t.isPlayer && this.player && !this.isDead) this.player.combatTimer = Math.max(this.player.combatTimer, 15);
+              if (t.isPlayer && this.player && !this.isDead) {
+                this.player.combatTimer = Math.max(this.player.combatTimer, 15);
+                if (this.resetTimer > 0) this._cancelReset('❌ 敵タンクへの攻撃命中によりリセット中止！');
+              }
               this._spawnBurst(tg.x, tg.y, cls.beamColor || '#38bdf8', 5);
               if (tg.hp <= 0) this._handleTankDeath(tg, t.id, t.isPlayer);
             }
@@ -2336,6 +2621,17 @@
       }
 
       if (t.barrierTimer > 0) t.barrierTimer = Math.max(0, t.barrierTimer - dt);
+      // v2.4 NPCのスポーンバリア範囲：範囲外に出たらバリア即解除！
+      if (!t.isPlayer && t.barrierZone) {
+        t.barrierZone.timer = Math.max(0, t.barrierZone.timer - dt);
+        const outOfZone = Math.hypot(t.x - t.barrierZone.x, t.y - t.barrierZone.y) > t.barrierZone.radius;
+        if (outOfZone || t.barrierZone.timer <= 0) {
+          t.barrierZone = null;
+          t.barrierTimer = 0;
+        } else {
+          t.barrierTimer = t.barrierZone.timer;
+        }
+      }
       if (t.combatTimer > 0) t.combatTimer = Math.max(0, t.combatTimer - dt);
       if (t.slowTimer > 0) t.slowTimer = Math.max(0, t.slowTimer - dt);
       if (t.reloadTimer > 0) t.reloadTimer -= dt;
@@ -2416,11 +2712,37 @@
         if (this._saveCooldown <= 0) this.saveNow();
       }
 
-      // 💎 ダイヤモンド相場を1分ごとに1500〜2000の間で更新！
-      this.diamondRateTimer = (this.diamondRateTimer ?? 60) - dt;
+      // 📈 v2.4 ダイヤモンド相場：株のように上限・下限なくランダムに上下変動！
+      this.diamondRateTimer = (this.diamondRateTimer ?? 20) - dt;
       if (this.diamondRateTimer <= 0) {
-        this.diamondRateTimer = 60;
-        this.diamondRate = 1500 + Math.floor(Math.random() * 501);
+        this.diamondRateTimer = 20;
+        this.diamondRatePrev = this.diamondRate || 1750;
+        const pctSwing = (Math.random() - 0.48) * 0.24; // -11.5% 〜 +12.5% の株価ランダム変動！
+        const shock = Math.random() < 0.14 ? ((Math.random() < 0.5 ? -1 : 1) * rand(0.10, 0.22)) : 0;
+        this.diamondRate = Math.max(300, Math.round(this.diamondRate * (1 + pctSwing + shock)));
+      }
+      // 🏪 マーケットNPC売買ティック
+      this._tickMarket(dt);
+
+      // ⚔️ 戦闘モード中の離脱/リロード検知フラグをリアルタイム同期
+      if (typeof localStorage !== 'undefined') {
+        const inCombatNow = (this.scene === 'arena' && !this.isDead && this.player && this.player.combatTimer > 0);
+        if (inCombatNow && !this._combatFlagActive) {
+          this._combatFlagActive = true;
+          try { localStorage.setItem(COMBAT_FLAG_KEY, '1'); } catch (e) {}
+        } else if (!inCombatNow && this._combatFlagActive) {
+          this._combatFlagActive = false;
+          try { localStorage.removeItem(COMBAT_FLAG_KEY); } catch (e) {}
+        }
+      }
+
+      // 🎥 撃破後：中央背景で「倒された相手」をリアルタイム追跡するキラーカメラ！
+      if (this.isDead && this.killerTrackId) {
+        const killer = this.bots.find((b) => b.id === this.killerTrackId);
+        if (killer) {
+          this.cam.x += (killer.x - this.cam.x) * Math.min(1, dt * 6);
+          this.cam.y += (killer.y - this.cam.y) * Math.min(1, dt * 6);
+        }
       }
 
       for (let i = this.beams.length - 1; i >= 0; i--) {
@@ -2490,7 +2812,6 @@
         }
 
         if (this.scene === 'arena' && (this.mouseDown || this.autoFire)) {
-          if (this.resetTimer > 0) this._cancelReset('❌ 攻撃によりリセット中止！');
           this._fireTank(this.player);
         }
 
@@ -2807,6 +3128,7 @@
                 if (tg.isPlayer) tg.combatTimer = Math.max(tg.combatTimer, 30);
                 if (b.ownerIsPlayer && this.player && !this.isDead) {
                   this.player.combatTimer = Math.max(this.player.combatTimer, 15);
+                  if (this.resetTimer > 0) this._cancelReset('❌ 敵タンクへの攻撃命中によりリセット中止！');
                 }
                 if (tg.hp <= 0) this._handleTankDeath(tg, b.ownerId, b.ownerIsPlayer);
               }
@@ -2836,6 +3158,97 @@
         resolveCircleWall(sh, sh.def.radius);
         sh.angle += sh.spin * dt;
         if (sh.hitFlash > 0) sh.hitFlash -= dt;
+      }
+      // 🧱 v2.4 ブロック同士が重ならないよう押し合う物理分離（AABB高速枝刈り）
+      const sLen = this.shapes.length;
+      for (let i = 0; i < sLen; i++) {
+        const a = this.shapes[i];
+        const ar = a.def.radius;
+        for (let j = i + 1; j < sLen; j++) {
+          const b = this.shapes[j];
+          const minD = ar + b.def.radius + 2;
+          const dx = b.x - a.x;
+          if (dx >= minD || dx <= -minD) continue;
+          const dy = b.y - a.y;
+          if (dy >= minD || dy <= -minD) continue;
+          const dSq = dx * dx + dy * dy;
+          if (dSq > 0.001 && dSq < minD * minD) {
+            const d = Math.sqrt(dSq);
+            const push = (minD - d) * 0.5;
+            const nx = dx / d, ny = dy / d;
+            a.x = clamp(a.x - nx * push, 60, ARENA_W - 60);
+            a.y = clamp(a.y - ny * push, 60, ARENA_H - 60);
+            b.x = clamp(b.x + nx * push, 60, ARENA_W - 60);
+            b.y = clamp(b.y + ny * push, 60, ARENA_H - 60);
+          }
+        }
+      }
+
+      // 🧰 v2.4 マップ宝箱ボスの出現＆8方向高速弾幕＆撃破ドロップ処理！
+      this.chestBossSpawnTimer -= dt;
+      if (this.chestBossSpawnTimer <= 0) {
+        this.chestBossSpawnTimer = rand(55, 95);
+        if (this.chestBosses.length === 0) this._spawnChestBoss();
+      }
+      for (let ci = this.chestBosses.length - 1; ci >= 0; ci--) {
+        const cb = this.chestBosses[ci];
+        cb.angle += 0.65 * dt;
+        if (cb.hitFlash > 0) cb.hitFlash -= dt;
+        cb.reloadTimer -= dt;
+        if (cb.reloadTimer <= 0 && this.bullets.length < 105) {
+          // 発射速度10（約0.26秒間隔）・発射口8つ・ダメージ5・弾体力5！
+          cb.reloadTimer = 0.26;
+          for (let k = 0; k < 8; k++) {
+            const a = cb.angle + (k * Math.PI * 2) / 8;
+            const cos = Math.cos(a), sin = Math.sin(a);
+            this.bullets.push({
+              ownerId: cb.id, ownerIsPlayer: false, ownerHasBarrier: false,
+              isFlame: false, isIce: false, isTrapBlock: false,
+              x: cb.x + cos * (cb.radius + 10), y: cb.y + sin * (cb.radius + 10),
+              vx: cos * 430, vy: sin * 430,
+              radius: 8, dmg: 16, hp: 32, maxHp: 32,
+              color: cb.rank === 2 ? '#facc15' : '#c084fc',
+              life: 1.9, maxLife: 1.9
+            });
+          }
+        }
+        // 弾 vs 宝箱ボス
+        let killedByPlayer = false;
+        for (let bi = 0; bi < this.bullets.length; bi++) {
+          const bl = this.bullets[bi];
+          if (!bl || bl._dead || bl.noDamage || bl.ownerId === cb.id) continue;
+          const rSum = bl.radius + cb.radius;
+          const dx = bl.x - cb.x, dy = bl.y - cb.y;
+          if (dx * dx + dy * dy < rSum * rSum) {
+            cb.hp -= bl.dmg;
+            cb.hitFlash = 0.12;
+            bl._dead = true;
+            if (cb.hp <= 0) { killedByPlayer = !!bl.ownerIsPlayer; break; }
+          }
+        }
+        // 宝箱ボスとの接触（ボディダメージ5）
+        if (cb.hp > 0 && this.scene === 'arena' && this.player && !this.isDead && !this.isPlayerInBarrier()) {
+          const d = Math.hypot(this.player.x - cb.x, this.player.y - cb.y);
+          if (d < cb.radius + this.player.radius) {
+            this.player.hp -= cb.bodyDmg * dt * 1.4;
+            this.player.hitFlash = 0.12;
+            if (this.player.hp <= 0) this._handleTankDeath(this.player, cb.id, false);
+          }
+        }
+        if (cb.hp <= 0) {
+          this._spawnBurst(cb.x, cb.y, cb.rank === 2 ? '#facc15' : '#c084fc', 24);
+          if (killedByPlayer) {
+            if (cb.rank === 2) this.ownedChestsR2 = (this.ownedChestsR2 || 0) + 1;
+            else this.ownedChests = (this.ownedChests || 0) + 1;
+            this.saveNow();
+            if (this.player) {
+              this._addFloat(cb.x, cb.y - 36, cb.rank === 2 ? '👑 ランク2宝箱を獲得！(バッグへ)' : '🧰 ランク1宝箱を獲得！(バッグへ)', '#fde047');
+            }
+            if (this.cb.onSound) this.cb.onSound('spin_win');
+            if (this.cb.onHudUpdate) this.cb.onHudUpdate();
+          }
+          this.chestBosses.splice(ci, 1);
+        }
       }
       if (this.shapes.length < TARGET_SHAPES) this._spawnShape();
 
@@ -3027,6 +3440,7 @@
         }
       }
 
+      this._ensureSuperBot();
       const needBots = this._targetBotCount();
       let botGuard = 0;
       while (this.bots.length < needBots && botGuard++ < 25) this._spawnBot(Math.floor(Math.random() * BOT_NAMES.length));
@@ -3094,6 +3508,11 @@
       if (victim.isPlayer) {
         this.isDead = true;
         this.resetTimer = 0;
+        this.killerTrackId = killerId || null; // v2.4 撃破後に倒された相手を追跡！
+        if (typeof localStorage !== 'undefined') {
+          this._combatFlagActive = false;
+          try { localStorage.removeItem(COMBAT_FLAG_KEY); } catch (e) {}
+        }
         // 死亡時はXPではなく「レベルが半分」になる！（60→30、60超はLv.60上限）
         let respawnLevel = Math.max(1, Math.floor(victim.level / 2));
         let cappedAt60 = false;
@@ -3251,18 +3670,28 @@
       });
       ctx.restore();
 
-      // v2.1.8 NPC＆オンライン他プレイヤーのスポーンバリアも視認できるよう描画！
+      // v2.4 NPC＆オンライン他プレイヤーのスポーンバリア範囲描画（NPCは実際のスポーン範囲円を表示！）
       if (!t.isPlayer && (t.barrierTimer || 0) > 0 && this.scene === 'arena') {
-        const bRad = t.radius + 26;
+        const bx = t.barrierZone ? (t.barrierZone.x - t.x) : 0;
+        const by = t.barrierZone ? (t.barrierZone.y - t.y) : 0;
+        const bRad = t.barrierZone ? t.barrierZone.radius : (t.radius + 26);
         ctx.save();
-        ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
-        ctx.beginPath(); ctx.arc(0, 0, bRad, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.10)';
+        ctx.beginPath(); ctx.arc(bx, by, bRad, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = '#38bdf8';
         ctx.lineWidth = 3.5;
-        ctx.setLineDash([10, 7]);
+        ctx.setLineDash([12, 8]);
         ctx.lineDashOffset = -this.time * 28;
-        ctx.beginPath(); ctx.arc(0, 0, bRad, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(bx, by, bRad, 0, Math.PI * 2); ctx.stroke();
         ctx.setLineDash([]);
+        ctx.restore();
+      }
+      // 👑 超強力ボスNPCの紫オーラ
+      if (t.isSuperBot) {
+        ctx.save();
+        ctx.strokeStyle = '#c084fc';
+        ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.arc(0, 0, t.radius + 11, 0, Math.PI * 2); ctx.stroke();
         ctx.restore();
       }
 
@@ -3488,6 +3917,39 @@
           } else {
             drawOneBeam(0, 0, bm.width);
           }
+        }
+        // 🧰 v2.4 マップ宝箱ボス描画（8方向発射口＋宝箱ボディ＋HPバー！）
+        for (let ci = 0; ci < this.chestBosses.length; ci++) {
+          const cb = this.chestBosses[ci];
+          if (Math.abs(cb.x - this.cam.x) > viewHalfW + 80 || Math.abs(cb.y - this.cam.y) > viewHalfH + 80) continue;
+          ctx.save();
+          ctx.translate(cb.x, cb.y);
+          ctx.save();
+          ctx.rotate(cb.angle);
+          for (let k = 0; k < 8; k++) {
+            ctx.save();
+            ctx.rotate((k * Math.PI * 2) / 8);
+            ctx.fillStyle = cb.rank === 2 ? '#facc15' : '#a855f7';
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.roundRect(10, -8, cb.radius + 12, 16, 4); ctx.fill(); ctx.stroke();
+            ctx.restore();
+          }
+          ctx.restore();
+          ctx.fillStyle = cb.hitFlash > 0 ? '#ffffff' : (cb.rank === 2 ? '#eab308' : '#9333ea');
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.roundRect(-cb.radius * 0.78, -cb.radius * 0.68, cb.radius * 1.56, cb.radius * 1.36, 10); ctx.fill(); ctx.stroke();
+          ctx.font = 'bold 26px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(cb.rank === 2 ? '👑' : '🧰', 0, 9);
+          // HPバー
+          const bw = cb.radius * 2.2;
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(-bw / 2, cb.radius + 12, bw, 8);
+          ctx.fillStyle = cb.rank === 2 ? '#facc15' : '#c084fc';
+          ctx.fillRect(-bw / 2, cb.radius + 12, bw * clamp(cb.hp / cb.maxHp, 0, 1), 8);
+          ctx.restore();
         }
         for (let i = 0; i < this.bots.length; i++) {
           const bt = this.bots[i];
@@ -3811,6 +4273,39 @@
             drawOneBeam(0, 0, bm.width);
           }
         }
+        // 🧰 v2.4 マップ宝箱ボス描画（8方向発射口＋宝箱ボディ＋HPバー！）
+        for (let ci = 0; ci < this.chestBosses.length; ci++) {
+          const cb = this.chestBosses[ci];
+          if (Math.abs(cb.x - this.cam.x) > viewHalfW + 80 || Math.abs(cb.y - this.cam.y) > viewHalfH + 80) continue;
+          ctx.save();
+          ctx.translate(cb.x, cb.y);
+          ctx.save();
+          ctx.rotate(cb.angle);
+          for (let k = 0; k < 8; k++) {
+            ctx.save();
+            ctx.rotate((k * Math.PI * 2) / 8);
+            ctx.fillStyle = cb.rank === 2 ? '#facc15' : '#a855f7';
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.roundRect(10, -8, cb.radius + 12, 16, 4); ctx.fill(); ctx.stroke();
+            ctx.restore();
+          }
+          ctx.restore();
+          ctx.fillStyle = cb.hitFlash > 0 ? '#ffffff' : (cb.rank === 2 ? '#eab308' : '#9333ea');
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.roundRect(-cb.radius * 0.78, -cb.radius * 0.68, cb.radius * 1.56, cb.radius * 1.36, 10); ctx.fill(); ctx.stroke();
+          ctx.font = 'bold 26px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(cb.rank === 2 ? '👑' : '🧰', 0, 9);
+          // HPバー
+          const bw = cb.radius * 2.2;
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(-bw / 2, cb.radius + 12, bw, 8);
+          ctx.fillStyle = cb.rank === 2 ? '#facc15' : '#c084fc';
+          ctx.fillRect(-bw / 2, cb.radius + 12, bw * clamp(cb.hp / cb.maxHp, 0, 1), 8);
+          ctx.restore();
+        }
         for (let i = 0; i < this.bots.length; i++) {
           const bt = this.bots[i];
           if (Math.abs(bt.x - this.cam.x) > viewHalfW + 60 || Math.abs(bt.y - this.cam.y) > viewHalfH + 60) continue;
@@ -3913,32 +4408,99 @@
         }
       }
 
-      // 戦場ミニマップ（右下ボタンと被らない左下配置、壁も描画！）
-      if (this.scene === 'arena') {
-        const ms = 124;
-        const mx = 14, my = h - ms - 56;
-        ctx.fillStyle = 'rgba(15, 20, 30, 0.84)';
-        ctx.strokeStyle = '#475569';
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.roundRect(mx, my, ms, ms, 10); ctx.fill(); ctx.stroke();
+      // 🧰 v2.4 マップ宝箱ボスが出現している場合、方向矢印を表示！
+      if (showArenaWorld && this.chestBosses.length > 0) {
+        const cb = this.chestBosses[0];
+        const dx = cb.x - this.cam.x, dy = cb.y - this.cam.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 220) {
+          const ang = Math.atan2(dy, dx) - (this.camAngle || 0);
+          const orbitR = Math.min(w, h) * 0.30;
+          const ax = w / 2 + Math.cos(ang) * orbitR;
+          const ay = h / 2 + Math.sin(ang) * orbitR;
+          ctx.save();
+          ctx.translate(ax, ay);
+          ctx.rotate(ang);
+          ctx.fillStyle = cb.rank === 2 ? '#facc15' : '#c084fc';
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(18, 0); ctx.lineTo(-10, -11); ctx.lineTo(-5, 0); ctx.lineTo(-10, 11); ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          ctx.restore();
+          ctx.save();
+          ctx.font = 'bold 12px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.strokeStyle = '#020617';
+          ctx.lineWidth = 3;
+          const lbl = cb.rank === 2 ? '👑 宝箱 R2' : '🧰 宝箱 R1';
+          ctx.strokeText(lbl, ax, ay - 16);
+          ctx.fillStyle = cb.rank === 2 ? '#fde047' : '#e879f9';
+          ctx.fillText(lbl, ax, ay - 16);
+          ctx.restore();
+        }
+      }
 
-        ctx.fillStyle = 'rgba(129, 140, 248, 0.25)';
+      // 🗺️ v2.4 左下ミニマップを見やすく刷新（1位が黄金/黄色・超強力NPC紫・宝箱ボス点滅表示！）
+      if (this.scene === 'arena') {
+        const ms = 152;
+        const mx = 14, my = h - ms - 56;
+        ctx.fillStyle = isDark ? 'rgba(12, 18, 28, 0.90)' : 'rgba(241, 245, 249, 0.92)';
+        ctx.strokeStyle = isDark ? '#38bdf8' : '#1e293b';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.roundRect(mx, my, ms, ms, 12); ctx.fill(); ctx.stroke();
+
+        // 中央ネスト領域
+        ctx.fillStyle = 'rgba(129, 140, 248, 0.22)';
         ctx.fillRect(mx + ms * 0.34, my + ms * 0.34, ms * 0.32, ms * 0.32);
 
-        ctx.fillStyle = '#64748b';
+        // 壁
+        ctx.fillStyle = isDark ? '#64748b' : '#475569';
         ARENA_WALLS.forEach((wl) => {
           ctx.fillRect(mx + (wl.x / ARENA_W) * ms, my + (wl.y / ARENA_H) * ms, Math.max(2, (wl.w / ARENA_W) * ms), Math.max(2, (wl.h / ARENA_H) * ms));
         });
 
-        ctx.fillStyle = '#f87171';
+        // NPC＆1位（1位は明るい黄色で大きく表示！）
         this.bots.forEach((b) => {
-          ctx.fillRect(mx + (b.x / ARENA_W) * ms - 1.5, my + (b.y / ARENA_H) * ms - 1.5, 3, 3);
-        });
-        if (this.player && !this.isDead) {
-          ctx.fillStyle = '#38bdf8';
+          const isTop = (b.id === topId);
+          const bx = mx + (b.x / ARENA_W) * ms;
+          const by = my + (b.y / ARENA_H) * ms;
+          ctx.fillStyle = isTop ? '#facc15' : (b.isSuperBot ? '#c084fc' : '#f87171');
           ctx.beginPath();
-          ctx.arc(mx + (this.player.x / ARENA_W) * ms, my + (this.player.y / ARENA_H) * ms, 4, 0, Math.PI * 2);
+          ctx.arc(bx, by, isTop ? 5.2 : (b.isSuperBot ? 4.2 : 2.3), 0, Math.PI * 2);
           ctx.fill();
+          if (isTop) {
+            ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5; ctx.stroke();
+          }
+        });
+        // オンライン他プレイヤー
+        if (this.online && this.online.enabled) {
+          this.online.getRemoteList('arena').forEach((rp) => {
+            const isTop = (rp.id === topId);
+            ctx.fillStyle = isTop ? '#facc15' : '#4ade80';
+            ctx.beginPath();
+            ctx.arc(mx + (rp.x / ARENA_W) * ms, my + (rp.y / ARENA_H) * ms, isTop ? 5.2 : 3.2, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+        // マップ宝箱ボス（点滅ダイヤ表示！）
+        this.chestBosses.forEach((cb) => {
+          const cx = mx + (cb.x / ARENA_W) * ms;
+          const cy = my + (cb.y / ARENA_H) * ms;
+          const pr = 5 + Math.sin(this.time * 8) * 1.5;
+          ctx.fillStyle = cb.rank === 2 ? '#facc15' : '#e879f9';
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(cx, cy, pr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        });
+        // 自分（1位なら黄色＋水色リング！）
+        if (this.player && !this.isDead) {
+          const px = mx + (this.player.x / ARENA_W) * ms;
+          const py = my + (this.player.y / ARENA_H) * ms;
+          const isMeTop = (this.player.id === topId);
+          ctx.fillStyle = isMeTop ? '#facc15' : '#38bdf8';
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(px, py, isMeTop ? 5.6 : 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         }
       }
     }

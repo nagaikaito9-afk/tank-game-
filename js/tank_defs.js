@@ -2154,20 +2154,38 @@
     };
   }
 
-  // 🧰 宝箱排出テーブル（v2.3：すべてエキゾチック！全8種）
-  const CHEST_REWARDS = [
-    { tankId: 'blizzard',  name: 'Blizzard',  rarity: 'エキゾチック', weight: 18, icon: '❄️', parentName: 'Mega Freezer',   reqLv: 110, color: '#c084fc' },
-    { tankId: 'whiplash',  name: 'Whiplash',  rarity: 'エキゾチック', weight: 15, icon: '⚡', parentName: 'Tundra',         reqLv: 130, color: '#c084fc' },
-    { tankId: 'volt',      name: 'Volt',      rarity: 'エキゾチック', weight: 14, icon: '⚡', parentName: 'Double Phoenix', reqLv: 130, color: '#c084fc' },
-    { tankId: 'hover',     name: 'Hover',     rarity: 'エキゾチック', weight: 13, icon: '🛸', parentName: 'Orbitron',       reqLv: 110, color: '#c084fc' },
-    { tankId: 'bomber',    name: 'Bomber',    rarity: 'エキゾチック', weight: 12, icon: '💥', parentName: 'Rocket',         reqLv: 110, color: '#c084fc' },
-    { tankId: 'flareback', name: 'Flareback', rarity: 'エキゾチック', weight: 10, icon: '🔥', parentName: 'Mega Flame',     reqLv: 110, color: '#c084fc' },
-    { tankId: 'turtle',    name: 'Turtle',    rarity: 'エキゾチック', weight:  9, icon: '🐢', parentName: 'Dion',           reqLv: 150, color: '#c084fc' },
-    { tankId: 'leopard',   name: 'Leopard',   rarity: 'エキゾチック', weight:  9, icon: '🐆', parentName: 'Dion',           reqLv: 150, color: '#c084fc' }
+  // 🧰 宝箱排出テーブル（v2.4：ランク1・ランク2の2段階＆すべてエキゾチック！珍しいタンクはランク2から出現！）
+  const CHEST_REWARDS_R1 = [
+    { tankId: 'blizzard',  name: 'Blizzard',  rarity: 'エキゾチック', chestRank: 1, weight: 32, fairDia: 12, icon: '❄️', parentName: 'Mega Freezer',   reqLv: 110, color: '#c084fc' },
+    { tankId: 'whiplash',  name: 'Whiplash',  rarity: 'エキゾチック', chestRank: 1, weight: 26, fairDia: 15, icon: '⚡', parentName: 'Tundra',         reqLv: 130, color: '#c084fc' },
+    { tankId: 'hover',     name: 'Hover',     rarity: 'エキゾチック', chestRank: 1, weight: 22, fairDia: 16, icon: '🛸', parentName: 'Orbitron',       reqLv: 110, color: '#c084fc' },
+    { tankId: 'bomber',    name: 'Bomber',    rarity: 'エキゾチック', chestRank: 1, weight: 20, fairDia: 16, icon: '💥', parentName: 'Rocket',         reqLv: 110, color: '#c084fc' }
   ];
+  const CHEST_REWARDS_R2 = [
+    { tankId: 'volt',      name: 'Volt',      rarity: 'エキゾチック', chestRank: 2, weight: 24, fairDia: 28, icon: '⚡', parentName: 'Double Phoenix', reqLv: 130, color: '#facc15' },
+    { tankId: 'flareback', name: 'Flareback', rarity: 'エキゾチック', chestRank: 2, weight: 22, fairDia: 30, icon: '🔥', parentName: 'Mega Flame',     reqLv: 110, color: '#facc15' },
+    { tankId: 'turtle',    name: 'Turtle',    rarity: 'エキゾチック', chestRank: 2, weight: 20, fairDia: 34, icon: '🐢', parentName: 'Dion',           reqLv: 150, color: '#facc15' },
+    { tankId: 'leopard',   name: 'Leopard',   rarity: 'エキゾチック', chestRank: 2, weight: 20, fairDia: 34, icon: '🐆', parentName: 'Dion',           reqLv: 150, color: '#facc15' },
+    { tankId: 'prime',     name: 'Prime',     rarity: 'エキゾチック', chestRank: 2, weight: 14, fairDia: 48, icon: '👑', parentName: 'Orbitron Sr',    reqLv: 120, color: '#facc15' }
+  ];
+  const CHEST_REWARDS = [...CHEST_REWARDS_R1, ...CHEST_REWARDS_R2];
 
   // 📰 パッチノート履歴
   const PATCH_NOTES = [
+    {
+      ver: 'v2.4',
+      date: '最新アップデート',
+      title: '大型アップデート！5倍戦場・マーケット・宝箱ボス＆ランク1/2・超強力NPC・株価ダイヤ・SEO対応！',
+      items: [
+        '🏪 マーケット開店！ダイヤでエキゾチックタンクやスキンをNPC・他プレイヤーと自由に売買（安いほど売れやすく、高いほど売れにくい価格弾力性）！',
+        '📦 バッグ刷新：宝箱限定タンクを表示＆かぶり概念を完全撤廃（タンク・スキンを何個でも所持＆マーケット出品可能）！',
+        '🧰 宝箱20kコイン化＆ランク1/2制導入！さらに稀に戦場へ「宝箱ボス」（体力10/ボディ5/8門/ダメ5/弾体5/連射10）が出現し、撃破で宝箱ドロップ（画面矢印＆左下マップ表示）！',
+        '🗺️ 戦場面積を5倍へ大幅拡張＆左下ミニマップを見やすく刷新（1位を黄金表示・宝箱ボス表示）＆ブロック同士が重ならず押し合う物理を実装！',
+        '👑 各サーバーに1体の「超強力ボスNPC」が常駐＆NPCにもスポーンバリア範囲（外に出ると解除）を実装！',
+        '📈 ダイヤ相場が株のように上限・下限なくランダム変動！デフォルトでオンラインON・タブ非操作中も動作・プレイ中のサーバー変更禁止！',
+        '🛡️ リセット中の空撃ち/ブロック攻撃ではリセット中止にならず敵タンク命中時のみ中止！戦闘中のリロード/閉鎖は撃破判定へ！撃破後は中央背景で倒された相手を追跡するキラーカメラ画面へ刷新！'
+      ]
+    },
     {
       ver: 'v2.3',
       date: '最新アップデート',
@@ -2444,6 +2462,8 @@
   global.TG.TANK_SHOP_ITEMS = TANK_SHOP_ITEMS;
   global.TG.SPIN_REWARDS = SPIN_REWARDS;
   global.TG.CHEST_REWARDS = CHEST_REWARDS;
+  global.TG.CHEST_REWARDS_R1 = CHEST_REWARDS_R1;
+  global.TG.CHEST_REWARDS_R2 = CHEST_REWARDS_R2;
   global.TG.TANK_SHOP_SHOWCASE = TANK_SHOP_SHOWCASE;
   global.TG.GIFT_DEFS = GIFT_DEFS;
   global.TG.SKIN_RARITIES = SKIN_RARITIES;
