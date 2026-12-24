@@ -1823,8 +1823,11 @@
     }
 
     getMaxEnergy(t) {
-      // 炎/氷クラスでは「弾の耐久性(bulletHp)」が「総熱量/総霜量」になる！
-      return 100 + ((t && t.stats ? t.stats.bulletHp : 0) * 18);
+      // 炎/氷クラスでは「弾の耐久性(bulletHp)」が「総熱量/総霜量」になる！（v2.4.1：炎/氷は10倍！）
+      const base = 100 + ((t && t.stats ? t.stats.bulletHp : 0) * 18);
+      const cls = t ? TG.TANK_CLASSES[t.classId] : null;
+      if (cls && (cls.hasHeat || cls.hasFrost)) return base * 10;
+      return base;
     }
 
     _recalcTankStats(t, fillHp) {
@@ -1860,6 +1863,7 @@
       }
       this.scene = 'lobby';
       this.isDead = false;
+      this.killerTrackId = null;
       this.resetTimer = 0;
       this.barrierZone = null;
       this.activeZoneId = null;
@@ -1913,6 +1917,7 @@
     enterArena() {
       this.scene = 'arena';
       this.isDead = false;
+      this.killerTrackId = null;
       this.resetTimer = 0;
       this.arenaTime = 0;
       this.activeZoneId = null;
@@ -2645,7 +2650,8 @@
         t.firedRecently = Math.max(0, t.firedRecently - dt);
       } else {
         if (t.energy < maxE) {
-          const chargeRate = 28 + t.stats.reload * 5.2;
+          const isHeatFrost = !!(cls && (cls.hasHeat || cls.hasFrost));
+          const chargeRate = (28 + t.stats.reload * 5.2) * (isHeatFrost ? 4.0 : 1.0);
           t.energy = Math.min(maxE, t.energy + chargeRate * dt);
         }
         if ((t.gatlerCharge || 0) > 0 && (t.gatlerBurst || 0) <= 0) {
@@ -3891,65 +3897,6 @@
           if (Math.abs(b.x - bgCamX) > halfBW || Math.abs(b.y - bgCamY) > halfBH) continue;
           ctx.fillStyle = b.color;
           ctx.beginPath(); ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2); ctx.fill();
-        }
-        // v2.1.8 レールガン貫通レーザー描画！
-        for (let i = 0; i < this.beams.length; i++) {
-          const bm = this.beams[i];
-          const alpha = clamp(bm.life / Math.max(0.01, bm.maxLife), 0, 1);
-          const drawOneBeam = (ox, oy, w0) => {
-            ctx.save();
-            ctx.lineCap = 'round';
-            ctx.globalAlpha = alpha * 0.42;
-            ctx.strokeStyle = bm.color;
-            ctx.lineWidth = w0 * 1.45;
-            ctx.beginPath(); ctx.moveTo(bm.x1 + ox, bm.y1 + oy); ctx.lineTo(bm.x2 + ox, bm.y2 + oy); ctx.stroke();
-            ctx.globalAlpha = alpha * 0.95;
-            ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = w0 * 0.48;
-            ctx.beginPath(); ctx.moveTo(bm.x1 + ox, bm.y1 + oy); ctx.lineTo(bm.x2 + ox, bm.y2 + oy); ctx.stroke();
-            ctx.restore();
-          };
-          if (bm.isDouble) {
-            const px = -Math.sin(bm.angle) * 11 * (bm.sc || 1);
-            const py =  Math.cos(bm.angle) * 11 * (bm.sc || 1);
-            drawOneBeam(-px, -py, bm.width * 0.46);
-            drawOneBeam( px,  py, bm.width * 0.46);
-          } else {
-            drawOneBeam(0, 0, bm.width);
-          }
-        }
-        // 🧰 v2.4 マップ宝箱ボス描画（8方向発射口＋宝箱ボディ＋HPバー！）
-        for (let ci = 0; ci < this.chestBosses.length; ci++) {
-          const cb = this.chestBosses[ci];
-          if (Math.abs(cb.x - this.cam.x) > viewHalfW + 80 || Math.abs(cb.y - this.cam.y) > viewHalfH + 80) continue;
-          ctx.save();
-          ctx.translate(cb.x, cb.y);
-          ctx.save();
-          ctx.rotate(cb.angle);
-          for (let k = 0; k < 8; k++) {
-            ctx.save();
-            ctx.rotate((k * Math.PI * 2) / 8);
-            ctx.fillStyle = cb.rank === 2 ? '#facc15' : '#a855f7';
-            ctx.strokeStyle = '#0f172a';
-            ctx.lineWidth = 3;
-            ctx.beginPath(); ctx.roundRect(10, -8, cb.radius + 12, 16, 4); ctx.fill(); ctx.stroke();
-            ctx.restore();
-          }
-          ctx.restore();
-          ctx.fillStyle = cb.hitFlash > 0 ? '#ffffff' : (cb.rank === 2 ? '#eab308' : '#9333ea');
-          ctx.strokeStyle = '#0f172a';
-          ctx.lineWidth = 4;
-          ctx.beginPath(); ctx.roundRect(-cb.radius * 0.78, -cb.radius * 0.68, cb.radius * 1.56, cb.radius * 1.36, 10); ctx.fill(); ctx.stroke();
-          ctx.font = 'bold 26px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText(cb.rank === 2 ? '👑' : '🧰', 0, 9);
-          // HPバー
-          const bw = cb.radius * 2.2;
-          ctx.fillStyle = '#0f172a';
-          ctx.fillRect(-bw / 2, cb.radius + 12, bw, 8);
-          ctx.fillStyle = cb.rank === 2 ? '#facc15' : '#c084fc';
-          ctx.fillRect(-bw / 2, cb.radius + 12, bw * clamp(cb.hp / cb.maxHp, 0, 1), 8);
-          ctx.restore();
         }
         for (let i = 0; i < this.bots.length; i++) {
           const bt = this.bots[i];
